@@ -76,25 +76,26 @@ function classifyFlavor(ings,tags,category){const x=(ings.join(' ')+' '+(tags||'
 function fromApiDrink(d){const ingredients=[],amounts=[];for(let i=1;i<=15;i++){const ing=(d['strIngredient'+i]||'').trim(),measure=(d['strMeasure'+i]||'').trim();if(ing){ingredients.push(ing);amounts.push(measure)}}const method=(d.strInstructions||'').trim();if(ingredients.length<2||!method||amounts.some(x=>!x))return null;const alcoholic=(d.strAlcoholic||'').toLowerCase().includes('non alcoholic')? 'low' : (ingredients.filter(x=>/vodka|gin|rum|whisk|bourbon|tequila|cognac|brandy|pisco|cachaça|absinthe/i.test(x)).length>=2?'high':'medium');const flavor=classifyFlavor(ingredients,d.strTags,d.strCategory);const name=d.strDrink||'Unnamed cocktail';return {id:'tdb-'+d.idDrink,name,ru:RU_DRINKS[name]||name,style:d.strCategory||'Cocktail',flavor,strength:alcoholic,desc:(d.strAlcoholic||'')+' · '+(d.strGlass||'glass not specified'),ingredients,ruIng:ingredients.map(x=>ruNames[x]||x),amounts,method,image:d.strDrinkThumb||'assets/daiquiri.svg',level:ingredients.length>=5?'Средне':'Легко',source:'TheCocktailDB · запись с ингредиентами, мерами и инструкцией',sourceUrl:'https://www.thecocktaildb.com/drink/'+d.idDrink,apiId:d.idDrink}};
 async function loadExtendedCatalog(forceRefresh=false){
  const status=document.getElementById('catalogStatus');
- const cacheKey='mixlab_tdb_cache_v2';
+ const cacheKey='mixlab_tdb_cache_v3';
  const setStatus=(message, retry=false)=>{
    status.innerHTML=esc(message)+(retry?' · <button class="secondary" style="padding:4px 9px;margin-left:6px" onclick="loadExtendedCatalog(true)">Повторить</button>':'');
  };
- let remote=[];
+ let remote=[], rawCount=0, rejectedIncomplete=0, failedCount=0, successfulCount=0, usedCache=false;
  try{
-   const cached=JSON.parse(localStorage.getItem(cacheKey)||'null');
-   if(!forceRefresh && cached && cached.savedAt>Date.now()-7*24*60*60*1000 && Array.isArray(cached.drinks)){
-     remote=cached.drinks;
-     setStatus(`Кэш TheCocktailDB: ${remote.length} полных рецептов. Проверка обновления не требуется.`);
+   let cached=null;
+   try { cached=JSON.parse(localStorage.getItem(cacheKey)||'null'); } catch(_) { localStorage.removeItem(cacheKey); }
+   if(!forceRefresh && cached && cached.savedAt>Date.now()-7*24*60*60*1000 && Array.isArray(cached.drinks) && cached.drinks.length){
+     remote=cached.drinks; usedCache=true;
    } else {
-     setStatus('Загружаем каталог TheCocktailDB. Это может занять несколько секунд…');
+     setStatus('Проверяем TheCocktailDB. Запросы выполняются параллельными группами…');
      const letters='abcdefghijklmnopqrstuvwxyz'.split('');
      const settled=[];
-     for(let i=0;i<letters.length;i+=5){
-       const batch=letters.slice(i,i+5);
+     // Ограничиваем параллелизм, но не ждём до 72 секунд при последовательной загрузке.
+     for(let i=0;i<letters.length;i+=7){
+       const batch=letters.slice(i,i+7);
        const results=await Promise.allSettled(batch.map(async letter=>{
          const controller=new AbortController();
-         const timeout=setTimeout(()=>controller.abort(),12000);
+         const timeout=setTimeout(()=>controller.abort(),10000);
          try{
            const response=await fetch(COCKTAIL_API+letter,{signal:controller.signal,cache:'no-store'});
            if(!response.ok) throw new Error('HTTP '+response.status);
@@ -106,27 +107,23 @@ async function loadExtendedCatalog(forceRefresh=false){
      }
      const successful=settled.filter(x=>x.status==='fulfilled');
      const failed=settled.filter(x=>x.status==='rejected');
+     successfulCount=successful.length; failedCount=failed.length;
      const unique=new Map();
      for(const result of successful){
        for(const raw of result.value){
+         rawCount++;
          const mapped=fromApiDrink(raw);
          if(mapped && !unique.has(mapped.id)) unique.set(mapped.id,mapped);
+         else if(!mapped) rejectedIncomplete++;
        }
      }
      remote=[...unique.values()];
      if(remote.length) localStorage.setItem(cacheKey,JSON.stringify({savedAt:Date.now(),drinks:remote}));
-     if(failed.length) setStatus(`API ответил частично: ${successful.length}/26 запросов успешно; получено ${remote.length} полных рецептов. Встроенные рецепты сохранены.`,true);
-     else setStatus(`Получено ${remote.length} полных рецептов из TheCocktailDB.`);
-     if(!remote.length && failed.length===26){
-       setStatus('TheCocktailDB сейчас недоступен. Показываем встроенную базу рецептов.',true);
-       renderDrinks();renderBar();renderBuilder();
-       return;
-     }
    }
  } catch(error){
-   setStatus('Не удалось прочитать кэш или загрузить онлайн-каталог. Встроенная база остаётся доступной.',true);
    console.warn('TheCocktailDB load failed',error);
    renderDrinks();renderBar();renderBuilder();
+   setStatus('Не удалось загрузить TheCocktailDB. Встроенный каталог доступен; проверь соединение и попробуй ещё раз.',true);
    return;
  }
  const existing=new Set(data.map(d=>d.name.toLowerCase()));
@@ -134,7 +131,17 @@ async function loadExtendedCatalog(forceRefresh=false){
  data.push(...additions);
  allIng=[...new Set(data.flatMap(d=>d.ingredients))];
  renderDrinks();renderBar();renderBuilder();
- setStatus(`Всего в каталоге: ${data.length} рецептов · ${additions.length} добавлено из TheCocktailDB. Учитываются только записи с ингредиентами, мерами и инструкцией.`,true);
+ if(usedCache){
+   setStatus(`Всего в каталоге: ${data.length} рецептов · ${remote.length} полных рецептов из локального кэша TheCocktailDB.`);
+ } else if(failedCount===26){
+   setStatus(`TheCocktailDB недоступен: не ответил ни один из 26 запросов. В каталоге остаются ${data.length} встроенных рецептов.`,true);
+ } else if(failedCount>0){
+   setStatus(`Частичный ответ TheCocktailDB: успешно ${successfulCount}/26 запросов, ошибок ${failedCount}; получено ${rawCount} записей, из них ${remote.length} прошли проверку состава и инструкции, добавлено ${additions.length}.`,true);
+ } else if(remote.length===0){
+   setStatus(`TheCocktailDB ответил на все запросы, но ни одна из ${rawCount} записей не прошла проверку: нужны минимум 2 ингредиента, все меры и инструкция. В каталоге ${data.length} встроенных рецептов.`,true);
+ } else {
+   setStatus(`Всего в каталоге: ${data.length} рецептов · добавлено ${additions.length} полных рецептов из TheCocktailDB (получено ${rawCount}, отклонено неполных: ${rejectedIncomplete}).`);
+ }
 }
 function renderText(){document.querySelectorAll('[data-i]').forEach(e=>e.innerHTML=t(e.dataset.i));document.getElementById('lang').textContent=lang==='ru'?'EN':'RU';document.getElementById('search').placeholder=lang==='ru'?'Например: кислый, ром, Daiquiri…':'Try: sour, rum, Daiquiri…'}
 function renderFlavors(){let fs=[['all','Все'],['sour','Кислые'],['sweet','Сладкие'],['bitter','Горькие'],['fresh','Освежающие'],['Tropical','Тропические'],['Sparkling','Игристые']];document.getElementById('flavors').innerHTML=fs.map(([v,n])=>`<button class="chip ${flavor===v?'active':''}" onclick="flavor='${v}';renderFlavors();renderDrinks()">${lang==='en'?({all:'All',sour:'Sour',sweet:'Sweet',bitter:'Bitter',fresh:'Fresh',Tropical:'Tropical',Sparkling:'Sparkling'}[v]):n}</button>`).join('')}
