@@ -15,7 +15,7 @@
 <section class="section" id="bar"><div class="section-head"><div><div class="eyebrow" data-i="yourInventory">ТВОЙ ИНВЕНТАРЬ</div><h2 data-i="barTitle">Мой домашний бар</h2><div class="sub" data-i="barSub">Выбери ингредиенты, которые есть у тебя</div></div></div><div class="panel"><div class="bar-tools"><input id="ingredientSearch" type="search" placeholder="Найти ингредиент…"><button class="secondary" id="clearBar" type="button">Очистить выбор</button></div><div class="chips" id="barIngredients"></div><div class="muted" id="barCount" style="margin-top:14px"></div></div></section>
 <section class="section" id="builder"><div class="section-head"><div><div class="eyebrow" data-i="smartMix">УМНЫЙ ПОДБОР</div><h2 data-i="builderTitle">Что можно смешать?</h2><div class="sub" data-i="builderSub">Рецепты ранжируются по совпадению с твоим баром</div></div></div><div class="panel"><h3 data-i="availableNow">Можно приготовить сейчас</h3><div class="mix-summary" id="mixSummary"></div><div id="matches"></div></div><div class="panel" style="margin-top:18px"><h3 data-i="buyToUnlock">Коктейли, для которых не хватает ингредиентов</h3><div class="muted" data-i="buyDesc">Выбери коктейль — увидишь точный список недостающих ингредиентов и рецепт.</div><div id="shopping"></div><div class="fold-head"><h3 data-i="buySuggestionsTitle">Что ещё можно докупить</h3><button class="fold-btn" id="toggleSuggestions" type="button" aria-expanded="true">Скрыть ▲</button></div><div class="muted" data-i="buySuggestionsDesc">Все ингредиенты из каталога, отсортированные по числу коктейлей, в которых они используются.</div><div class="fold-body" id="suggestionsBody"><div id="buySuggestions"></div></div><div class="fold-head"><h3 data-i="shoppingListTitle">Мой список покупок</h3><button class="fold-btn" id="toggleShoppingList" type="button" aria-expanded="true">Скрыть ▲</button></div><div class="fold-body" id="shoppingListBody"><div id="shoppingList"></div></div></div></section>
 </main><footer class="footer"><div class="wrap">MIXLAB · Твоя коктейльная студия. <a href="https://www.thecocktaildb.com/" target="_blank" rel="noopener" style="color:var(--gold)">Источник рецептов и данных: TheCocktailDB</a>. <span data-i="disclaimer">Рецепты — справочная информация. Употребляйте ответственно.</span></div></footer>
-<div class="modal" id="accountModal"><div class="modalbox"><button class="secondary close" onclick="closeAccount()">✕</button><div class="eyebrow">MIXLAB ACCOUNT</div><h2 id="accountTitle">Войти в MixLab</h2><p class="muted" id="accountMessage">Войди или создай аккаунт, чтобы синхронизировать домашний бар и покупки.</p><form id="authForm"><label class="muted" for="authEmail">Email</label><input id="authEmail" type="email" required autocomplete="email" style="width:100%;margin:6px 0 12px;padding:12px;background:#202329;color:#fff;border:1px solid #343840;border-radius:9px"><label class="muted" for="authPassword">Пароль</label><input id="authPassword" type="password" required minlength="8" autocomplete="current-password" style="width:100%;margin:6px 0 14px;padding:12px;background:#202329;color:#fff;border:1px solid #343840;border-radius:9px"><button class="primary" id="authSubmit" type="submit">Войти</button></form><div class="actions"><button class="secondary" id="authMode" type="button">Создать аккаунт</button><button class="secondary" id="authReset" type="button">Забыли пароль?</button></div><button class="secondary" id="authLogout" type="button" style="display:none;margin-top:12px">Выйти</button></div></div>
+<div class="modal" id="accountModal"><div class="modalbox"><button class="secondary close" onclick="closeAccount()">✕</button><div class="eyebrow">MIXLAB ACCOUNT</div><h2 id="accountTitle">Войти в MixLab</h2><p class="muted" id="accountMessage">Войди или создай аккаунт, чтобы синхронизировать домашний бар и покупки.</p><form id="authForm"><label class="muted" for="authEmail">Email</label><input id="authEmail" type="email" required autocomplete="email" style="width:100%;margin:6px 0 12px;padding:12px;background:#202329;color:#fff;border:1px solid #343840;border-radius:9px"><label class="muted" for="authPassword">Пароль</label><input id="authPassword" type="password" required minlength="8" autocomplete="current-password" style="width:100%;margin:6px 0 14px;padding:12px;background:#202329;color:#fff;border:1px solid #343840;border-radius:9px"><button class="primary" id="authSubmit" type="submit">Войти</button></form><button class="secondary" id="guestSignIn" type="button" style="width:100%;margin-top:10px">Продолжить без регистрации</button><div class="actions"><button class="secondary" id="authMode" type="button">Создать аккаунт</button><button class="secondary" id="authReset" type="button">Забыли пароль?</button></div><button class="secondary" id="authLogout" type="button" style="display:none;margin-top:12px">Выйти</button></div></div>
 <div class="modal" id="modal"><div class="modalbox"><button class="secondary close" onclick="closeModal()">✕</button><div id="modalContent"></div></div></div>
 <script>
 let data=[
@@ -99,7 +99,7 @@ let selected=(()=>{try{return new Set(JSON.parse(localStorage.getItem('mixlab_ba
 let shoppingSelected=(()=>{try{return new Set(JSON.parse(localStorage.getItem('mixlab_shopping')||'[]'))}catch(_){return new Set()}})();
 let shoppingChecked=(()=>{try{return new Set(JSON.parse(localStorage.getItem('mixlab_shopping_checked')||'[]'))}catch(_){return new Set()}})();
 let flavor='all';
-let favorites=new Set();
+let favorites=(()=>{try{return new Set(JSON.parse(localStorage.getItem('mixlab_favorites')||'[]'))}catch(_){return new Set()}})();
 let shoppingListCollapsed=(()=>{try{return localStorage.getItem('mixlab_shopping_collapsed')==='1'}catch(_){return false}})();
 let suggestionsCollapsed=(()=>{try{return localStorage.getItem('mixlab_suggestions_collapsed')==='1'}catch(_){return false}})();
 const tr={ru:{catalog:'Каталог',mybar:'Мой бар',builder:'Конструктор',login:'Войти',eyebrow:'ТВОЯ ЛИЧНАЯ МИКСОЛОГИЯ',heroTitle:'Найди свой<br>идеальный микс.',heroText:'Исследуй коктейли по вкусу, собирай напитки из того, что уже есть дома, и узнавай, что стоит докупить.',heroTag:'МИКСОЛОГИЯ · ОТКРЫТИЯ · ТВОЙ БАР',start:'Собрать коктейль',discover:'ОТКРЫВАЙ НОВОЕ',catalogTitle:'Каталог коктейлей',catalogSub:'Поиск по названию, вкусу и ингредиентам',anyStrength:'Любая крепость',yourInventory:'ТВОЙ ИНВЕНТАРЬ',barTitle:'Мой домашний бар',barSub:'Выбери ингредиенты, которые есть у тебя',smartMix:'УМНЫЙ ПОДБОР',builderTitle:'Что можно смешать?',builderSub:'Рецепты ранжируются по совпадению с твоим баром',availableNow:'Можно приготовить сейчас',buyToUnlock:'Что докупить',buyDesc:'Выбери коктейль — увидишь точный список недостающих ингредиентов и рецепт.',shoppingListTitle:'Мой список покупок',buySuggestionsTitle:'Что ещё можно докупить',buySuggestionsDesc:'Все ингредиенты из каталога, отсортированные по числу коктейлей, в которых они используются.',addToList:'В список',alreadyInList:'Уже в списке',usedIn:'коктейлях',clearBar:'Очистить выбор',ingredientSearch:'Найти ингредиент…',readyCount:'Можно приготовить',needMore:'Не хватает ингредиентов',noSelected:'Сначала отметь ингредиенты, которые есть у тебя в баре.',noReady:'Пока нет коктейлей, которые можно приготовить полностью.',disclaimer:'Рецепты — справочная информация. Употребляйте ответственно.',accountNote:'Войди, чтобы синхронизировать свой бар.'},en:{catalog:'Recipes',mybar:'My Bar',builder:'Mixer',login:'Sign in',eyebrow:'YOUR PERSONAL MIXOLOGY',heroTitle:'Find your<br>perfect mix.',heroText:'Explore cocktails by flavor, mix with what you have, and discover what to add to your home bar.',heroTag:'MIXOLOGY · DISCOVERY · YOUR BAR',start:'Build a cocktail',discover:'DISCOVER SOMETHING NEW',catalogTitle:'Cocktail library',catalogSub:'Search by name, flavor and ingredients',anyStrength:'Any strength',yourInventory:'YOUR INVENTORY',barTitle:'My home bar',barSub:'Select the ingredients you have',smartMix:'SMART MIXER',builderTitle:'What can you mix?',builderSub:'Recipes ranked by how well they match your bar',availableNow:'You can make now',buyToUnlock:'Worth adding',buyDesc:'Choose a cocktail to see exactly what is missing and open its recipe.',shoppingListTitle:'My shopping list',buySuggestionsTitle:'What else can you buy?',buySuggestionsDesc:'All ingredients in the library, sorted by how many cocktails use them.',addToList:'Add to list',alreadyInList:'Added',usedIn:'cocktails',clearBar:'Clear selection',ingredientSearch:'Find an ingredient…',readyCount:'Ready to make',needMore:'Missing ingredients',noSelected:'First select the ingredients you already have.',noReady:'No complete matches yet.',disclaimer:'Recipes are informational. Please drink responsibly.',accountNote:'Sign in to sync your home bar.'}};
@@ -183,7 +183,7 @@ function openRecipe(id){let d=data.find(x=>x.id===id);if(!d)return;document.getE
 
 function closeModal(){document.getElementById('modal').classList.remove('open')}function toggleSave(id){if(favorites.has(id))favorites.delete(id);else favorites.add(id);renderDrinks();if(window.mixlabSync)window.mixlabSync()}
 document.getElementById('toggleShoppingList').addEventListener('click',()=>toggleFold('list'));document.getElementById('toggleSuggestions').addEventListener('click',()=>toggleFold('suggestions'));document.getElementById('search').addEventListener('input',renderDrinks);document.getElementById('strength').addEventListener('change',renderDrinks);document.getElementById('ingredientSearch').addEventListener('input',renderBar);document.getElementById('clearBar').addEventListener('click',()=>{selected.clear();persistState();renderBar();renderBuilder()});document.getElementById('lang').onclick=()=>{lang=lang==='ru'?'en':'ru';persistState();renderText();renderFlavors();renderDrinks();renderBar();renderBuilder()};document.getElementById('modal').onclick=e=>{if(e.target.id==='modal')closeModal()};
-renderText();renderFlavors();renderDrinks();renderBar();renderBuilder();document.getElementById('catalogStatus').textContent=lang==='ru'?`Локальная база: ${data.length} рецептов. Дополнительный каталог загружается отдельно.`:`Local library: ${data.length} recipes. Extended catalog loads separately.`;loadExtendedCatalog();
+renderText();renderFlavors();renderDrinks();renderBar();renderBuilder();document.getElementById('catalogStatus').textContent=lang==='ru'?`Локальная база: ${data.length} рецептов. Загружаем единый каталог…`:`Local library: ${data.length} recipes. Loading the single catalog…`;
 </script>
 <script type="module">
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.57.0';
@@ -214,13 +214,29 @@ window.openAccount=()=>{ $('accountModal').classList.add('open'); updateAuthUi()
 window.closeAccount=()=> $('accountModal').classList.remove('open');
 function updateAuthUi(){
  const logged=!!currentUser;
- $('accountTitle').textContent=logged?(currentUser.email||'MixLab'):(authMode==='signup'?'Создать аккаунт':'Войти в MixLab');
- $('accountMessage').textContent=logged?'Аккаунт подключён. Твои данные синхронизируются между устройствами.':'Войди или зарегистрируйся — домашний бар, избранное и покупки будут храниться в аккаунте.';
- $('authForm').style.display=logged?'none':'block';$('authMode').style.display=logged?'none':'inline-block';$('authReset').style.display=logged?'none':'inline-block';$('authLogout').style.display=logged?'inline-block':'none';
+ $('accountTitle').textContent=logged?(currentUser.is_anonymous?'Гостевой профиль':(currentUser.email||'MixLab')):(authMode==='signup'?'Создать аккаунт':'Войти в MixLab');
+ $('accountMessage').textContent=logged?(currentUser.is_anonymous?'Ты используешь гостевой профиль. Данные синхронизируются в этом браузере. Если очистить данные браузера, восстановить гостевой профиль может быть невозможно.':'Аккаунт подключён. Твои данные синхронизируются между устройствами.'):'Войди, создай аккаунт или продолжи без регистрации.';
+ $('authForm').style.display=logged?'none':'block';$('guestSignIn').style.display=logged?'none':'block';$('authMode').style.display=logged?'none':'inline-block';$('authReset').style.display=logged?'none':'inline-block';$('authLogout').style.display=logged?'inline-block':'none';
  $('authMode').textContent=authMode==='signup'?'Уже есть аккаунт? Войти':'Создать аккаунт';$('authSubmit').textContent=authMode==='signup'?'Зарегистрироваться':'Войти';
- $('accountButton').textContent=logged?'Мой аккаунт':'Войти';
+ $('accountButton').textContent=logged?(currentUser.is_anonymous?'Гость':'Мой аккаунт'):'Войти';
 }
 function authNotice(message){$('accountMessage').textContent=message;}
+let pendingGuestSnapshot=null;
+$('guestSignIn').addEventListener('click',async()=>{
+ const btn=$('guestSignIn');
+ pendingGuestSnapshot={bar:[...selected],shopping:[...shoppingSelected],checked:[...shoppingChecked],favorites:[...favorites]};
+ btn.disabled=true;
+ try{
+  const {data,error}=await sb.auth.signInAnonymously();
+  if(error)throw error;
+  currentUser=data.user||data.session?.user||currentUser;
+  updateAuthUi();
+  authNotice('Гостевой профиль создан. Переношу твои локальные данные…');
+ }catch(err){
+  pendingGuestSnapshot=null;
+  authNotice(err.message||'Не удалось создать гостевой профиль.');
+ }finally{btn.disabled=false;}
+});
 $('authMode').addEventListener('click',()=>{authMode=authMode==='signup'?'signin':'signup';updateAuthUi()});
 $('authForm').addEventListener('submit',async e=>{
  e.preventDefault();const email=$('authEmail').value.trim(),password=$('authPassword').value;const btn=$('authSubmit');btn.disabled=true;
@@ -248,7 +264,7 @@ async function loadCloudState(){
  favorites=new Set((favs.data||[]).map(x=>x.recipes?.slug).filter(Boolean));
  persistLocalOnly();renderBar();renderBuilder();renderDrinks();
 }
-function persistLocalOnly(){try{localStorage.setItem('mixlab_bar',JSON.stringify([...selected]));localStorage.setItem('mixlab_shopping',JSON.stringify([...shoppingSelected]));localStorage.setItem('mixlab_shopping_checked',JSON.stringify([...shoppingChecked]))}catch(_){}}
+function persistLocalOnly(){try{localStorage.setItem('mixlab_bar',JSON.stringify([...selected]));localStorage.setItem('mixlab_shopping',JSON.stringify([...shoppingSelected]));localStorage.setItem('mixlab_shopping_checked',JSON.stringify([...shoppingChecked]));localStorage.setItem('mixlab_favorites',JSON.stringify([...favorites]))}catch(_){}}
 async function syncCloud(){
  if(!currentUser||syncBusy)return;syncBusy=true;const uid=currentUser.id;
  try{
@@ -271,9 +287,33 @@ async function syncCloud(){
  finally{syncBusy=false}
 }
 window.mixlabSync=()=>{persistLocalOnly();if(!currentUser)return;clearTimeout(syncTimer);syncTimer=setTimeout(syncCloud,500)};
-sb.auth.onAuthStateChange(async(event,session)=>{
- currentUser=session?.user||null;if(event==='SIGNED_OUT'){selected.clear();shoppingSelected.clear();shoppingChecked.clear();favorites.clear();persistLocalOnly();renderBar();renderBuilder();renderDrinks()}updateAuthUi();
- if(currentUser){try{await loadCloudState();authNotice('Данные аккаунта загружены и синхронизированы.')}catch(err){authNotice('Ошибка загрузки данных: '+(err.message||''))}}
+sb.auth.onAuthStateChange((event,session)=>{
+ currentUser=session?.user||null;
+ if(event==='SIGNED_OUT'){
+  selected.clear();shoppingSelected.clear();shoppingChecked.clear();favorites.clear();
+  persistLocalOnly();renderBar();renderBuilder();renderDrinks();
+ }
+ updateAuthUi();
+ if(currentUser&&event!=='INITIAL_SESSION'){
+  setTimeout(async()=>{
+   try{
+    const snapshot=pendingGuestSnapshot;
+    await loadCloudState();
+    if(snapshot){
+     selected=new Set([...selected,...snapshot.bar]);
+     shoppingSelected=new Set([...shoppingSelected,...snapshot.shopping]);
+     shoppingChecked=new Set([...shoppingChecked,...snapshot.checked]);
+     favorites=new Set([...favorites,...snapshot.favorites]);
+     pendingGuestSnapshot=null;
+     persistLocalOnly();renderBar();renderBuilder();renderDrinks();
+     await syncCloud();
+     authNotice('Гостевой профиль готов. Бар, покупки и избранное сохранены.');
+    }else{
+     authNotice(currentUser.is_anonymous?'Гостевой профиль активен.':'Данные аккаунта загружены и синхронизированы.');
+    }
+   }catch(err){authNotice('Ошибка загрузки данных: '+(err.message||''));}
+  },0);
+ }
 });
 const {data:{session}}=await sb.auth.getSession();currentUser=session?.user||null;updateAuthUi();if(currentUser){try{await loadCloudState()}catch(err){authNotice('Ошибка загрузки данных: '+(err.message||''))}}
 await loadCatalogFromDatabase();
