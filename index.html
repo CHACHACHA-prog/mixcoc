@@ -6,94 +6,29 @@
 <style>
 :root{--bg:#0d0e10;--panel:#17191d;--panel2:#202329;--line:#2b2e35;--text:#f4f1eb;--muted:#a5a6aa;--gold:#d8ad68;--green:#8cc6a0}
 *{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 75% -15%,#38291d 0,transparent 34%),var(--bg);color:var(--text);font:15px/1.5 Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,sans-serif}button,input,select{font:inherit}button{cursor:pointer}.wrap{max-width:1180px;margin:auto;padding:0 24px}.top{height:76px;border-bottom:1px solid #ffffff12;display:flex;align-items:center;justify-content:space-between}.logo{font-weight:850;letter-spacing:3px;font-size:22px}.logo span{color:var(--gold)}nav{display:flex;gap:25px;color:#c9c6c0;font-size:13px}nav a{color:inherit;text-decoration:none}.right{display:flex;align-items:center;gap:12px}.lang,.ghost{background:transparent;border:1px solid var(--line);color:var(--text);padding:8px 12px;border-radius:10px}.hero{padding:64px 0 34px;display:grid;grid-template-columns:1.2fr .8fr;gap:35px;align-items:center}.eyebrow{color:var(--gold);letter-spacing:2px;text-transform:uppercase;font-size:11px;font-weight:700}.hero h1{font-size:clamp(38px,5vw,64px);line-height:1.04;letter-spacing:-2px;margin:14px 0}.hero p{max-width:560px;color:var(--muted);font-size:16px}.hero-art{height:310px;border-radius:20px;overflow:hidden;background:linear-gradient(135deg,#4c3022,#151619 65%);position:relative;border:1px solid #ffffff18}.hero-art img{width:100%;height:100%;object-fit:cover;opacity:.8}.hero-tag{position:absolute;bottom:18px;left:18px;background:#101113d9;border:1px solid #ffffff22;padding:12px 15px;border-radius:12px;font-size:13px}.section{padding:26px 0 46px}.section-head{display:flex;align-items:end;justify-content:space-between;margin-bottom:18px}.section h2{font-size:25px;margin:0;letter-spacing:-.6px}.sub{color:var(--muted);font-size:13px;margin-top:4px}.searchrow{display:flex;gap:10px;margin:18px 0}.search{flex:1;background:var(--panel);border:1px solid var(--line);color:var(--text);padding:14px 16px;border-radius:12px;outline:none}.search:focus{border-color:var(--gold)}.filter{background:var(--panel);border:1px solid var(--line);color:var(--text);border-radius:12px;padding:0 14px}.chips{display:flex;gap:8px;flex-wrap:wrap}.chip{border:1px solid var(--line);background:var(--panel);color:#c8c6c2;padding:8px 13px;border-radius:30px;font-size:12px}.chip.active{border-color:var(--gold);color:var(--gold);background:#d8ad6814}.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}.drink{background:var(--panel);border:1px solid var(--line);border-radius:16px;overflow:hidden;transition:.2s}.drink:hover{transform:translateY(-3px);border-color:#6b5638}.drink img{width:100%;height:190px;object-fit:cover;display:block;background:#25211d}.drinkbody{padding:15px}.drinktop{display:flex;justify-content:space-between;gap:10px}.drink h3{margin:0;font-size:18px}.tag{font-size:10px;text-transform:uppercase;letter-spacing:.8px;color:var(--gold);border:1px solid #d8ad6844;border-radius:20px;padding:4px 8px;height:max-content}.drink p{color:var(--muted);font-size:12px;margin:8px 0 12px}.meta{display:flex;gap:12px;color:#b9b7b2;font-size:11px}.actions{display:flex;gap:8px;margin-top:14px}.primary{background:var(--gold);color:#18130d;border:0;padding:10px 14px;border-radius:9px;font-weight:750}.secondary{background:var(--panel2);border:1px solid var(--line);color:var(--text);padding:9px 12px;border-radius:9px}.two{display:grid;grid-template-columns:1fr 1fr;gap:18px}.panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:20px}.ingredient-list{display:flex;flex-wrap:wrap;gap:8px;margin:15px 0}.ingredient{background:#22252a;border:1px solid #343840;color:#ddd;padding:8px 11px;border-radius:9px;font-size:12px}.ingredient.on{border-color:var(--green);color:var(--green);background:#8cc6a012}.result{padding:12px 0;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;gap:10px}.result:last-child{border:0}.mix-card{background:var(--panel2);border:1px solid var(--line);border-radius:14px;padding:14px;margin:12px 0}.mix-card-head{display:flex;gap:12px;align-items:center}.mix-card img{width:88px;height:88px;object-fit:cover;border-radius:10px;flex:none}.mix-card h4{margin:0 0 4px;font-size:16px}.missing-list{display:flex;flex-wrap:wrap;gap:7px;margin:10px 0}.missing-pill{font-size:11px;padding:5px 8px;border-radius:20px;background:#5a3b241f;border:1px solid #d8ad6855;color:#e5c48e}.mix-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.buyitem{padding:7px 0;border-bottom:1px solid var(--line)}.bar-tools{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:12px 0}.bar-tools input{flex:1;min-width:180px;background:var(--panel2);border:1px solid var(--line);color:var(--text);padding:10px 12px;border-radius:10px}.mix-summary{font-size:12px;color:var(--muted);margin:10px 0}.muted{color:var(--muted);font-size:12px}.bar{height:6px;background:#30333a;border-radius:10px;margin-top:8px;overflow:hidden}.bar span{display:block;height:100%;background:var(--green)}.buyitem{display:flex;align-items:center;gap:9px;margin:10px 0;color:#dedbd5;font-size:13px}.fold-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:20px}.fold-head h3{margin:0}.fold-btn{background:var(--panel2);border:1px solid var(--line);color:var(--text);padding:7px 11px;border-radius:9px;font-size:12px;white-space:nowrap}.fold-body[hidden]{display:none}.buyitem input{accent-color:var(--gold)}.empty{color:var(--muted);padding:18px 0;font-size:13px}.archive-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.archive-card{background:var(--panel);border:1px solid var(--line);border-radius:13px;padding:14px;display:flex;flex-direction:column;gap:8px}.archive-card h3{font-size:14px;line-height:1.35;margin:0}.archive-status{font-size:12px;color:#d8ad68;margin:8px 0 12px}.archive-meta{font-size:11px;color:var(--muted)}.archive-card a{color:var(--gold);font-size:12px;text-decoration:none;margin-top:auto}.archive-search{width:100%;background:var(--panel);border:1px solid var(--line);color:var(--text);padding:12px 14px;border-radius:11px;margin:14px 0}.archive-count{font-size:12px;color:var(--muted);margin:0 0 12px}.footer{border-top:1px solid var(--line);padding:25px 0 40px;color:#777;font-size:12px}.modal{position:fixed;inset:0;background:#000b;display:none;align-items:center;justify-content:center;padding:20px;z-index:10}.modal.open{display:flex}.modalbox form{margin-top:16px}.modalbox form label{display:block}.modalbox form button{width:100%}.modalbox{max-width:540px;width:100%;max-height:85vh;overflow:auto;background:#191b1f;border:1px solid var(--line);border-radius:18px;padding:22px}.modalbox img{width:100%;height:210px;object-fit:cover;border-radius:12px}.close{float:right}.recipe{color:#d6d2cb;font-size:13px}.recipe li{margin:7px 0}@media(max-width:800px){.archive-grid{grid-template-columns:repeat(2,1fr)}nav{display:none}.hero{grid-template-columns:1fr;padding-top:40px}.hero-art{height:220px}.grid{grid-template-columns:repeat(2,1fr)}.two{grid-template-columns:1fr}}@media(max-width:520px){.archive-grid{grid-template-columns:1fr}.wrap{padding:0 15px}.grid{grid-template-columns:1fr}.searchrow{flex-direction:column}.filter{padding:12px}.drink img{height:210px}}
-.drink img,.modalbox img{object-fit:contain;background:radial-gradient(ellipse,#393027,#171513)}.drink h3,.mix-card h4{overflow-wrap:anywhere}.drink,.mix-card{min-width:0}#barIngredients{max-height:340px;overflow:auto}#buySuggestions{max-height:440px;overflow:auto}</style></head>
+.drink img,.modalbox img{object-fit:contain;background:radial-gradient(ellipse,#393027,#171513)}.drink h3,.mix-card h4{overflow-wrap:anywhere}.drink,.mix-card{min-width:0}#barIngredients{max-height:340px;overflow:auto}#buySuggestions{max-height:440px;overflow:auto}@media(max-width:740px){.top{height:auto;min-height:76px;flex-wrap:wrap}.top .right{gap:6px;flex-wrap:wrap}.top .right button{font-size:12px;padding:8px}.modalbox{max-height:90dvh;overflow:auto}}#accountMessage{white-space:pre-line}.shot{background:radial-gradient(ellipse,#38291c,#151412);display:grid;place-items:center;position:relative;overflow:hidden;height:212px;isolation:isolate;color:#c7bba6}
+.shot>span{height:100%;aspect-ratio:1;background-size:400% 400%;background-repeat:no-repeat}
+.shot:not(.illustrated)>span{height:24px;border:2px solid #eed7ac44;border-top-color:#c6a069;border-radius:100%;animation:spin 1s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.shot.illustrated:after{content:attr(data-label);position:absolute;left:5px;bottom:5px;color:#ffdfab;background:#1a140ece;font-size:10px;padding:3px 6px;border-radius:5px}
+.shot img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+#cover,#cover .shot{height:100%}#cover img{object-fit:cover}
+.mix-card-head .shot{width:88px;height:88px;border-radius:10px;flex:none}
+.modalbox .shot{height:min(38vh,330px);border-radius:12px}
+@media(prefers-reduced-motion:reduce){.shot>span{animation:none!important}}
+</style></head>
 <body>
-<header class="top wrap"><div class="logo">MIX<span>LAB</span></div><nav><a href="#catalog" data-i="catalog">Каталог</a><a href="#bar" data-i="mybar">Мой бар</a><a href="#builder" data-i="builder">Конструктор</a></nav><div class="right"><button class="lang" id="lang">EN</button><button class="ghost" id="accountButton" onclick="openAccount()" data-i="login">Войти</button></div></header>
+<header class="top wrap"><div class="logo">MIX<span>LAB</span></div><nav><a href="#catalog" data-i="catalog">Каталог</a><a href="#bar" data-i="mybar">Мой бар</a><a href="#builder" data-i="builder">Конструктор</a></nav><div class="right"><button class="lang" id="lang">EN</button><button class="ghost" id="accountButton" onclick="openAccount()" >Войти</button><button id="registerTop" class="primary" onclick="openAccount('signup')">Регистрация</button></div></header>
 <main class="wrap">
-<section class="hero"><div><div class="eyebrow" data-i="eyebrow">ТВОЯ ЛИЧНАЯ МИКСОЛОГИЯ</div><h1 data-i="heroTitle">Найди свой<br>идеальный микс.</h1><p data-i="heroText">Исследуй коктейли по вкусу, собирай напитки из того, что уже есть дома, и узнавай, что стоит докупить.</p><a class="primary" href="#builder" style="display:inline-block;text-decoration:none;margin-top:12px" data-i="start">Собрать коктейль</a></div><div class="hero-art"><img data-recipe="negroni" onerror="fallbackPhoto(this)" src="assets/negroni-photo.jpg" alt="Negroni cocktail"><div class="hero-tag" data-i="heroTag">МИКСОЛОГИЯ · ОТКРЫТИЯ · ТВОЙ БАР</div></div></section>
-<section class="section" id="catalog"><div class="section-head"><div><div class="eyebrow" data-i="discover">ОТКРЫВАЙ НОВОЕ</div><h2 data-i="catalogTitle">Каталог коктейлей</h2><div class="sub" data-i="catalogSub">Поиск по названию, вкусу и ингредиентам</div></div></div><div class="searchrow"><input class="search" id="search" placeholder="Например: кислый, ром, Daiquiri…"><select class="filter" id="strength"><option value="all" data-i="anyStrength">Любая крепость</option><option value="low">Лёгкий</option><option value="medium">Средний</option><option value="high">Крепкий</option></select></div><div class="chips" id="flavors"></div><div class="muted" id="catalogStatus" style="margin-top:12px">Локальная база · загружаем расширенный каталог…</div><div style="height:18px"></div><div class="grid" id="drinks"></div></section>
+<section class="hero"><div><div class="eyebrow" data-i="eyebrow">ТВОЯ ЛИЧНАЯ МИКСОЛОГИЯ</div><h1 data-i="heroTitle">Найди свой<br>идеальный микс.</h1><p data-i="heroText">Исследуй коктейли по вкусу, собирай напитки из того, что уже есть дома, и узнавай, что стоит докупить.</p><a class="primary" href="#builder" style="display:inline-block;text-decoration:none;margin-top:12px" data-i="start">Собрать коктейль</a></div><div class="hero-art"><div id="cover"></div><div class="hero-tag" data-i="heroTag">МИКСОЛОГИЯ · ОТКРЫТИЯ · ТВОЙ БАР</div></div></section>
+<section class="section" id="catalog"><div class="section-head"><div><div class="eyebrow" data-i="discover">ОТКРЫВАЙ НОВОЕ</div><h2 data-i="catalogTitle">Каталог коктейлей</h2><div class="sub" data-i="catalogSub">Поиск по названию, вкусу и ингредиентам</div></div></div><div class="searchrow"><input class="search" id="search" placeholder="Например: кислый, ром, Daiquiri…"><select class="filter" id="strength"><option value="all" data-i="anyStrength">Любая крепость</option><option value="low">Лёгкий</option><option value="medium">Средний</option><option value="high">Крепкий</option></select></div><div style="display:flex;gap:10px;flex-wrap:wrap;margin:12px 0;align-items:center"><button class="chip" id="savedOnly" onclick="setFlavor(flavor==='saved'?'all':'saved')">♥ Только избранные</button><select class="filter" id="catalogSort" aria-label="Сортировка" onchange="saveSort()" style="max-width:100%"><option value="default">По умолчанию</option><option value="first">♥ Сначала избранные</option><option value="az">По названию</option></select><span class="muted" id="found"></span></div><div class="chips" id="flavors"></div><div class="muted" role="status" aria-live="polite" id="catalogStatus" style="margin-top:12px">Загружаем каталог из базы…</div><div style="height:18px"></div><div class="grid" id="drinks"></div></section>
 <section class="section" id="bar"><div class="section-head"><div><div class="eyebrow" data-i="yourInventory">ТВОЙ ИНВЕНТАРЬ</div><h2 data-i="barTitle">Мой домашний бар</h2><div class="sub" data-i="barSub">Выбери ингредиенты, которые есть у тебя</div></div></div><div class="panel"><div class="bar-tools"><input id="ingredientSearch" type="search" placeholder="Найти ингредиент…"><button class="secondary" id="clearBar" type="button">Очистить выбор</button></div><div class="chips" id="barIngredients"></div><div class="muted" id="barCount" style="margin-top:14px"></div></div></section>
 <section class="section" id="builder"><div class="section-head"><div><div class="eyebrow" data-i="smartMix">УМНЫЙ ПОДБОР</div><h2 data-i="builderTitle">Что можно смешать?</h2><div class="sub" data-i="builderSub">Рецепты ранжируются по совпадению с твоим баром</div></div></div><div class="panel"><h3 data-i="availableNow">Можно приготовить сейчас</h3><div class="mix-summary" id="mixSummary"></div><div id="matches"></div></div><div class="panel" style="margin-top:18px"><h3 data-i="buyToUnlock">Коктейли, для которых не хватает ингредиентов</h3><div class="muted" data-i="buyDesc">Выбери коктейль — увидишь точный список недостающих ингредиентов и рецепт.</div><div id="shopping"></div><div class="fold-head"><h3 data-i="buySuggestionsTitle">Что ещё можно докупить</h3><button class="fold-btn" id="toggleSuggestions" type="button" aria-expanded="true">Скрыть ▲</button></div><div class="muted" data-i="buySuggestionsDesc">Все ингредиенты из каталога, отсортированные по числу коктейлей, в которых они используются.</div><div class="fold-body" id="suggestionsBody"><div id="buySuggestions"></div></div><div class="fold-head"><h3 data-i="shoppingListTitle">Мой список покупок</h3><button class="fold-btn" id="toggleShoppingList" type="button" aria-expanded="true">Скрыть ▲</button></div><div class="fold-body" id="shoppingListBody"><div id="shoppingList"></div></div></div></section>
-</main><footer class="footer"><div class="wrap">MIXLAB · Твоя коктейльная студия. <a href="https://www.thecocktaildb.com/" target="_blank" rel="noopener" style="color:var(--gold)">Источник рецептов и данных: TheCocktailDB</a>. <span data-i="disclaimer">Рецепты — справочная информация. Употребляйте ответственно.</span></div></footer>
-<div class="modal" id="accountModal"><div class="modalbox"><button class="secondary close" onclick="closeAccount()">✕</button><div class="eyebrow">MIXLAB ACCOUNT</div><h2 id="accountTitle">Войти в MixLab</h2><p class="muted" id="accountMessage">Войди или создай аккаунт, чтобы синхронизировать домашний бар и покупки.</p><form id="authForm"><label class="muted" for="authEmail">Email</label><input id="authEmail" type="email" required autocomplete="email" style="width:100%;margin:6px 0 12px;padding:12px;background:#202329;color:#fff;border:1px solid #343840;border-radius:9px"><label class="muted" for="authPassword">Пароль</label><input id="authPassword" type="password" required minlength="8" autocomplete="current-password" style="width:100%;margin:6px 0 14px;padding:12px;background:#202329;color:#fff;border:1px solid #343840;border-radius:9px"><button class="primary" id="authSubmit" type="submit">Войти</button></form><button class="secondary" id="guestSignIn" type="button" style="width:100%;margin-top:10px">Продолжить без регистрации</button><div class="actions"><button class="secondary" id="authMode" type="button">Создать аккаунт</button><button class="secondary" id="authReset" type="button">Забыли пароль?</button></div><button class="secondary" id="authLogout" type="button" style="display:none;margin-top:12px">Выйти</button></div></div>
+</main><footer class="footer"><div class="wrap">MIXLAB · Твоя коктейльная студия. <a href="https://github.com/luishenriquemtm/global-drinks-database" target="_blank" rel="noopener" style="color:var(--gold)">Global Drinks Database</a>. <span data-i="disclaimer">Рецепты — справочная информация. Употребляйте ответственно.</span></div></footer>
+<div class="modal" id="accountModal"><div class="modalbox"><button class="secondary close" onclick="closeAccount()">✕</button><div class="eyebrow">MIXLAB ACCOUNT</div><h2 id="accountTitle">Войти в MixLab</h2><p class="muted" id="accountMessage">Войди или создай аккаунт, чтобы синхронизировать домашний бар и покупки.</p><form id="authForm"><label class="muted" for="authEmail">Email</label><input id="authEmail" type="email" required autocomplete="email" style="width:100%;margin:6px 0 12px;padding:12px;background:#202329;color:#fff;border:1px solid #343840;border-radius:9px"><label class="muted" for="authPassword">Пароль</label><input id="authPassword" type="password" required minlength="8" autocomplete="current-password" style="width:100%;margin:6px 0 14px;padding:12px;background:#202329;color:#fff;border:1px solid #343840;border-radius:9px"><button class="primary" id="authSubmit" type="submit">Войти</button></form><button class="secondary" id="guestSignIn" type="button" style="width:100%;margin-top:10px">Без регистрации · на этом устройстве</button><div class="actions"><button class="secondary" id="authMode" type="button">Создать аккаунт</button><button class="secondary" id="authReset" type="button">Забыли пароль?</button></div><button class="secondary" id="authLogout" type="button" style="display:none;margin-top:12px">Выйти</button></div></div>
 <div class="modal" id="modal"><div class="modalbox"><button class="secondary close" onclick="closeModal()">✕</button><div id="modalContent"></div></div></div>
 <script>
-let data=[
-{id:'daiquiri',name:'Daiquiri',ru:'Дайкири',style:'Sour',flavor:'sour',strength:'high',desc:'Чистый баланс рома, лайма и сахара.',ingredients:['White rum','Lime juice','Sugar syrup'],ruIng:['Белый ром','Сок лайма','Сахарный сироп'],amounts:['60 мл','25 мл','15 мл'],method:'Встряхни со льдом и процеди в охлаждённый бокал coupe.',image:'assets/daiquiri.svg',level:'Легко',source:'Классическая домашняя спецификация; пропорции отличаются от IBA'},
-{id:'whiskeysour',name:'Whiskey Sour',ru:'Виски Сауэр',style:'Sour',flavor:'sour',strength:'high',desc:'Виски, цитрус и мягкая сладость.',ingredients:['Bourbon','Lemon juice','Sugar syrup','Egg white'],ruIng:['Бурбон','Сок лимона','Сахарный сироп','Яичный белок'],amounts:['60 мл','25 мл','20 мл','20 мл'],method:'Сухой шейк без льда, затем шейк со льдом. Процеди.',image:'assets/whiskeysour.svg',level:'Средне',source:'Классическая домашняя спецификация; белок опционален'},
-{id:'negroni',name:'Negroni',ru:'Негрони',style:'Bitter',flavor:'bitter',strength:'high',desc:'Горько-сладкая классика с джином.',ingredients:['Gin','Campari','Sweet vermouth'],ruIng:['Джин','Кампари','Красный сладкий вермут'],amounts:['30 мл','30 мл','30 мл'],method:'Перемешай со льдом в стакане, укрась апельсином.',image:'assets/negroni.svg',level:'Легко',source:'Классическая equal-parts спецификация'},
-{id:'pina',name:'Piña Colada',ru:'Пина Колада',style:'Tropical',flavor:'sweet',strength:'medium',desc:'Тропический ром, ананас и кокос.',ingredients:['White rum','Pineapple juice','Coconut cream'],ruIng:['Белый ром','Ананасовый сок','Кокосовые сливки'],amounts:['50 мл','90 мл','30 мл'],method:'Взбей все ингредиенты со льдом в блендере или шейкере.',image:'assets/pina.svg',level:'Легко',source:'Домашний тропический вариант; пропорции отличаются от IBA'},
-{id:'espresso',name:'Espresso Martini',ru:'Эспрессо Мартини',style:'Dessert',flavor:'sweet',strength:'high',desc:'Кофе, водка и кофейный ликёр.',ingredients:['Vodka','Coffee liqueur','Espresso','Sugar syrup'],ruIng:['Водка','Кофейный ликёр','Эспрессо','Сахарный сироп'],amounts:['45 мл','25 мл','30 мл','5 мл'],method:'Энергично встряхни со льдом и процеди в охлаждённый бокал.',image:'assets/espresso.svg',level:'Средне',source:'Классическая современная спецификация'},
-{id:'margarita',name:'Margarita',ru:'Маргарита',style:'Sour',flavor:'sour',strength:'high',desc:'Текила, лайм и апельсиновый ликёр.',ingredients:['Tequila blanco','Orange liqueur','Lime juice'],ruIng:['Белая текила','Апельсиновый ликёр','Сок лайма'],amounts:['50 мл','25 мл','25 мл'],method:'Встряхни со льдом, процеди в бокал с солёной кромкой.',image:'assets/margarita.svg',level:'Легко',source:'Классическая домашняя спецификация'},
-{id:'tomcollins',name:'Tom Collins',ru:'Том Коллинз',style:'Sparkling',flavor:'fresh',strength:'medium',desc:'Освежающий джин, лимон и содовая.',ingredients:['Gin','Lemon juice','Sugar syrup','Soda water'],ruIng:['Джин','Сок лимона','Сахарный сироп','Содовая'],amounts:['45 мл','30 мл','15 мл','90 мл'],method:'Собери в высоком стакане со льдом, долей содовую.',image:'assets/tomcollins.svg',level:'Легко',source:'Классическая барная спецификация Tom Collins'},
-{id:'americano',name:'Americano',ru:'Американо',style:'Bitter',flavor:'bitter',strength:'low',desc:'Лёгкий аперитив с содовой.',ingredients:['Campari','Sweet vermouth','Soda water'],ruIng:['Кампари','Красный сладкий вермут','Содовая'],amounts:['30 мл','30 мл','90 мл'],method:'Собери в стакане со льдом и аккуратно перемешай.',image:'assets/americano.svg',level:'Легко',source:'Классическая equal-parts спецификация'}
-];
-
-// Дополненная проверенная библиотека: открытые рецептурные данные и спецификации IBA.
-data.push(
-{"id":"oldfashioned","name":"Old Fashioned","ru":"Олд фэшн","style":"Spirit-forward","flavor":"bitter","strength":"high","desc":"Виски, сахар и биттеры — минималистичная классика.","ingredients":["Bourbon","Sugar syrup","Angostura bitters"],"ruIng":["Bourbon","Sugar syrup","Angostura bitters"],"amounts":["60 мл","5 мл","2 дэша"],"method":"Размешай бурбон, сироп и биттеры со льдом до охлаждения. Перелей на крупный куб льда в рокс. Выжми масло апельсиновой цедры над бокалом.","image":"assets/negroni.svg","level":"Легко","source":"IBA / классическая спецификация"},
-{"id":"martini","name":"Dry Martini","ru":"Сухой мартини","style":"Spirit-forward","flavor":"bitter","strength":"high","desc":"Джин и сухой вермут с цитрусовым или оливковым акцентом.","ingredients":["Gin","Dry vermouth"],"ruIng":["Gin","Dry vermouth"],"amounts":["60 мл","10 мл"],"method":"Перемешай со льдом в смесительном стакане 20–30 секунд. Процеди в охлаждённый бокал. Укрась оливкой или лимонной цедрой.","image":"assets/americano.svg","level":"Легко","source":"Открытая рецептурная база"},
-{"id":"manhattan","name":"Manhattan","ru":"Манхэттен","style":"Spirit-forward","flavor":"bitter","strength":"high","desc":"Ржаной виски, сладкий вермут и ароматические биттеры.","ingredients":["Rye whiskey","Sweet vermouth","Angostura bitters"],"ruIng":["Rye whiskey","Sweet vermouth","Angostura bitters"],"amounts":["60 мл","30 мл","2 дэша"],"method":"Перемешай все ингредиенты со льдом, процеди в охлаждённый коктейльный бокал. Укрась коктейльной вишней.","image":"assets/negroni.svg","level":"Легко","source":"Открытая рецептурная база"},
-{"id":"mojito","name":"Mojito","ru":"Мохито","style":"Highball","flavor":"fresh","strength":"medium","desc":"Ром, лайм, мята, сахар и содовая.","ingredients":["White rum","Lime juice","Sugar syrup","Mint","Soda water"],"ruIng":["White rum","Lime juice","Sugar syrup","Mint","Soda water"],"amounts":["50 мл","25 мл","15 мл","8–10 листьев","долить"],"method":"Аккуратно прижми мяту с сиропом, не перетирая листья. Добавь ром, лайм и лёд. Перемешай, долей содовую.","image":"assets/tomcollins.svg","level":"Средне","source":"Открытая рецептурная база / IBA"},
-{"id":"paloma","name":"Paloma","ru":"Палома","style":"Highball","flavor":"fresh","strength":"medium","desc":"Текила и грейпфрут с лаймом.","ingredients":["Tequila blanco","Lime juice","Grapefruit soda","Salt"],"ruIng":["Tequila blanco","Lime juice","Grapefruit soda","Salt"],"amounts":["50 мл","15 мл","100–120 мл","щепотка"],"method":"Собери в хайболе со льдом: текила, сок лайма и соль. Долей грейпфрутовую газировку и аккуратно перемешай.","image":"assets/margarita.svg","level":"Средне","source":"Открытая рецептурная база / IBA"},
-{"id":"aperolspritz","name":"Aperol Spritz","ru":"Апероль Шприц","style":"Spritz","flavor":"bitter","strength":"low","desc":"Игристое, аперитив и содовая.","ingredients":["Prosecco","Aperol","Soda water"],"ruIng":["Prosecco","Aperol","Soda water"],"amounts":["90 мл","60 мл","30 мл"],"method":"Наполни винный бокал льдом. Добавь просекко, Aperol и содовую. Перемешай один раз, укрась апельсином.","image":"assets/americano.svg","level":"Легко","source":"Открытая рецептурная база"},
-{"id":"gintonic","name":"Gin & Tonic","ru":"Джин-тоник","style":"Highball","flavor":"fresh","strength":"medium","desc":"Джин и тоник со льдом и цитрусовым гарниром.","ingredients":["Gin","Tonic water"],"ruIng":["Gin","Tonic water"],"amounts":["50 мл","120 мл"],"method":"Наполни высокий бокал льдом, добавь джин и охлаждённый тоник. Осторожно перемешай. Укрась лаймом.","image":"assets/tomcollins.svg","level":"Легко","source":"Открытая рецептурная база"},
-{"id":"cosmopolitan","name":"Cosmopolitan","ru":"Космополитен","style":"Sour","flavor":"sour","strength":"high","desc":"Водка, апельсиновый ликёр, лайм и клюква.","ingredients":["Vodka","Cointreau","Lime juice","Cranberry juice"],"ruIng":["Vodka","Cointreau","Lime juice","Cranberry juice"],"amounts":["40 мл","20 мл","15 мл","30 мл"],"method":"Встряхни все ингредиенты со льдом. Дважды процеди в охлаждённый коктейльный бокал. Укрась цедрой лайма.","image":"assets/margarita.svg","level":"Средне","source":"Открытая рецептурная база / IBA"},
-{"id":"maitai","name":"Mai Tai","ru":"Май Тай","style":"Tiki","flavor":"Tropical","strength":"high","desc":"Ром, апельсиновый кюрасао, орже и лайм.","ingredients":["Aged rum","White rum","Orange curaçao","Orgeat syrup","Lime juice"],"ruIng":["Aged rum","White rum","Orange curaçao","Orgeat syrup","Lime juice"],"amounts":["30 мл","30 мл","15 мл","15 мл","30 мл"],"method":"Встряхни ингредиенты со льдом. Перелей вместе с дроблёным льдом в рокс. Укрась мятой и лаймовой цедрой.","image":"assets/pina.svg","level":"Средне","source":"IBA / классическая спецификация"},
-{"id":"french75","name":"French 75","ru":"Френч 75","style":"Sparkling","flavor":"sour","strength":"medium","desc":"Джин, лимон, сироп и игристое.","ingredients":["Gin","Lemon juice","Sugar syrup","Sparkling wine"],"ruIng":["Gin","Lemon juice","Sugar syrup","Sparkling wine"],"amounts":["30 мл","15 мл","10 мл","60 мл"],"method":"Встряхни джин, лимон и сироп со льдом. Процеди во флюте или купе и долей охлаждённое игристое.","image":"assets/tomcollins.svg","level":"Средне","source":"Открытая рецептурная база / IBA"},
-{"id":"sazerac","name":"Sazerac","ru":"Сазерак","style":"Spirit-forward","flavor":"bitter","strength":"high","desc":"Ржаной виски, сахар, Peychaud’s и абсент.","ingredients":["Rye whiskey","Sugar syrup","Peychaud bitters","Absinthe"],"ruIng":["Rye whiskey","Sugar syrup","Peychaud bitters","Absinthe"],"amounts":["60 мл","5 мл","3 дэша","ополоснуть бокал"],"method":"Охлади бокал и ополосни его абсентом. Перемешай виски, сироп и биттеры со льдом, процеди в подготовленный бокал без льда.","image":"assets/negroni.svg","level":"Средне","source":"Открытая рецептурная база"},
-{"id":"moscowmule","name":"Moscow Mule","ru":"Московский мул","style":"Highball","flavor":"fresh","strength":"medium","desc":"Водка, лайм и имбирное пиво.","ingredients":["Vodka","Lime juice","Ginger beer"],"ruIng":["Vodka","Lime juice","Ginger beer"],"amounts":["50 мл","15 мл","120 мл"],"method":"Собери в кружке или хайболе со льдом. Добавь водку и лайм, долей имбирное пиво и перемешай.","image":"assets/tomcollins.svg","level":"Легко","source":"IBA / классическая спецификация"},
-{"id":"sidecar","name":"Sidecar","ru":"Сайдкар","style":"Sour","flavor":"sour","strength":"high","desc":"Коньяк, апельсиновый ликёр и лимон.","ingredients":["Cognac","Cointreau","Lemon juice"],"ruIng":["Cognac","Cointreau","Lemon juice"],"amounts":["50 мл","20 мл","20 мл"],"method":"Встряхни ингредиенты со льдом и процеди в охлаждённый бокал. Сахарная кромка — по желанию.","image":"assets/margarita.svg","level":"Легко","source":"IBA / классическая спецификация"},
-{"id":"boulevardier","name":"Boulevardier","ru":"Бульвардье","style":"Spirit-forward","flavor":"bitter","strength":"high","desc":"Бурбон, Campari и сладкий вермут.","ingredients":["Bourbon","Campari","Sweet vermouth"],"ruIng":["Bourbon","Campari","Sweet vermouth"],"amounts":["45 мл","30 мл","30 мл"],"method":"Перемешай со льдом до охлаждения. Процеди на крупный куб льда и укрась апельсиновой цедрой.","image":"assets/negroni.svg","level":"Легко","source":"IBA / классическая спецификация"},
-{"id":"paperplane","name":"Paper Plane","ru":"Пейпер Плейн","style":"Sour","flavor":"sour","strength":"high","desc":"Бурбон, Aperol, амаро и лимон в равных долях.","ingredients":["Bourbon","Aperol","Amaro Nonino","Lemon juice"],"ruIng":["Bourbon","Aperol","Amaro Nonino","Lemon juice"],"amounts":["22.5 мл","22.5 мл","22.5 мл","22.5 мл"],"method":"Встряхни все ингредиенты со льдом и дважды процеди в охлаждённый купе-бокал.","image":"assets/margarita.svg","level":"Средне","source":"IBA / современная классика"},
-{"id":"lastword","name":"Last Word","ru":"Ласт Ворд","style":"Sour","flavor":"sour","strength":"high","desc":"Джин, шартрёз, мараскино и лайм.","ingredients":["Gin","Green Chartreuse","Maraschino liqueur","Lime juice"],"ruIng":["Gin","Green Chartreuse","Maraschino liqueur","Lime juice"],"amounts":["22.5 мл","22.5 мл","22.5 мл","22.5 мл"],"method":"Встряхни ингредиенты со льдом и дважды процеди в охлаждённый купе-бокал.","image":"assets/margarita.svg","level":"Средне","source":"IBA / современная классика"},
-{"id":"cloverclub","name":"Clover Club","ru":"Кловер Клаб","style":"Sour","flavor":"sour","strength":"high","desc":"Джин, малина, лимон и белок.","ingredients":["Gin","Raspberry syrup","Lemon juice","Egg white"],"ruIng":["Gin","Raspberry syrup","Lemon juice","Egg white"],"amounts":["45 мл","15 мл","22.5 мл","20 мл"],"method":"Сначала встряхни без льда, затем со льдом. Дважды процеди в охлаждённый купе-бокал.","image":"assets/whiskeysour.svg","level":"Средне","source":"IBA / современная классика"},
-{"id":"bramble","name":"Bramble","ru":"Брамбл","style":"Sour","flavor":"sour","strength":"high","desc":"Джин, лимон, сахарный сироп и ежевичный ликёр.","ingredients":["Gin","Lemon juice","Sugar syrup","Creme de mure"],"ruIng":["Gin","Lemon juice","Sugar syrup","Creme de mure"],"amounts":["50 мл","25 мл","12.5 мл","15 мл"],"method":"Встряхни джин, лимон и сироп со льдом. Процеди на дроблёный лёд, сверху добавь ежевичный ликёр.","image":"assets/margarita.svg","level":"Средне","source":"IBA / современная классика"},
-{"id":"beesknees","name":"Bees Knees","ru":"Бис Книз","style":"Sour","flavor":"sour","strength":"high","desc":"Джин, мёд, лимон и апельсин.","ingredients":["Gin","Honey syrup","Lemon juice","Orange juice"],"ruIng":["Gin","Honey syrup","Lemon juice","Orange juice"],"amounts":["52.5 мл","10 мл","22.5 мл","22.5 мл"],"method":"Встряхни все ингредиенты со льдом и процеди в охлаждённый бокал.","image":"assets/whiskeysour.svg","level":"Средне","source":"IBA / современная классика"},
-{"id":"corpse2","name":"Corpse Reviver No. 2","ru":"Корпс Ревайвер №2","style":"Sour","flavor":"sour","strength":"high","desc":"Джин, Triple Sec, Lillet, лимон и абсент.","ingredients":["Gin","Triple Sec","Lillet Blanc","Lemon juice","Absinthe"],"ruIng":["Gin","Triple Sec","Lillet Blanc","Lemon juice","Absinthe"],"amounts":["30 мл","30 мл","30 мл","30 мл","ополоснуть бокал"],"method":"Ополосни охлаждённый бокал абсентом. Встряхни остальные ингредиенты со льдом и процеди.","image":"assets/margarita.svg","level":"Средне","source":"IBA / классическая спецификация"},
-{"id":"junglebird","name":"Jungle Bird","ru":"Джангл Бёрд","style":"Tiki","flavor":"Tropical","strength":"high","desc":"Тёмный ром, Campari, ананас и лайм.","ingredients":["Dark rum","Campari","Pineapple juice","Lime juice","Sugar syrup"],"ruIng":["Dark rum","Campari","Pineapple juice","Lime juice","Sugar syrup"],"amounts":["45 мл","20 мл","45 мл","15 мл","10 мл"],"method":"Встряхни со льдом и процеди в рокс на дроблёный лёд. Укрась ананасом.","image":"assets/pina.svg","level":"Средне","source":"IBA / современная классика"},
-{"id":"piscosour","name":"Pisco Sour","ru":"Писко Сауэр","style":"Sour","flavor":"sour","strength":"high","desc":"Писко, лимон, сироп и белок.","ingredients":["Pisco","Lemon juice","Sugar syrup","Egg white"],"ruIng":["Pisco","Lemon juice","Sugar syrup","Egg white"],"amounts":["60 мл","30 мл","20 мл","20 мл"],"method":"Сделай сухой шейк без льда, затем встряхни со льдом. Процеди и добавь несколько капель биттера.","image":"assets/whiskeysour.svg","level":"Средне","source":"IBA / классическая спецификация"},
-{"id":"caipirinha","name":"Caipirinha","ru":"Кайпиринья","style":"Sour","flavor":"sour","strength":"high","desc":"Кашаса, лайм и сахар.","ingredients":["Cachaca","Lime","Sugar"],"ruIng":["Cachaca","Lime","Sugar"],"amounts":["60 мл","1 лайм","2 ч. л."],"method":"Нарежь лайм дольками, слегка разомни с сахаром. Добавь кашасу и дроблёный лёд, перемешай.","image":"assets/daiquiri.svg","level":"Легко","source":"IBA / классическая спецификация"},
-{"id":"darknstormy","name":"Dark ’N’ Stormy","ru":"Дарк-н-Стормy","style":"Highball","flavor":"fresh","strength":"medium","desc":"Тёмный ром и имбирное пиво.","ingredients":["Dark rum","Ginger beer","Lime juice"],"ruIng":["Dark rum","Ginger beer","Lime juice"],"amounts":["60 мл","100 мл","10 мл"],"method":"Наполни высокий бокал льдом, добавь имбирное пиво и лайм. Сверху аккуратно налей ром.","image":"assets/tomcollins.svg","level":"Легко","source":"IBA / классическая спецификация"},
-{"id":"cubalibre","name":"Cuba Libre","ru":"Куба Либре","style":"Highball","flavor":"fresh","strength":"medium","desc":"Ром, кола и лайм.","ingredients":["White rum","Cola","Lime juice"],"ruIng":["White rum","Cola","Lime juice"],"amounts":["50 мл","120 мл","10 мл"],"method":"Собери в хайболе со льдом, перемешай и укрась долькой лайма.","image":"assets/tomcollins.svg","level":"Легко","source":"IBA / классическая спецификация"},
-{"id":"mimosa","name":"Mimosa","ru":"Мимоза","style":"Sparkling","flavor":"fresh","strength":"low","desc":"Апельсиновый сок и игристое вино.","ingredients":["Orange juice","Sparkling wine"],"ruIng":["Orange juice","Sparkling wine"],"amounts":["75 мл","75 мл"],"method":"Налей охлаждённый апельсиновый сок в бокал-флюте, долей игристое. Не встряхивай.","image":"assets/tomcollins.svg","level":"Легко","source":"IBA / классическая спецификация"},
-{"id":"bellini","name":"Bellini","ru":"Беллини","style":"Sparkling","flavor":"sweet","strength":"low","desc":"Белое персиковое пюре и просекко.","ingredients":["Peach puree","Prosecco"],"ruIng":["Peach puree","Prosecco"],"amounts":["50 мл","100 мл"],"method":"Охлади ингредиенты. Налей персиковое пюре в бокал и аккуратно долей просекко, перемешай.","image":"assets/pina.svg","level":"Легко","source":"IBA / классическая спецификация"},
-{"id":"bloodymary","name":"Bloody Mary","ru":"Кровавая Мэри","style":"Savory","flavor":"fresh","strength":"medium","desc":"Водка, томатный сок, лимон и специи.","ingredients":["Vodka","Tomato juice","Lemon juice","Worcestershire sauce","Hot sauce"],"ruIng":["Vodka","Tomato juice","Lemon juice","Worcestershire sauce","Hot sauce"],"amounts":["45 мл","90 мл","15 мл","2 дэша","1–2 дэша"],"method":"Перекатай ингредиенты со льдом между двумя стаканами или аккуратно перемешай. Подавай со льдом, сельдерей — гарнир.","image":"assets/americano.svg","level":"Средне","source":"IBA / классическая спецификация"},
-{"id":"blackrussian","name":"Black Russian","ru":"Чёрный Русский","style":"Spirit-forward","flavor":"sweet","strength":"high","desc":"Водка и кофейный ликёр.","ingredients":["Vodka","Coffee liqueur"],"ruIng":["Vodka","Coffee liqueur"],"amounts":["50 мл","25 мл"],"method":"Собери в рокс-бокале со льдом и аккуратно перемешай.","image":"assets/espresso.svg","level":"Легко","source":"IBA / классическая спецификация"},
-{"id":"rustynail","name":"Rusty Nail","ru":"Расти Нейл","style":"Spirit-forward","flavor":"sweet","strength":"high","desc":"Шотландский виски и Drambuie.","ingredients":["Scotch whisky","Drambuie"],"ruIng":["Scotch whisky","Drambuie"],"amounts":["45 мл","25 мл"],"method":"Собери ингредиенты в рокс-бокале со льдом и перемешай.","image":"assets/negroni.svg","level":"Легко","source":"IBA / классическая спецификация"},
-{"id":"irishcoffee","name":"Irish Coffee","ru":"Айриш Кофе","style":"Dessert","flavor":"sweet","strength":"medium","desc":"Ирландский виски, горячий кофе, сахар и сливки.","ingredients":["Irish whiskey","Coffee","Sugar","Cream"],"ruIng":["Irish whiskey","Coffee","Sugar","Cream"],"amounts":["40 мл","90 мл","1 ч. л.","слегка взбитые 30 мл"],"method":"Раствори сахар в горячем кофе, добавь виски. Аккуратно выложи сверху слегка взбитые холодные сливки.","image":"assets/espresso.svg","level":"Средне","source":"IBA / классическая спецификация"},
-);
-
-data.push(
-{id:'alexander',name:'Alexander',ru:'Александр',style:'Dessert',flavor:'sweet',strength:'medium',desc:'Кремовый коктейль на коньяке и какао.',ingredients:['Cognac','Crème de Cacao brown','Fresh cream'],ruIng:['Коньяк','Коричневый крем де какао','Сливки'],amounts:['30 мл','30 мл','30 мл'],method:'Встряхни все ингредиенты со льдом в шейкере. Процеди в охлаждённый коктейльный бокал и посыпь свежим мускатным орехом.',image:'assets/espresso-photo.jpg',level:'Легко',source:'IBA',sourceUrl:'https://iba-world.com/iba-cocktail/alexander/'},
-{id:'angelface',name:'Angel Face',ru:'Лик ангела',style:'Spirit-forward',flavor:'sweet',strength:'high',desc:'Джин, абрикосовый бренди и кальвадос.',ingredients:['Gin','Apricot brandy','Calvados'],ruIng:['Джин','Абрикосовый бренди','Кальвадос'],amounts:['30 мл','30 мл','30 мл'],method:'Встряхни ингредиенты со льдом и процеди в охлаждённый коктейльный бокал.',image:'assets/cosmopolitan-photo.jpg',level:'Легко',source:'IBA',sourceUrl:'https://iba-world.com/iba-cocktail/angel-face/'},
-{id:'aviation',name:'Aviation',ru:'Авиация',style:'Sour',flavor:'sour',strength:'high',desc:'Джин, мараскино, лимон и фиалковый ликёр.',ingredients:['Gin','Maraschino liqueur','Lemon juice','Crème de Violette'],ruIng:['Джин','Мараскиновый ликёр','Сок лимона','Крем де виолет'],amounts:['45 мл','15 мл','15 мл','1 барная ложка'],method:'Добавь все ингредиенты в шейкер. Встряхни с колотым льдом и процеди в охлаждённый коктейльный бокал.',image:'assets/daiquiri-photo.jpg',level:'Средне',source:'IBA',sourceUrl:'https://iba-world.com/iba-cocktail/aviation/'},
-{id:'betweensheets',name:'Between the Sheets',ru:'Между простынями',style:'Sour',flavor:'sour',strength:'high',desc:'Ром, коньяк, апельсиновый ликёр и лимон.',ingredients:['White rum','Cognac','Triple Sec','Lemon juice'],ruIng:['Белый ром','Коньяк','Трипл сек','Сок лимона'],amounts:['30 мл','30 мл','30 мл','20 мл'],method:'Встряхни все ингредиенты со льдом и процеди в охлаждённый коктейльный бокал.',image:'assets/cosmopolitan-photo.jpg',level:'Легко',source:'IBA',sourceUrl:'https://iba-world.com/iba-cocktail/between-the-sheets/'},
-{id:'brandycrusta',name:'Brandy Crusta',ru:'Бренди Круста',style:'Sour',flavor:'sour',strength:'high',desc:'Бренди с мараскино, кюрасао и лимоном.',ingredients:['Brandy','Maraschino liqueur','Curacao','Lemon juice','Sugar syrup','Aromatic bitters'],ruIng:['Бренди','Мараскиновый ликёр','Кюрасао','Сок лимона','Сахарный сироп','Ароматический биттер'],amounts:['52,5 мл','7,5 мл','1 барная ложка','15 мл','1 барная ложка','2 дэша'],method:'Перемешай ингредиенты со льдом в смесительном стакане и процеди в подготовленный узкий коктейльный бокал. Проведи долькой апельсина по краю бокала и обмакни его в сахар. Укрась длинной спиралью цедры.',image:'assets/daiquiri-photo.jpg',level:'Средне',source:'IBA',sourceUrl:'https://iba-world.com/iba-cocktail/brandy-crusta/'},
-{id:'canchanchara',name:'Canchanchara',ru:'Канчанчара',style:'Sour',flavor:'sour',strength:'medium',desc:'Кубинский aguardiente, лайм, мёд и вода.',ingredients:['Cuban Aguardiente','Lime juice','Raw honey','Water'],ruIng:['Кубинский aguardiente','Сок лайма','Натуральный мёд','Вода'],amounts:['60 мл','15 мл','15 мл','50 мл'],method:'Смешай мёд с водой и соком лайма. Добавь колотый лёд и aguardiente. Энергично перемешай со дна вверх.',image:'assets/pina-photo.jpg',level:'Легко',source:'IBA',sourceUrl:'https://iba-world.com/iba-cocktail/canchanchara/'},
-{id:'cardinale',name:'Cardinale',ru:'Кардинале',style:'Spirit-forward',flavor:'bitter',strength:'high',desc:'Джин, сухой вермут и Кампари.',ingredients:['Gin','Dry vermouth','Campari'],ruIng:['Джин','Сухой вермут','Кампари'],amounts:['40 мл','20 мл','10 мл'],method:'Налей ингредиенты в смесительный стакан со льдом. Хорошо перемешай и процеди в охлаждённый коктейльный бокал. Укрась лимонной цедрой.',image:'assets/negroni-photo.jpg',level:'Легко',source:'IBA',sourceUrl:'https://iba-world.com/iba-cocktail/cardinale/'},
-{id:'casino',name:'Casino',ru:'Казино',style:'Sour',flavor:'sour',strength:'high',desc:'Олд том джин, мараскино, лимон и апельсиновый биттер.',ingredients:['Old Tom gin','Maraschino liqueur','Lemon juice','Orange bitters'],ruIng:['Джин Old Tom','Мараскиновый ликёр','Сок лимона','Апельсиновый биттер'],amounts:['40 мл','10 мл','10 мл','2 дэша'],method:'Встряхни все ингредиенты со льдом и процеди в охлаждённый рокс-бокал со льдом. Укрась лимонной цедрой и коктейльной вишней.',image:'assets/daiquiri-photo.jpg',level:'Средне',source:'IBA',sourceUrl:'https://iba-world.com/iba-cocktail/casino/'},
-{id:'champagnecocktail',name:'Champagne Cocktail',ru:'Шампанское-коктейль',style:'Sparkling',flavor:'bitter',strength:'medium',desc:'Шампанское, коньяк, биттер и сахар.',ingredients:['Champagne','Cognac','Angostura bitters','Grand Marnier','Sugar cube'],ruIng:['Шампанское','Коньяк','Биттер Angostura','Гранд Марнье','Кусочек сахара'],amounts:['90 мл','10 мл','2 дэша','несколько капель (опционально)','1 кусочек'],method:'Положи кусочек сахара с биттером в бокал для шампанского, добавь коньяк. Аккуратно долей охлаждённое шампанское.',image:'assets/spritz-photo.jpg',level:'Легко',source:'IBA',sourceUrl:'https://iba-world.com/iba-cocktail/champagne-cocktail/'},
-{id:'frenchconnection',name:'French Connection',ru:'Френч Коннекшн',style:'Spirit-forward',flavor:'sweet',strength:'high',desc:'Коньяк и амаретто — короткий дижестив.',ingredients:['Cognac','Amaretto'],ruIng:['Коньяк','Амаретто'],amounts:['35 мл','35 мл'],method:'Налей оба ингредиента прямо в рокс-бокал со льдом и аккуратно перемешай.',image:'assets/negroni-photo.jpg',level:'Легко',source:'IBA',sourceUrl:'https://iba-world.com/iba-cocktail/french-connection/'},
-{id:'grandmargarita',name:'Grand Margarita',ru:'Гранд Маргарита',style:'Sour',flavor:'sour',strength:'high',desc:'Текила, Гранд Марнье и свежий лайм.',ingredients:['Tequila blanco','Grand Marnier','Lime juice'],ruIng:['Белая текила','Гранд Марнье','Сок лайма'],amounts:['45 мл','30 мл','15 мл'],method:'Посоли край бокала. Добавь ингредиенты в шейкер со льдом, энергично встряхни около 10 секунд и процеди в бокал со льдом.',image:'assets/margarita-photo.jpg',level:'Легко',source:'IBA',sourceUrl:'https://iba-world.com/iba-cocktail/grand-margarita/'},
-{id:'marypickford',name:'Mary Pickford',ru:'Мэри Пикфорд',style:'Tropical',flavor:'Tropical',strength:'medium',desc:'Белый ром, ананас, мараскино и гренадин.',ingredients:['White rum','Pineapple juice','Maraschino liqueur','Grenadine'],ruIng:['Белый ром','Ананасовый сок','Мараскиновый ликёр','Гренадин'],amounts:['45 мл','45 мл','7,5 мл','5 мл'],method:'Налей все ингредиенты в шейкер, хорошо встряхни со льдом и процеди в охлаждённый коктейльный бокал.',image:'assets/pina-photo.jpg',level:'Легко',source:'IBA',sourceUrl:'https://iba-world.com/iba-cocktail/mary-pickford/'}
-);
-data.push(
-{id:'chartswizzle',name:'Chartreuse Swizzle',ru:'Шартрёз Свизл',style:'Tiki',flavor:'Tropical',strength:'high',desc:'Зелёный шартрёз, ананас, лайм и фалернум.',ingredients:['Green Chartreuse','Pineapple juice','Lime juice','Falernum'],ruIng:['Зелёный шартрёз','Ананасовый сок','Сок лайма','Фалернум'],amounts:['45 мл','30 мл','22,5 мл','15 мл'],method:'Налей ингредиенты в высокий стакан, добавь дроблёный лёд и энергично перемешай барной ложкой или свизл-стиком. Дополни льдом и укрась мятой и мускатным орехом.',image:'assets/pina-photo.jpg',level:'Средне',source:'IBA',sourceUrl:'https://iba-world.com/iba-cocktail/chartreuse-swizzle/'},
-{id:'donspecialdaiquiri',name:'Don’s Special Daiquiri',ru:'Специальный Дайкири Дона',style:'Tiki',flavor:'Tropical',strength:'high',desc:'Два вида рома, маракуйя и мёд.',ingredients:['Gold Jamaican rum','Cuban rum','Passion fruit syrup','Lime juice','Honey syrup'],ruIng:['Золотой ямайский ром','Кубинский ром','Сироп маракуйи','Сок лайма','Медовый сироп'],amounts:['30 мл','15 мл','15 мл','15 мл','15 мл'],method:'Смешай ингредиенты в блендере с колотым льдом несколько секунд. Перелей в охлаждённый бокал и дополни дроблёным льдом.',image:'assets/pina-photo.jpg',level:'Средне',source:'IBA',sourceUrl:'https://iba-world.com/iba-cocktail/dons-special-daiquiri/'},
-{id:'fernandito',name:'Fernandito',ru:'Фернандито',style:'Highball',flavor:'bitter',strength:'medium',desc:'Фернет-Бранка с колой.',ingredients:['Fernet Branca','Cola'],ruIng:['Фернет-Бранка','Кола'],amounts:['50 мл','долить'],method:'Налей Фернет-Бранка в рокс-бокал со льдом, долей колу и аккуратно перемешай.',image:'assets/negroni-photo.jpg',level:'Легко',source:'IBA',sourceUrl:'https://iba-world.com/iba-cocktail/fernandito/'},
-{id:'frenchmartini',name:'French Martini',ru:'Френч Мартини',style:'Sour',flavor:'sweet',strength:'medium',desc:'Водка, малиновый ликёр и ананас.',ingredients:['Vodka','Raspberry liqueur','Pineapple juice'],ruIng:['Водка','Малиновый ликёр','Ананасовый сок'],amounts:['45 мл','15 мл','15 мл'],method:'Встряхни ингредиенты со льдом и процеди в охлаждённый коктейльный бокал. Выжми над напитком масло лимонной цедры.',image:'assets/cosmopolitan-photo.jpg',level:'Легко',source:'IBA',sourceUrl:'https://iba-world.com/iba-cocktail/french-martini/'},
-{id:'garibaldi',name:'Garibaldi',ru:'Гарибальди',style:'Highball',flavor:'bitter',strength:'low',desc:'Кампари и свежевыжатый апельсиновый сок.',ingredients:['Campari','Orange juice'],ruIng:['Кампари','Апельсиновый сок'],amounts:['45 мл','120 мл'],method:'Собери ингредиенты в хайболе со льдом. Укрась долькой апельсина.',image:'assets/spritz-photo.jpg',level:'Легко',source:'IBA',sourceUrl:'https://iba-world.com/iba-cocktail/garibaldi/'},
-{id:'ginbasilsmash',name:'Gin Basil Smash',ru:'Джин Базил Смэш',style:'Sour',flavor:'fresh',strength:'high',desc:'Джин, лимон, сахарный сироп и свежий базилик.',ingredients:['Gin','Lemon juice','Sugar syrup','Italian basil'],ruIng:['Джин','Сок лимона','Сахарный сироп','Итальянский базилик'],amounts:['60 мл','22,5 мл','22,5 мл','10 листьев'],method:'Добавь все ингредиенты в шейкер со льдом. Энергично встряхни и процеди в охлаждённый бокал.',image:'assets/mojito-photo.jpg',level:'Средне',source:'IBA',sourceUrl:'https://iba-world.com/iba-cocktail/gin-basil-smash/'},
-{id:'ginfizz',name:'Gin Fizz',ru:'Джин Физз',style:'Sparkling',flavor:'fresh',strength:'medium',desc:'Джин, лимон, сироп и содовая.',ingredients:['Gin','Lemon juice','Sugar syrup','Soda water'],ruIng:['Джин','Сок лимона','Сахарный сироп','Содовая'],amounts:['45 мл','30 мл','10 мл','немного'],method:'Встряхни джин, лимонный сок и сироп со льдом. Процеди в высокий тонкий стакан и долей содовую. Подавай без льда.',image:'assets/spritz-photo.jpg',level:'Легко',source:'IBA',sourceUrl:'https://iba-world.com/iba-cocktail/gin-fizz/'},
-{id:'grasshopper',name:'Grasshopper',ru:'Грассхоппер',style:'Dessert',flavor:'sweet',strength:'medium',desc:'Мятный и шоколадный ликёры со сливками.',ingredients:['Crème de Cacao white','Crème de Menthe green','Fresh cream'],ruIng:['Белый крем де какао','Зелёный крем де мент','Сливки'],amounts:['20 мл','20 мл','20 мл'],method:'Встряхни все ингредиенты со льдом несколько секунд и процеди в охлаждённый коктейльный бокал.',image:'assets/espresso-photo.jpg',level:'Легко',source:'IBA',sourceUrl:'https://iba-world.com/iba-cocktail/grasshopper/'},
-{id:'hankypanky',name:'Hanky Panky',ru:'Хэнки Пэнки',style:'Spirit-forward',flavor:'bitter',strength:'high',desc:'Джин, красный сладкий вермут и Фернет.',ingredients:['Gin','Sweet vermouth','Fernet'],ruIng:['Джин','Красный сладкий вермут','Фернет'],amounts:['45 мл','45 мл','7,5 мл'],method:'Перемешай ингредиенты со льдом в смесительном стакане. Процеди в охлаждённый коктейльный бокал и укрась апельсиновой цедрой.',image:'assets/negroni-photo.jpg',level:'Легко',source:'IBA',sourceUrl:'https://iba-world.com/iba-cocktail/hanky-panky/'},
-{id:'hemingwayspecial',name:'Hemingway Special',ru:'Хемингуэй Спешл',style:'Sour',flavor:'sour',strength:'high',desc:'Ром, грейпфрут, мараскино и лайм.',ingredients:['Rum','Grapefruit juice','Maraschino liqueur','Lime juice'],ruIng:['Ром','Грейпфрутовый сок','Мараскиновый ликёр','Сок лайма'],amounts:['60 мл','40 мл','15 мл','15 мл'],method:'Встряхни все ингредиенты со льдом и процеди в большой охлаждённый коктейльный бокал.',image:'assets/cosmopolitan-photo.jpg',level:'Средне',source:'IBA',sourceUrl:'https://iba-world.com/iba-cocktail/hemingway-special/'},
-{id:'horsesneck',name:'Horse’s Neck',ru:'Хорсес Нек',style:'Highball',flavor:'fresh',strength:'medium',desc:'Коньяк, имбирный эль и опционально биттер.',ingredients:['Cognac','Ginger ale','Angostura bitters'],ruIng:['Коньяк','Имбирный эль','Биттер Angostura'],amounts:['40 мл','120 мл','1 дэш (опционально)'],method:'Налей коньяк и имбирный эль в хайбол со льдом. Аккуратно перемешай. По желанию добавь биттер и укрась длинной спиралью лимонной цедры.',image:'assets/spritz-photo.jpg',level:'Легко',source:'IBA',sourceUrl:'https://iba-world.com/iba-cocktail/horses-neck/'}
-);
-let allIng=[...new Set(data.flatMap(d=>d.ingredients))];
-const ruNames={'White rum':'Белый ром','Lime juice':'Сок лайма','Sugar syrup':'Сахарный сироп','Bourbon':'Бурбон','Lemon juice':'Сок лимона','Egg white':'Яичный белок','Gin':'Джин','Campari':'Кампари','Sweet vermouth':'Красный сладкий вермут','Pineapple juice':'Ананасовый сок','Coconut cream':'Кокосовые сливки','Vodka':'Водка','Coffee liqueur':'Кофейный ликёр','Espresso':'Эспрессо','Tequila blanco':'Белая текила','Orange liqueur':'Апельсиновый ликёр','Soda water':'Содовая'};
-Object.assign(ruNames,{"Rye whiskey":"Ржаной виски","Dry vermouth":"Сухой вермут","Angostura bitters":"Биттер Angostura","Mint":"Мята","Soda water":"Содовая","Aged rum":"Выдержанный ром","Orange curaçao":"Апельсиновый кюрасао","Orgeat syrup":"Миндальный сироп орже","Sparkling wine":"Игристое вино","Peychaud bitters":"Биттер Peychaud’s","Vodka":"Водка","Grapefruit soda":"Грейпфрутовая газировка","Cointreau":"Cointreau","Cranberry juice":"Клюквенный сок","Prosecco":"Просекко","Tonic water":"Тоник","Cognac":"Коньяк","Aperol":"Aperol","Amaro Nonino":"Amaro Nonino","Green Chartreuse":"Зелёный шартрёз","Maraschino liqueur":"Мараскиновый ликёр","Egg white":"Яичный белок","Creme de mure":"Ежевичный ликёр","Honey syrup":"Медовый сироп","Orange juice":"Апельсиновый сок","Triple Sec":"Triple Sec","Lillet Blanc":"Lillet Blanc","Absinthe":"Абсент","Dark rum":"Тёмный ром","Pisco":"Писко","Cachaca":"Кашаса","Lime":"Лайм","Sugar":"Сахар","Cola":"Кола","Peach puree":"Персиковое пюре","Tomato juice":"Томатный сок","Worcestershire sauce":"Вустерский соус","Hot sauce":"Острый соус","Scotch whisky":"Шотландский виски","Drambuie":"Drambuie","Irish whiskey":"Ирландский виски","Coffee":"Кофе","Cream":"Сливки","Irish cream liqueur":"Сливочный ликёр","Ginger beer":"Имбирное пиво","Crème de Cacao brown":"Коричневый крем де какао","Fresh cream":"Сливки","Apricot brandy":"Абрикосовый бренди","Calvados":"Кальвадос","Crème de Violette":"Крем де виолет","Brandy":"Бренди","Curacao":"Кюрасао","Aromatic bitters":"Ароматический биттер","Cuban Aguardiente":"Кубинский aguardiente","Raw honey":"Натуральный мёд","Water":"Вода","Old Tom gin":"Джин Old Tom","Orange bitters":"Апельсиновый биттер","Champagne":"Шампанское","Grand Marnier":"Гранд Марнье","Sugar cube":"Кусочек сахара","Amaretto":"Амаретто","Grenadine":"Гренадин","Gold Jamaican rum":"Золотой ямайский ром","Cuban rum":"Кубинский ром","Passion fruit syrup":"Сироп маракуйи","Fernet Branca":"Фернет-Бранка","Fernet":"Фернет","Raspberry liqueur":"Малиновый ликёр","Italian basil":"Итальянский базилик","Crème de Cacao white":"Белый крем де какао","Crème de Menthe green":"Зелёный крем де мент","Ginger ale":"Имбирный эль"});
+let data=[],allIng=[],ruNames=Object.create(null),loading=false,loadFailed=false,progress='';
 let lang=(()=>{try{return localStorage.getItem('mixlab_lang')==='en'?'en':'ru'}catch(_){return 'ru'}})();
 let selected=(()=>{try{return new Set(JSON.parse(localStorage.getItem('mixlab_bar')||'[]'))}catch(_){return new Set()}})();
 let shoppingSelected=(()=>{try{return new Set(JSON.parse(localStorage.getItem('mixlab_shopping')||'[]'))}catch(_){return new Set()}})();
@@ -138,44 +73,83 @@ function t(k){return tr[lang][k]||k}function ingName(i){return lang==='ru'?(ruNa
 
 
 
-const PHOTO_MAP={
- daiquiri:'assets/daiquiri-photo.jpg',negroni:'assets/negroni-photo.jpg',margarita:'assets/margarita-photo.jpg',pina:'assets/pina-photo.jpg',espresso:'assets/espresso-photo.jpg',whiskeysour:'assets/whiskey-sour-photo.jpg',mojito:'assets/mojito-photo.jpg',aperolspritz:'assets/spritz-photo.jpg',cosmopolitan:'assets/cosmopolitan-photo.jpg',
-};
 const limits={drinks:24,matches:12,shopping:24};
 let previousQuery='', previousBar='',catalogOnline=false;
 function moreCards(key,count){
  if(count<=limits[key])return '';
  return `<button type="button" class="secondary" style="grid-column:1/-1" onclick="limits['${key}']+=24;${key==='drinks'?'renderDrinks':'renderBuilder'}()">${lang==='ru'?'Показать ещё':'Show more'} · ${limits[key]} / ${count}</button>`;
 }
-function diagram(d){
- const text=d.ingredients.join(' ').toLowerCase();
- const color=/campari|grenadine|cranberry|raspberry/.test(text)?'#db3456':/blue curacao/.test(text)?'#27acd0':/coffee|espresso|cola/.test(text)?'#844525':/melon|green|mint/.test(text)?'#9ba84e':/violette|cassis|blackberry/.test(text)?'#935499':/bourbon|whisk|cognac|aperol/.test(text)?'#e47b28':'#eed68a';
- const glass=d.glass||d.style||'';
- const tall=/collins|highball|hurricane|fizz/i.test(glass);
- const short=/rocks|fashioned|bitter/i.test(glass);
- const vessel=tall?'M186 44H294L284 235H196Z':short?'M158 95H322L310 232H170Z':'M122 56H358Q325 150 240 155Q155 150 122 56Z';
- const y=tall?67:short?117:76;
- const svg=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 280" width="480" height="280">
- <defs><radialGradient id="bg"><stop stop-color="${color}" stop-opacity=".35"/><stop offset="1" stop-color="#171513"/></radialGradient>
- <linearGradient id="drink" x2="0" y2="1"><stop stop-color="#ffefb0"/><stop offset=".65" stop-color="${color}"/><stop offset="1" stop-color="${color}" stop-opacity=".42"/></linearGradient>
- <clipPath id="bowl"><path d="${vessel}"/></clipPath></defs>
- <rect width="480" height="280" fill="#211c1a"/><rect width="480" height="280" fill="url(#bg)"/>
- <ellipse cx="240" cy="240" rx="114" ry="10" fill="#100d0b" opacity=".6"/>
- ${short||tall?'':'<path d="M240 154V224Q240 233 186 236H294Q240 233 240 224" fill="none" stroke="#e7ddd0" stroke-width="4"/>'}
- <g clip-path="url(#bowl)"><rect y="${y}" width="480" height="176" fill="url(#drink)"/>
- <path d="M141 48L189 199M207 36L221 245" stroke="white" opacity=".24" stroke-width="10"/></g>
- <path d="${vessel}" fill="none" stroke="#ffefd9" stroke-width="3"/>
- <g transform="translate(${tall?288:short?311:338} ${y-17}) rotate(-22)"><circle r="31" fill="${/lime/.test(text)?'#96b855':'#ffa451'}" stroke="#fff4c1" stroke-width="4"/><path d="M-30 0H30M0 -30V30M-21 -21L21 21M-21 21L21 -21" stroke="#fff4c1" stroke-width="2"/></g></svg>`;
- return 'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);
+const photoCache=new Map(),knownRoutes=new Map();
+function dbImage(key){
+ if(!photoCache.has(key))photoCache.set(key,rpc('mixlab_image_v1',{p_key:key},30000).then(src=>{
+  if(!/^data:image\/(png|jpeg|webp);base64,/.test(src))throw Error('Unusable image');
+  const encoded=src.split(',')[1],raw=atob(encoded),buf=new Uint8Array(raw.length);
+  for(let i=0;i<raw.length;i++)buf[i]=raw.charCodeAt(i);
+  return URL.createObjectURL(new Blob([buf],{type:src.slice(5,src.indexOf(';'))}));
+ }).catch(e=>{photoCache.delete(key);throw e}));
+ return photoCache.get(key);
 }
-function fallbackPhoto(img){
- img.onerror=null;
- const d=data.find(x=>x.id===img.dataset.recipe);
- if(d){img.src=diagram(d);img.alt=(lang==='ru'?'Иллюстрация · ':'Illustration · ')+d.name}
+function illustration(d){
+ const s=d.ingredients.join(' ').toLowerCase(),g=d.glass||d.style||'';
+ const red=/cranberry|grenadine|raspberry|campari|cherry|red wine/.test(s);
+ if(/hurricane|tiki/i.test(g))return 15;
+ if(/flute|wine|spritz/i.test(g))return 14;
+ if(/highball|collins|fizz/i.test(g))return red?10:/orange|pineapple|passion/.test(s)?9:/ginger|whisk|cola/.test(s)?11:8;
+ if(/rocks|fashioned|julep/i.test(g))return red?5:/mint|basil/.test(s)?7:d.flavor==='sour'?6:4;
+ if(/espresso|coffee/.test(s))return 3;
+ if(/violette|cassis|blackberry/.test(s))return 13;
+ if(red)return 1;
+ if(/martini/i.test(g))return 12;
+ return /bourbon|whisk|cognac|dark rum/.test(s)?2:0;
 }
 function picture(d){
- const url=PHOTO_MAP[d.id]||(/^https:\/\//i.test(d.image)||/^assets\/[\w-]+\.(jpg|webp|png)$/i.test(d.image)&&d.image==='assets/'+d.id+'-photo.jpg'?d.image:'');
- return `<img loading="lazy" decoding="async" referrerpolicy="no-referrer" data-recipe="${esc(d.id)}" src="${esc(url||diagram(d))}" alt="${esc(lang==='ru'?d.ru:d.name)}" onerror="fallbackPhoto(this)">`;
+ return `<div class="shot" data-recipe="${esc(d.id)}" role="img" aria-label="${esc(lang==='ru'?d.ru:d.name)}"><span></span></div>`;
+}
+const observed=new WeakSet(),pendingShots=new Set();
+const observer=typeof IntersectionObserver==='function'?new IntersectionObserver(entries=>{
+ for(const e of entries)if(e.isIntersecting){pendingShots.delete(e.target);observer.unobserve(e.target);loadPhoto(e.target)}
+},{rootMargin:'250px'}):null;
+function watchPhotos(){
+ for(const el of pendingShots)if(!el.isConnected){observer.unobserve(el);pendingShots.delete(el)}
+ for(const el of document.querySelectorAll('.shot[data-recipe]')){
+  if(observed.has(el))continue;
+  observed.add(el);if(observer){pendingShots.add(el);observer.observe(el)}else loadPhoto(el);
+ }
+}
+function attemptPhoto(el,url){
+ return new Promise(resolve=>{
+  const img=new Image();img.referrerPolicy='no-referrer';img.decoding='async';img.alt=el.getAttribute('aria-label');
+  const end=ok=>{clearTimeout(timer);img.onerror=img.onload=null;if(ok&&el.isConnected)el.replaceChildren(img);resolve(ok)};
+  const timer=setTimeout(()=>end(false),5200);
+  img.onerror=()=>end(false);img.onload=()=>end(img.naturalWidth>1);img.src=url;
+ });
+}
+async function loadPhoto(el){
+ const d=data.find(r=>r.id===el.dataset.recipe);
+ if(!d||!el.isConnected)return;
+ if(d.media&&(!d.image||d.image.startsWith('assets/'))){
+  try{if(await attemptPhoto(el,await dbImage(d.media)))return}catch{}
+ }
+ const url=d.image||'';
+ const urls=/^https:\/\//i.test(url)?[url]:[];
+ const m=url.match(/^https:\/\/raw\.githubusercontent\.com\/luishenriquemtm\/global-drinks-database\/main\/pictures\/([a-z0-9-]+\.webp)$/);
+ if(m)urls.push('https://cdn.jsdelivr.net/gh/luishenriquemtm/global-drinks-database@main/pictures/'+m[1]);
+ if(knownRoutes.has(url))urls.reverse();
+ for(const src of urls){
+  if(!el.isConnected)return;
+  if(await attemptPhoto(el,src)){if(src!==url)knownRoutes.set(url,src);return}
+ }
+ if(!el.isConnected)return;
+ const k=illustration(d),label=lang==='ru'?'Иллюстрация':'Illustration';
+ el.setAttribute('aria-label',label+' · '+d.name);
+ el.dataset.label=label;
+ try{
+  const atlas=await dbImage('glass-guide-v1');
+  const tile=el.firstElementChild;
+  tile.style.backgroundImage='url("'+atlas+'")';
+  tile.style.backgroundPosition=(k%4)*100/3+'% '+Math.floor(k/4)*100/3+'%';
+  el.classList.add('illustrated');
+ }catch{el.textContent=d.ru||d.name}
 }
 function summary(d){return lang==='en'?d.enDesc||d.ingredients.slice(0,3).join(' · '):d.desc}
 function preparation(d){return lang==='en'?d.enMethod||d.method:d.method}
@@ -190,16 +164,29 @@ function renderText(){
  [...strength.options].forEach((o,i)=>{o.textContent=isRu?['Любая крепость','Лёгкий','Средний','Крепкий'][i]:['Any strength','Light','Medium','Strong'][i]});
  document.getElementById('ingredientSearch').placeholder=t('ingredientSearch');
  document.getElementById('clearBar').textContent=t('clearBar');
- document.documentElement.lang=lang;document.getElementById('catalogStatus').textContent=(catalogOnline?(lang==='ru'?'Из базы данных':'Database'):(lang==='ru'?'Локальная копия':'Local copy'))+' · '+data.length;
+ document.documentElement.lang=lang;updateStatus();
 }
-function renderFlavors(){const fs=[['all','Все'],['saved','♥ Избранное'],['sour','Кислые'],['sweet','Сладкие'],['bitter','Горькие'],['fresh','Освежающие'],['Tropical','Тропические'],['Sparkling','Игристые']];const labels={all:'All',saved:'♥ Saved',sour:'Sour',sweet:'Sweet',bitter:'Bitter',fresh:'Fresh',Tropical:'Tropical',Sparkling:'Sparkling'};document.getElementById('flavors').innerHTML=fs.map(([v,n])=>{const label=lang==='en'?(labels[v]||n):n;return `<button class="chip ${flavor===v?'active':''}" onclick="setFlavor('${v}')">${label}</button>`}).join('')}
+function renderFlavors(){const fs=[['all','Все'],['sour','Кислые'],['sweet','Сладкие'],['bitter','Горькие'],['fresh','Освежающие'],['Tropical','Тропические'],['Sparkling','Игристые']];const labels={all:'All',saved:'♥ Saved',sour:'Sour',sweet:'Sweet',bitter:'Bitter',fresh:'Fresh',Tropical:'Tropical',Sparkling:'Sparkling'};document.getElementById('flavors').innerHTML=fs.map(([v,n])=>{const label=lang==='en'?(labels[v]||n):n;return `<button class="chip ${flavor===v?'active':''}" onclick="setFlavor('${v}')">${label}</button>`}).join('')}
 function setFlavor(v){flavor=v;renderFlavors();renderDrinks()}
 function displayStyle(v){if(lang==='en')return v;return ({'Sweet':'Сладкий','Cocktail':'Коктейль','Sour':'Кислый','Bitter':'Горький','Tropical':'Тропический','Sparkling':'Игристый','Dessert':'Десертный','Spirit-forward':'Крепкий','Highball':'Хайбол','Spritz':'Шприц','Tiki':'Тики'})[v]||v}
 function displayStrength(v){if(lang==='en')return ({low:'Light',medium:'Medium',high:'Strong'})[v]||v;return ({low:'Лёгкий',medium:'Средний',high:'Крепкий'})[v]||v}
 function displayLevel(v){if(lang==='en')return ({'Легко':'Easy','Средне':'Medium','Сложно':'Advanced'})[v]||v;return v}
-function renderDrinks(){let q=document.getElementById('search').value.toLowerCase(),s=document.getElementById('strength').value;const key=JSON.stringify([q,s,flavor]);if(key!==previousQuery)limits.drinks=24;previousQuery=key;
+const sortControl=document.getElementById('catalogSort');
+try{sortControl.value=localStorage.getItem('mixlab_sort')||'default'}catch{}
+function saveSort(){try{localStorage.setItem('mixlab_sort',sortControl.value)}catch{} renderDrinks()}
+function renderDrinks(){
+ if(!catalogOnline){document.getElementById('drinks').innerHTML='';return}
+ queueMicrotask(watchPhotos);
+ let q=document.getElementById('search').value.toLowerCase(),s=document.getElementById('strength').value;const key=JSON.stringify([q,s,flavor,sortControl.value]);if(key!==previousQuery)limits.drinks=24;previousQuery=key;
 const terms=clean(q).replace(/джим бим|jim beam/g,'bourbon').replace(/егермеистер|ягермеистер|jägermeister/g,'jagermeister').replace(/калуа|kahlua/g,'coffee liqueur').replace(/куантро/g,'cointreau').trim().split(/\s+/);
-let items=data.filter(d=>(flavor==='all'||(flavor==='saved'&&favorites.has(d.id))||d.flavor===flavor||d.style===flavor)&&(s==='all'||d.strength===s)&&terms.every(term=>(d.searchText??=clean([d.name,d.ru,d.style,d.desc,d.flavor,displayStyle(d.style),...d.ingredients,...d.ruIng].join(' '))).includes(term)));document.getElementById('drinks').innerHTML=items.slice(0,limits.drinks).map(d=>`<article class="drink">${picture(d)}<div class="drinkbody"><div class="drinktop"><h3>${esc(lang==='ru'?d.ru:d.name)}</h3><span class="tag">${esc(displayStyle(d.style))}</span></div><p>${esc(summary(d))}</p><div class="meta"><span>● ${esc(displayStrength(d.strength))}</span><span>◷ ${esc(displayLevel(d.level))}</span><span>${d.ingredients.length} ${lang==='ru'?'ингр.':'items'}</span></div><div class="actions"><button class="primary" onclick="openRecipe(decodeURIComponent('${encodeURIComponent(d.id).replaceAll("'","%27")}'))">${lang==='ru'?'Рецепт':'View recipe'}</button><button class="secondary" onclick="toggleSave(decodeURIComponent('${encodeURIComponent(d.id).replaceAll("'","%27")}'))">${favorites.has(d.id)?'♥':'♡'}</button></div></div></article>`).join('')+moreCards('drinks',items.length)||(lang==='ru'?'<div class="empty">Ничего не найдено. Попробуй изменить фильтры.</div>':'<div class="empty">No results. Try changing the filters.</div>')}
+let items=data.filter(d=>(flavor==='all'||(flavor==='saved'&&favorites.has(d.id))||d.flavor===flavor||d.style===flavor)&&(s==='all'||d.strength===s)&&terms.every(term=>(d.searchText??=clean([d.name,d.ru,d.style,d.desc,d.flavor,displayStyle(d.style),...d.ingredients,...d.ruIng].join(' '))).includes(term)));const favBtn=document.getElementById('savedOnly');
+favBtn.textContent='♥ '+(lang==='ru'?'Только избранные':'Favorites only')+' · '+favorites.size;
+favBtn.className='chip'+(flavor==='saved'?' active':'');favBtn.setAttribute('aria-pressed',String(flavor==='saved'));
+[...sortControl.options].forEach((o,i)=>o.textContent=(lang==='ru'?['По умолчанию','♥ Сначала избранные','По названию']:['Default order','♥ Favorites first','By name'])[i]);
+if(sortControl.value==='first')items.sort((a,b)=>Number(favorites.has(b.id))-Number(favorites.has(a.id)));
+if(sortControl.value==='az')items.sort((a,b)=>(lang==='ru'?a.ru:a.name).localeCompare(lang==='ru'?b.ru:b.name,lang));
+document.getElementById('found').textContent=(lang==='ru'?'Найдено ':'Matches ')+items.length+' / '+data.length;
+document.getElementById('drinks').innerHTML=items.slice(0,limits.drinks).map(d=>`<article class="drink">${picture(d)}<div class="drinkbody"><div class="drinktop"><h3>${esc(lang==='ru'?d.ru:d.name)}</h3><span class="tag">${esc(displayStyle(d.style))}</span></div><p>${esc(summary(d))}</p><div class="meta"><span>● ${esc(displayStrength(d.strength))}</span><span>◷ ${esc(displayLevel(d.level))}</span><span>${d.ingredients.length} ${lang==='ru'?'ингр.':'items'}</span></div><div class="actions"><button class="primary" onclick="openRecipe(decodeURIComponent('${encodeURIComponent(d.id).replaceAll("'","%27")}'))">${lang==='ru'?'Рецепт':'View recipe'}</button><button class="secondary" onclick="toggleSave(decodeURIComponent('${encodeURIComponent(d.id).replaceAll("'","%27")}'))">${favorites.has(d.id)?'♥':'♡'}</button></div></div></article>`).join('')+moreCards('drinks',items.length)||(lang==='ru'?'<div class="empty">Ничего не найдено. Попробуй изменить фильтры.</div>':'<div class="empty">No results. Try changing the filters.</div>')}
 function renderBar(){
  const q=(document.getElementById('ingredientSearch')?.value||'').trim().toLowerCase();
  const items=allIng.filter(i=>!q||[i,ingName(i)].join(' ').toLowerCase().includes(q));
@@ -207,7 +194,7 @@ function renderBar(){
  document.getElementById('barCount').textContent=(lang==='ru'?'Выбрано ингредиентов: ':'Selected ingredients: ')+selected.size;
 }
 function score(d){return d.ingredients.filter(i=>selected.has(i)).length}
-function renderBuilder(){const key=JSON.stringify([...selected]);if(key!==previousBar){limits.matches=12;limits.shopping=24;previousBar=key}
+function renderBuilder(){if(!catalogOnline)return;queueMicrotask(watchPhotos);const key=JSON.stringify([...selected]);if(key!==previousBar){limits.matches=12;limits.shopping=24;previousBar=key}
  const ready=data.filter(d=>score(d)===d.ingredients.length).sort((a,b)=>a.name.localeCompare(b.name));
  const partial=data.filter(d=>{const n=score(d);return n>0&&n<d.ingredients.length}).sort((a,b)=>{const am=a.ingredients.length-score(a),bm=b.ingredients.length-score(b);return am-bm||(score(b)/b.ingredients.length-score(a)/a.ingredients.length)});
  document.getElementById('mixSummary').textContent=selected.size?`${t('readyCount')}: ${ready.length} · ${t('needMore')}: ${partial.length}`:t('noSelected');
@@ -220,56 +207,75 @@ function addIngredientToShopping(i){shoppingSelected.add(i);persistState();rende
 function renderShoppingRecommendations(){const box=document.getElementById('buySuggestions');if(!box)return;const counts=new Map();data.forEach(d=>d.ingredients.forEach(i=>{if(!selected.has(i))counts.set(i,(counts.get(i)||0)+1)}));const rows=[...counts.entries()].sort((a,b)=>b[1]-a[1]||ingName(a[0]).localeCompare(ingName(b[0])));box.innerHTML=rows.length?rows.map(([i,n])=>`<div class="result"><div><strong>${esc(ingName(i))}</strong><div class="muted">${n} ${t('usedIn')}</div></div><button class="secondary" onclick="addIngredientToShopping(decodeURIComponent('${encodeURIComponent(i).replaceAll("'","%27")}'))" ${shoppingSelected.has(i)?'disabled':''}>${shoppingSelected.has(i)?t('alreadyInList'):t('addToList')}</button></div>`).join(''):`<div class="empty">${lang==='ru'?'Все ингредиенты каталога уже отмечены в домашнем баре.':'All library ingredients are already in your bar.'}</div>`}
 function renderShoppingList(){renderShoppingRecommendations();renderFoldControls();const box=document.getElementById('shoppingList');if(!shoppingSelected.size){box.innerHTML=`<div class="empty">${lang==='ru'?'Пока ничего не добавлено. Выбери коктейль выше.':'Nothing added yet. Choose a cocktail above.'}</div>`;return;}box.innerHTML=[...shoppingSelected].sort().map(i=>`<label class="buyitem"><input type="checkbox" ${shoppingChecked.has(i)?'checked':''} onchange="toggleShopping(decodeURIComponent('${encodeURIComponent(i).replaceAll("'","%27")}'))"><span>${esc(ingName(i))}</span></label>`).join('')}
 
-function openRecipe(id){let d=data.find(x=>x.id===id);if(!d)return;document.getElementById('modalContent').innerHTML=`${picture(d)}<div class=\"eyebrow\" style=\"margin-top:16px\">${esc(displayStyle(d.style))}</div><h2>${esc(lang==='ru'?d.ru:d.name)}</h2><p class=\"muted\">${esc(summary(d))}</p><h3>${lang==='ru'?'Ингредиенты':'Ingredients'}</h3><ul class=\"recipe\">${d.ingredients.map((i,n)=>`<li>${esc(ingName(i))} — ${esc((lang==='en'?d.enAmounts?.[n]:null)||d.amounts[n])}</li>`).join('')}</ul><h3>${lang==='ru'?'Приготовление':'Method'}</h3><p class=\"recipe\">${esc(preparation(d))}</p>${d.image?.startsWith('https://raw.githubusercontent.com/luishenriquemtm/')?'<p class="muted"><a style="color:var(--gold)" href="https://github.com/luishenriquemtm/global-drinks-database" target="_blank" rel="noopener">Global Drinks Database · '+(lang==='ru'?'Источник фото':'Photo source')+'</a></p>':''}<p class=\"muted\">${lang==='ru'?'Уровень':'Difficulty'}: ${esc(displayLevel(d.level))} · ${esc(displayStrength(d.strength))}</p><p class=\"muted\">${lang==='ru'?'Источник рецептуры':'Recipe source'}: ${d.id.startsWith('gdd-')?(lang==='ru'?'Адаптация · пропорции и крепость требуют проверки · ':'Adaptation · measurements and strength unverified · '):''}${esc(d.source||'Источник не указан')} ${d.sourceUrl?`· <a href=\"${esc(d.sourceUrl)}\" target=\"_blank\" rel=\"noopener\" style=\"color:var(--gold)\">${lang==='ru'?'Первоисточник':'Source'}</a>`:''}</p>`;document.getElementById('modal').classList.add('open')}
+function openRecipe(id){queueMicrotask(watchPhotos);let d=data.find(x=>x.id===id);if(!d)return;document.getElementById('modalContent').innerHTML=`${picture(d)}<div class=\"eyebrow\" style=\"margin-top:16px\">${esc(displayStyle(d.style))}</div><h2>${esc(lang==='ru'?d.ru:d.name)}</h2><p class=\"muted\">${esc(summary(d))}</p><h3>${lang==='ru'?'Ингредиенты':'Ingredients'}</h3><ul class=\"recipe\">${d.ingredients.map((i,n)=>`<li>${esc(ingName(i))} — ${esc((lang==='en'?d.enAmounts?.[n]:null)||d.amounts[n])}</li>`).join('')}</ul><h3>${lang==='ru'?'Приготовление':'Method'}</h3><p class=\"recipe\">${esc(preparation(d))}</p>${d.image?.startsWith('https://raw.githubusercontent.com/luishenriquemtm/')?'<p class="muted"><a style="color:var(--gold)" href="https://github.com/luishenriquemtm/global-drinks-database" target="_blank" rel="noopener">Global Drinks Database · '+(lang==='ru'?'Источник фото':'Photo source')+'</a></p>':''}<p class=\"muted\">${lang==='ru'?'Уровень':'Difficulty'}: ${esc(displayLevel(d.level))} · ${esc(displayStrength(d.strength))}</p><p class=\"muted\">${lang==='ru'?'Источник рецептуры':'Recipe source'}: ${d.id.startsWith('gdd-')?(lang==='ru'?'Адаптация · пропорции и крепость требуют проверки · ':'Adaptation · measurements and strength unverified · '):''}${esc(d.source||'Источник не указан')} ${d.sourceUrl?`· <a href=\"${esc(d.sourceUrl)}\" target=\"_blank\" rel=\"noopener\" style=\"color:var(--gold)\">${lang==='ru'?'Первоисточник':'Source'}</a>`:''}</p>`;document.getElementById('modal').classList.add('open')}
 
 function closeModal(){document.getElementById('modal').classList.remove('open')}function toggleSave(id){if(favorites.has(id))favorites.delete(id);else favorites.add(id);persistState();renderDrinks()}
 document.getElementById('toggleShoppingList').addEventListener('click',()=>toggleFold('list'));document.getElementById('toggleSuggestions').addEventListener('click',()=>toggleFold('suggestions'));document.getElementById('search').addEventListener('input',renderDrinks);document.getElementById('strength').addEventListener('change',renderDrinks);document.getElementById('ingredientSearch').addEventListener('input',renderBar);document.getElementById('clearBar').addEventListener('click',()=>{selected.clear();persistState();renderBar();renderBuilder()});document.getElementById('lang').onclick=()=>{lang=lang==='ru'?'en':'ru';persistState();renderText();renderFlavors();renderDrinks();renderBar();renderBuilder()};document.getElementById('modal').onclick=e=>{if(e.target.id==='modal')closeModal()};
-renderText();renderFlavors();renderDrinks();renderBar();renderBuilder();document.getElementById('catalogStatus').textContent=lang==='ru'?`Локальная база: ${data.length} рецептов. Загружаем единый каталог…`:`Local library: ${data.length} recipes. Loading the single catalog…`;
+renderText();renderFlavors();
 window.openAccount=()=>alert(lang==='ru'?'Сервис входа пока недоступен. Бар и избранное сохраняются на этом устройстве.':'Account service unavailable. Your bar and favorites are stored on this device.');
 const SUPABASE_URL='https://bsnbsbriplgriwzdnrgb.supabase.co';
 const SUPABASE_KEY='sb_publishable_lZm6T1gitaPZdGmZ6xuMaA__kb365CP';
-async function loadCatalogFromDatabase(){
- const status=document.getElementById('catalogStatus');
+async function rpc(name,args,timeout=18000){
+ const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),timeout);
  try{
-  const fields='slug,name_en,name_ru,description_en,description_ru,glassware,method,instructions_ru,instructions_en,strength,flavor,style,difficulty,image_path,source_name,source_url,recipe_ingredients(amount,unit,raw_measure,sort_order,ingredients(name_en,name_ru))';
-  async function page(offset){
-   const args=new URLSearchParams({select:fields,is_published:'eq.true',order:'slug.asc',limit:'250',offset:String(offset)});
-   const response=await fetch(SUPABASE_URL+'/rest/v1/recipes?'+args,{headers:{apikey:SUPABASE_KEY,Prefer:'count=exact'},signal:globalThis.AbortSignal?.timeout?.(25000)});
-   if(!response.ok)throw Error('HTTP '+response.status);
-   return {rows:await response.json(),total:Number(response.headers.get('Content-Range')?.split('/')[1])};
+  const res=await fetch(SUPABASE_URL+'/rest/v1/rpc/'+name,{method:'POST',headers:{apikey:SUPABASE_KEY,'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify(args),signal:controller.signal,cache:'no-store'});
+  if(!res.ok)throw Error('HTTP '+res.status);
+  return await res.json();
+ }finally{clearTimeout(timer)}
+}
+function updateStatus(){
+ const el=document.getElementById('catalogStatus'),ru=lang==='ru';
+ el.textContent=catalogOnline?(ru?'Каталог из базы · ':'Database · ')+data.length:
+  loadFailed?(ru?'Не удалось загрузить каталог из базы. ':'Database unavailable. '):
+  (ru?'Загружаем из базы… ':'Loading… ')+(progress||'');
+ if(loadFailed)el.innerHTML+='<button type="button" class="chip" onclick="loadCatalogFromDatabase()">'+(ru?'Повторить':'Retry')+'</button>';
+}
+async function loadCatalogFromDatabase(){
+ if(loading)return;
+ loading=true;loadFailed=false;progress='';updateStatus();
+ try{
+  async function page(n){
+   for(let attempt=0;;attempt++){
+    try{
+     const p=await rpc('mixlab_catalog_v1',{p_offset:n});
+     if(!p||!Number.isInteger(p.total)||!Array.isArray(p.rows))throw Error('Invalid catalog');
+     return p;
+    }catch(e){if(attempt)throw e;await new Promise(done=>setTimeout(done,400))}
+   }
   }
   const {rows,total}=await page(0);
-  if(!rows.length||!Number.isSafeInteger(total))throw Error('Invalid response');
   const step=rows.length;
-  for(let i=step;i<total;i+=step*3){
-   const pages=await Promise.all([i,i+step,i+step*2].filter(n=>n<total).map(page));
-   pages.forEach(p=>rows.push(...p.rows));
+  if(!step&&total)throw Error('Empty page');
+  progress=step+' / '+total;updateStatus();
+  for(let i=step;i<total;i+=3*step){
+   const pages=await Promise.all([i,i+step,i+2*step].filter(n=>n<total).map(page));
+   for(const p of pages){
+    if(p.total!==total)throw Error('Catalog changed');
+    rows.push(...p.rows)
+   }
+   progress=rows.length+' / '+total;updateStatus();
   }
-  if(rows.length!==total||new Set(rows.map(r=>r.slug)).size!==total)throw Error('Catalog changed during download');
-  const fromDb=rows.map(r=>{
-   const links=r.recipe_ingredients.slice().sort((a,b)=>a.sort_order-b.sort_order);
-   if(!links.length||!links.every(x=>x.ingredients?.name_en))throw Error('Missing ingredient');
-   for(const x of links)ruNames[x.ingredients.name_en]=x.ingredients.name_ru||x.ingredients.name_en;
-   return {id:r.slug,name:r.name_en,ru:r.name_ru||r.name_en,desc:r.description_ru||'',enDesc:r.description_en,glass:r.glassware,
-    method:r.instructions_ru||r.method,enMethod:r.instructions_en,strength:r.strength,flavor:r.flavor,style:r.style||'Cocktail',level:r.difficulty,
-    ingredients:links.map(x=>x.ingredients.name_en),ruIng:links.map(x=>x.ingredients.name_ru),
-    amounts:links.map(x=>x.raw_measure||[x.amount,x.unit].join(' ')),enAmounts:links.map(x=>x.amount!=null&&x.unit&&r.slug.startsWith('gdd-')?[x.amount,x.unit==='fresh'?'pcs':x.unit].join(' '):x.raw_measure),
-    image:r.image_path,source:r.source_name,sourceUrl:/^https?:\/\//i.test(r.source_url)?r.source_url:null}
+  if(rows.length!==total||new Set(rows.map(r=>r.id)).size!==total)throw Error('Incomplete catalog');
+  const dict=Object.create(null);
+  const drinks=rows.map(r=>{
+   if(!r.parts?.length||!r.parts.every(x=>x[0]))throw Error('Missing composition');
+   for(const [en,ru] of r.parts)dict[en]=ru||en;
+   const {parts,...d}=r;
+   return {...d,ru:r.ru||r.name,style:r.style||'Cocktail',sourceUrl:/^https?:\/\//i.test(r.sourceUrl)?r.sourceUrl:null,
+    ingredients:parts.map(x=>x[0]),ruIng:parts.map(x=>dict[x[0]]),amounts:parts.map(x=>x[2]),
+    enAmounts:parts.map(x=>r.id.startsWith('gdd-')&&x[3]!=null&&x[4]?x[3]+' '+(x[4]==='fresh'?'pcs':x[4]):x[2])};
   });
-  fromDb.sort((a,b)=>Number(a.id.startsWith('gdd-'))-Number(b.id.startsWith('gdd-'))||a.name.localeCompare(b.name));
-  data=fromDb;catalogOnline=true;
-  allIng=[...new Set(data.flatMap(d=>d.ingredients))];
-  renderText();renderFlavors();renderDrinks();renderBar();renderBuilder();
- }catch(err){
-  console.warn('Catalog:',err);
-  status.innerHTML=(lang==='ru'?'Доступна локальная копия':'Local copy')+' · '+data.length+' <button class="chip" onclick="loadCatalogFromDatabase()">'+(lang==='ru'?'Повторить':'Retry')+'</button>';
- }
+  data=drinks;ruNames=dict;allIng=Object.keys(dict);catalogOnline=true;
+  const hero=data.find(d=>d.media==='negroni')||data.find(d=>d.media)||data[0];
+  if(hero)document.getElementById('cover').innerHTML=picture(hero);
+ }catch(err){console.warn('Catalog:',err);loadFailed=true}
+ finally{loading=false;updateStatus();renderDrinks();renderBar();renderBuilder();watchPhotos()}
 }
+window.addEventListener('online',()=>{if(loadFailed)loadCatalogFromDatabase()});
 loadCatalogFromDatabase();
-
 </script>
 <script type="module">
-import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.57.0';
+const {createClient}=await import('https://esm.sh/@supabase/supabase-js@2.57.0').catch(()=>import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.57.0/+esm'));
 
 
 const sb=createClient(SUPABASE_URL,SUPABASE_KEY);
@@ -293,10 +299,13 @@ const sb=createClient(SUPABASE_URL,SUPABASE_KEY);
 
 let currentUser=null,authMode='signin',syncTimer=null,syncBusy=false;
 const $=id=>document.getElementById(id);
-window.openAccount=()=>{ $('accountModal').classList.add('open'); updateAuthUi(); };
+window.openAccount=(mode='signin')=>{authMode=mode; $('accountModal').classList.add('open'); updateAuthUi(); };
 window.closeAccount=()=> $('accountModal').classList.remove('open');
 function updateAuthUi(){
  const logged=!!currentUser;
+ $('registerTop').style.display=logged?'none':'inline-block';
+ $('authPassword').autocomplete=authMode==='signup'?'new-password':'current-password';
+ $('authPassword').placeholder='Не менее 8 символов';
  $('accountTitle').textContent=logged?(currentUser.is_anonymous?'Гостевой профиль':(currentUser.email||'MixLab')):(authMode==='signup'?'Создать аккаунт':'Войти в MixLab');
  $('accountMessage').textContent=logged?(currentUser.is_anonymous?'Ты используешь гостевой профиль. Данные синхронизируются в этом браузере. Если очистить данные браузера, восстановить гостевой профиль может быть невозможно.':'Аккаунт подключён. Твои данные синхронизируются между устройствами.'):'Войди, создай аккаунт или продолжи без регистрации.';
  $('authForm').style.display=logged?'none':'block';$('guestSignIn').style.display=logged?'none':'block';$('authMode').style.display=logged?'none':'inline-block';$('authReset').style.display=logged?'none':'inline-block';$('authLogout').style.display=logged?'inline-block':'none';
@@ -305,30 +314,23 @@ function updateAuthUi(){
 }
 function authNotice(message){$('accountMessage').textContent=message;}
 let pendingGuestSnapshot=null;
-$('guestSignIn').addEventListener('click',async()=>{
- const btn=$('guestSignIn');
- pendingGuestSnapshot={bar:[...selected],shopping:[...shoppingSelected],checked:[...shoppingChecked],favorites:[...favorites]};
- btn.disabled=true;
- try{
-  const {data,error}=await sb.auth.signInAnonymously();
-  if(error)throw error;
-  currentUser=data.user||data.session?.user||currentUser;
-  updateAuthUi();
-  authNotice('Гостевой профиль создан. Переношу твои локальные данные…');
- }catch(err){
-  pendingGuestSnapshot=null;
-  authNotice(err.message||'Не удалось создать гостевой профиль.');
- }finally{btn.disabled=false;}
-});
+$('guestSignIn').addEventListener('click',()=>{persistState();closeAccount()});
+function authError(e){
+ const code=e?.code||'';
+ if(e?.status===429||/rate.limit/i.test(e?.message))return 'Слишком много попыток или исчерпан лимит писем. Попробуй позже. Без регистрации данные останутся в этом браузере.';
+ return ({invalid_credentials:'Неверная почта или пароль. Если аккаунта ещё нет, нажми «Регистрация».',email_not_confirmed:'Подтверди почту по ссылке в письме.',signup_disabled:'Регистрация отключена в настройках проекта.',weak_password:'Выбери более сложный пароль.',user_already_exists:'Этот адрес зарегистрирован. Попробуй войти.',email_address_invalid:'Проверь адрес электронной почты.',email_address_not_authorized:'Сервис пока не отправляет письма на этот адрес. Администратору нужно настроить SMTP.'})[code]||e?.message||'Не удалось связаться с сервером.';
+}
 $('authMode').addEventListener('click',()=>{authMode=authMode==='signup'?'signin':'signup';updateAuthUi()});
 $('authForm').addEventListener('submit',async e=>{
  e.preventDefault();const email=$('authEmail').value.trim(),password=$('authPassword').value;const btn=$('authSubmit');btn.disabled=true;
  try{
   if(authMode==='signup'){
+   pendingGuestSnapshot={bar:[...selected],shopping:[...shoppingSelected],checked:[...shoppingChecked],favorites:[...favorites]};
    const {data,error}=await sb.auth.signUp({email,password,options:{emailRedirectTo:location.origin}});if(error)throw error;
-   authNotice(data.session?'Аккаунт создан, ты вошёл.':'Проверь почту и перейди по ссылке подтверждения. После подтверждения вернись на сайт.');
+   if(!data.session){pendingGuestSnapshot=null;authMode='signin';updateAuthUi();$('authPassword').value=''}
+   authNotice(data.session?'Аккаунт создан.':'Проверь почту и папку «Спам». Если письмо пришло, подтверди адрес и войди. Если аккаунт уже есть, используй вход.');
   }else{const {error}=await sb.auth.signInWithPassword({email,password});if(error)throw error;authNotice('Вход выполнен. Загружаю твои данные…')}
- }catch(err){authNotice(err.message||'Не удалось выполнить запрос.')}finally{btn.disabled=false}
+ }catch(err){pendingGuestSnapshot=null;authNotice(authError(err))}finally{btn.disabled=false}
 });
 $('authReset').addEventListener('click',async()=>{const email=$('authEmail').value.trim();if(!email){authNotice('Сначала введи email.');return}const {error}=await sb.auth.resetPasswordForEmail(email,{redirectTo:location.origin});authNotice(error?error.message:'Если аккаунт с таким email существует, письмо для сброса пароля отправлено.');});
 $('authLogout').addEventListener('click',async()=>{const {error}=await sb.auth.signOut();if(error)authNotice(error.message);else{$('accountMessage').textContent='Ты вышел из аккаунта.';}});
@@ -341,10 +343,15 @@ async function loadCloudState(){
   sb.from('favorites').select('recipe_id,recipes(slug)').eq('user_id',uid)
  ]);
  for(const r of [bar,shop,favs])if(r.error)throw r.error;
+ if(currentUser?.id!==uid)return;
+ const localFav=[...favorites];
  selected=new Set((bar.data||[]).map(x=>x.ingredients?.name_en).filter(Boolean));
  shoppingSelected=new Set((shop.data||[]).map(x=>x.ingredients?.name_en).filter(Boolean));
  shoppingChecked=new Set((shop.data||[]).filter(x=>x.is_purchased).map(x=>x.ingredients?.name_en).filter(Boolean));
  favorites=new Set((favs.data||[]).map(x=>x.recipes?.slug).filter(Boolean));
+ let transferred=false;
+ try{if(!localStorage.getItem('mixlab_owner')){for(const id of localFav)favorites.add(id);transferred=!!localFav.length}localStorage.setItem('mixlab_owner',uid)}catch{}
+ if(transferred)window.mixlabSync();
  persistLocalOnly();renderBar();renderBuilder();renderDrinks();
 }
 function persistLocalOnly(){try{localStorage.setItem('mixlab_bar',JSON.stringify([...selected]));localStorage.setItem('mixlab_shopping',JSON.stringify([...shoppingSelected]));localStorage.setItem('mixlab_shopping_checked',JSON.stringify([...shoppingChecked]));localStorage.setItem('mixlab_favorites',JSON.stringify([...favorites]))}catch(_){}}
@@ -374,11 +381,11 @@ window.mixlabSync=()=>{persistLocalOnly();if(!currentUser)return;clearTimeout(sy
 sb.auth.onAuthStateChange((event,session)=>{
  currentUser=session?.user||null;
  if(event==='SIGNED_OUT'){
-  selected.clear();shoppingSelected.clear();shoppingChecked.clear();favorites.clear();
+  try{localStorage.removeItem('mixlab_owner')}catch{} selected.clear();shoppingSelected.clear();shoppingChecked.clear();favorites.clear();
   persistLocalOnly();renderBar();renderBuilder();renderDrinks();
  }
  updateAuthUi();
- if(currentUser&&event!=='INITIAL_SESSION'){
+ if(currentUser&&event==='SIGNED_IN'&&!syncBusy){
   setTimeout(async()=>{
    try{
     const snapshot=pendingGuestSnapshot;
@@ -391,7 +398,7 @@ sb.auth.onAuthStateChange((event,session)=>{
      pendingGuestSnapshot=null;
      persistLocalOnly();renderBar();renderBuilder();renderDrinks();
      await syncCloud();
-     authNotice('Гостевой профиль готов. Бар, покупки и избранное сохранены.');
+     authNotice('Аккаунт создан. Бар, покупки и избранное перенесены.');
     }else{
      authNotice(currentUser.is_anonymous?'Гостевой профиль активен.':'Данные аккаунта загружены и синхронизированы.');
     }
