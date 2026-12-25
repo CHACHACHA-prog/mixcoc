@@ -94,3 +94,19 @@ with sync_playwright() as playwright:
     page.reload()
     expect(checkbox).to_be_checked()
     expect(ingredient).to_have_class("ingredient on")
+
+    page.locator("#partyNav").click()
+    expect(page.get_by_text("Sign in to plan with others.", exact=True)).to_be_visible()
+    page.evaluate("""() => {
+        const room = {
+            id: 'room', owner: true, revision: 0, recipes: [],
+            code: '10000000-0000-4000-8000-000000000001'
+        };
+        window.mixlabPartySession({id: 'test-owner'}, {
+            rpc: async () => ({data: room})
+        });
+    }""")
+    page.get_by_role("button", name="My shared plan", exact=True).click()
+    expect(page.locator("#partySharing code")).to_have_text("10000000-0000-4000-8000-000000000001")
+    page.get_by_role("button", name="Return to personal plan", exact=True).click()
+    expect(page.get_by_role("button", name="My shared plan", exact=True)).to_be_visible()

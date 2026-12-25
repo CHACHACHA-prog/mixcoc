@@ -30,3 +30,23 @@ jobs:
             sleep 1
           done
           python scripts/browser_smoke.py
+
+  shared-party-database:
+    runs-on: ubuntu-latest
+    container: postgres:17
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: test-only
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Test the shared planner migration
+        env:
+          PGPASSWORD: test-only
+        run: psql -h postgres -U postgres -v ON_ERROR_STOP=1 -f scripts/shared-party.test.sql

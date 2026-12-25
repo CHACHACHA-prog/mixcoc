@@ -81,19 +81,164 @@ function saveParty(){
  try{localStorage.setItem(partyStorageKey(),JSON.stringify(partyPlan));return true}
  catch{return false}
 }
-window.mixlabPartySession=function(user){
+let partyClient=null,partyRoom=null,partyCode=null,partySyncTimer=null,partyBusy=false;
+let partyShareNotice='';
+function resetSharedParty(){
+ clearInterval(partySyncTimer);
+ partySyncTimer=null;partyRoom=null;partyCode=null;partyBusy=false;
+ partyGeneration++;partyErrors.clear();
+ partyPlan=readParty(partyStorageKey())
+}
+window.mixlabPartySession=function(user,client){
+ if(client)partyClient=client;
  const next=user?.id||null;
  if(next===partyOwner)return;
- partyOwner=next;partyGeneration++;
- partyPlan=readParty(partyStorageKey());
- partyNotice='';partyErrors.clear();recipePortions.clear();
+ partyOwner=next;resetSharedParty();
+ partyNotice='';partyShareNotice='';recipePortions.clear();
  renderParty()
 };
+function leaveSharedParty(){
+ resetSharedParty();partyNotice='';partyShareNotice='';
+ renderParty()
+}
+async function sharedPartyRequest(action,extra={}){
+ const generation=partyGeneration;
+ const {data,error}=await partyClient.rpc('mixlab_shared_party_v1',{
+  p_action:action,...(partyRoom?{p_id:partyRoom.id,p_code:partyCode}:{}),...extra
+ });
+ if(generation!==partyGeneration)return undefined;
+ if(error)throw error;
+ return data
+}
+function applySharedParty(room){
+ partyRoom=room;
+ partyPlan=room.recipes;
+}
+async function openSharedParty(join=false){
+ if(!partyOwner||!partyClient||partyBusy||partyRoom)return;
+ const code=join?document.getElementById('partyInvite').value.trim().toLowerCase():null;
+ if(join&&!/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/.test(code)){
+  partyShareNotice=partyText('Введите код приглашения.','Enter an invitation code.');
+  renderPartySharing();return
+ }
+ const generation=partyGeneration;
+ partyBusy=true;partyShareNotice='';renderPartySharing();
+ try{
+  const room=await sharedPartyRequest(join?'join':'own',join?{p_code:code}:{});
+  if(generation!==partyGeneration)return;
+  if(!room){
+   partyShareNotice=partyText('Приглашение недействительно.','The invitation is invalid.');
+   return
+  }
+  partyErrors.clear();partyNotice='';
+  partyCode=code;applySharedParty(room);
+  partySyncTimer=setInterval(refreshSharedParty,5000)
+ }catch{
+  if(generation===partyGeneration)partyShareNotice=partyText('Не удалось открыть общий план. Повторите попытку.','Could not open the shared plan. Try again.')
+ }finally{
+  if(generation===partyGeneration){
+   partyBusy=false;renderParty()
+  }
+ }
+}
+async function refreshSharedParty(){
+ if(!partyRoom||partyBusy||document.hidden||document.getElementById('party')?.hidden)return;
+ const generation=partyGeneration;
+ partyBusy=true;
+ let redraw=false;
+ try{
+  const room=await sharedPartyRequest('read');
+  if(generation!==partyGeneration)return;
+  if(!room){
+   leaveSharedParty();
+   partyShareNotice=partyText('Доступ к общему плану отозван.','Access to the shared plan was revoked.');
+   renderPartySharing();return
+  }
+  if(partyShareNotice){partyShareNotice='';renderPartySharing()}
+  if(room.revision!==partyRoom.revision||room.code!==partyRoom.code){
+   applySharedParty(room);redraw=true
+  }
+ }catch{
+  if(generation===partyGeneration){
+   partyShareNotice=partyText('Синхронизация недоступна. Повторим автоматически.','Sync unavailable. MixLab will retry.');
+   renderPartySharing()
+  }
+ }finally{
+  if(generation===partyGeneration){
+   partyBusy=false;
+   if(redraw)renderParty()
+  }
+ }
+}
+async function rotateSharedParty(){
+ if(!partyRoom?.owner||partyBusy||!confirm(partyText('Заменить код и отключить прежних участников?','Replace the code and disconnect previous collaborators?')))return;
+ const generation=partyGeneration;
+ partyBusy=true;
+ try{
+  const room=await sharedPartyRequest('rotate');
+  if(generation===partyGeneration&&room){applySharedParty(room);partyShareNotice=''}
+ }catch{
+  if(generation===partyGeneration)partyShareNotice=partyText('Не удалось заменить код.','Could not replace the code.')
+ }finally{
+  if(generation===partyGeneration){partyBusy=false;renderParty()}
+ }
+}
+async function updateSharedParty(recipes,success){
+ const generation=partyGeneration;
+ partyBusy=true;
+ try{
+  const room=await sharedPartyRequest('write',{p_revision:partyRoom.revision,p_recipes:recipes});
+  if(generation!==partyGeneration)return;
+  if(!room){
+   leaveSharedParty();
+   partyShareNotice=partyText('Доступ к общему плану отозван.','Access to the shared plan was revoked.');
+   renderPartySharing();return
+  }
+  applySharedParty(room);partyShareNotice='';
+  partyNotice=room.conflict
+   ?partyText('Другой участник изменил план. План обновлён. Повторите действие.','Someone changed the plan. The latest version is shown. Try your change again.')
+   :success
+ }catch{
+  if(generation===partyGeneration)partyNotice=partyText('Изменение не подтверждено. Проверьте план перед повтором.','The change could not be confirmed. Check the plan before retrying.')
+ }finally{
+  if(generation===partyGeneration){partyBusy=false;renderParty()}
+ }
+}
+function renderPartySharing(){
+ const box=document.getElementById('partySharing');if(!box)return;
+ const invite=document.getElementById('partyInvite')?.value||'';
+ const notice=partyShareNotice?'<p role="status">'+esc(partyShareNotice)+'</p>':'';
+ if(!partyOwner){
+  box.innerHTML='<p class="muted">'+partyText('Войдите, чтобы заполнить план вместе с другими.','Sign in to plan with others.')+'</p>';return
+ }
+ if(!partyRoom){
+  box.innerHTML=notice+'<div class="actions"><button class="secondary" onclick="openSharedParty()" '+(partyBusy?'disabled':'')+'>'+partyText('Мой общий план','My shared plan')+'</button>'+
+   '<form onsubmit="event.preventDefault();openSharedParty(true)"><label for="partyInvite">'+partyText('Код приглашения','Invitation code')+'</label> '+
+   '<input id="partyInvite" maxlength="36" spellcheck="false" autocomplete="off" value="'+esc(invite)+'"> <button class="chip" '+(partyBusy?'disabled':'')+'>'+partyText('Присоединиться','Join')+'</button></form></div>';
+  return
+ }
+ box.innerHTML=notice+'<p><strong>'+partyText('Общий план','Shared plan')+'</strong> · '+partyText('Можно добавлять рецепты из основного каталога.','You can add recipes from the main catalog.')+'</p>'+
+  (partyRoom.owner?'<p>'+partyText('Передайте код участникам, которым разрешаете редактирование: ','Share this code with people you want to allow to edit: ')+'<code>'+esc(partyRoom.code)+'</code></p>':'')+
+  '<div class="actions"><button class="chip" onclick="leaveSharedParty()">'+partyText('Вернуться к личному плану','Return to personal plan')+'</button>'+
+  (partyRoom.owner?'<button class="chip" onclick="rotateSharedParty()">'+partyText('Заменить код и отозвать доступ','Replace code and revoke access')+'</button>':'')+'</div>'
+}
+function commitParty(recipes,notice=''){
+ if(partyRoom){
+  if(!partyBusy)void updateSharedParty(recipes,notice);
+  else{
+   partyNotice=partyText('Идёт синхронизация. Повторите действие.','Sync in progress. Try your change again.');
+   renderParty()
+  }
+  return
+ }
+ partyPlan=recipes;partyNotice=notice;saveParty();renderParty()
+}
 function legacyPartyRows(){
  // The old shared key has no owner. Never offer private recipe references for transfer.
  return readParty(partyLegacyKey).filter(x=>!x.id.startsWith('custom:'))
 }
 function importLegacyParty(){
+ if(partyRoom)return;
  if(!confirm(partyText('Добавить рецепты из старого общего плана в текущий план?','Add recipes from the old shared plan to the current plan?')))return;
  const additions=legacyPartyRows().filter(x=>!partyPlan.some(y=>y.id===x.id));
  const previous=partyPlan;
@@ -111,25 +256,33 @@ function addRecipeToParty(){
  if(!activeRecipe||!detailCache.has(activeRecipe))return;
  const id=activeRecipe,n=recipePortions.get(id)||1,existing=partyPlan.find(x=>x.id===id);
  const total=existing?.n||0;
- if(!existing&&partyPlan.length>=partyLimit){
+ if(partyRoom&&id.startsWith('custom:')){
+  partyNotice=partyText('В общий план можно добавлять рецепты из основного каталога.','Only recipes from the main catalog can be added to a shared plan.');
+ }else if(!existing&&partyPlan.length>=partyLimit){
   partyNotice=partyText('Рецепт не добавлен. В плане уже 100 рецептов.','Recipe not added. The plan already contains 100 recipes.')
  }else{
   const added=Math.min(n,partyLimit-total);
-  if(added){
-   if(existing)existing.n+=added;
-   else partyPlan.push({id,n:added});
-   saveParty()
-  }
-  partyNotice=partyText(
+  const notice=partyText(
    'Добавлено порций: '+added+' из '+n+'. Всего для рецепта: '+(total+added)+'.',
    'Servings added: '+added+' of '+n+'. Total for this recipe: '+(total+added)+'.'
-  )
+  );
+  if(added)commitParty(existing?partyPlan.map(row=>row.id===id?{id,n:total+added}:row):[...partyPlan,{id,n:added}],notice);
+  else partyNotice=notice
  }
  closeModal();switchView('party')
 }
-function changeParty(id,v){partyNotice='';const x=partyPlan.find(x=>x.id===id);if(x){x.n=partyCount(v);saveParty();renderParty()}}
-function removeParty(id){partyNotice='';partyPlan=partyPlan.filter(x=>x.id!==id);partyErrors.delete(id);saveParty();renderParty()}
-function clearParty(){if(confirm(partyText('Очистить план вечеринки?','Clear party plan?'))){partyPlan=[];partyNotice='';partyErrors.clear();saveParty();renderParty()}}
+function changeParty(id,v){
+ if(partyPlan.some(row=>row.id===id))commitParty(partyPlan.map(row=>row.id===id?{id,n:partyCount(v)}:row))
+}
+function removeParty(id){
+ partyErrors.delete(id);
+ commitParty(partyPlan.filter(row=>row.id!==id))
+}
+function clearParty(){
+ if(confirm(partyText('Очистить план вечеринки?','Clear party plan?'))){
+  partyErrors.clear();commitParty([])
+ }
+}
 function partyTotals(plan=partyPlan){
  const sums=new Map(),manual=new Map();let pending=0;
  for(const {id,n} of plan){
@@ -146,10 +299,11 @@ function partyLine(x){const short=partyShort(x);return esc(ingName(x.name))+' �
 function renderParty(){
  const box=document.getElementById('partyBody');if(!box)return;
  document.getElementById('partyNav').textContent=partyText('Вечеринка','Party');document.getElementById('partyTitle').textContent=partyText('План вечеринки','Party plan');
- document.getElementById('partySub').textContent=partyText('Добавляй рецепты из каталога. Количество порций и суммарные ингредиенты рассчитываются автоматически. План хранится на этом устройстве.','Add recipes from the catalog. Servings and total ingredients are calculated automatically. The plan is stored on this device.');
+ document.getElementById('partySub').textContent=partyRoom?partyText('Изменения синхронизируются с участниками.','Changes sync with collaborators.'):partyText('Добавляй рецепты из каталога. Количество порций и суммарные ингредиенты рассчитываются автоматически. План хранится на этом устройстве.','Add recipes from the catalog. Servings and total ingredients are calculated automatically. The plan is stored on this device.');
+ renderPartySharing();
  const t=partyTotals();
  const notice=partyNotice?'<p role="status" class="party-have">'+esc(partyNotice)+'</p>':'';
- const canImport=legacyPartyRows().some(x=>!partyPlan.some(y=>y.id===x.id));
+ const canImport=!partyRoom&&legacyPartyRows().some(x=>!partyPlan.some(y=>y.id===x.id));
  const legacy=canImport?'<button class="secondary" onclick="importLegacyParty()">'+partyText('Импорт из старого общего плана','Import from old shared plan')+'</button>':'';
  if(!partyPlan.length){box.innerHTML=notice+legacy+'<p class="muted">'+partyText('План пуст. Открой рецепт и нажми «В план вечеринки».','Your plan is empty. Open a recipe and choose Add to party plan.')+'</p>';return}
  box.innerHTML=notice+legacy+
