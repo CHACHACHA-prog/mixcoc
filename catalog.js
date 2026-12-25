@@ -23,14 +23,14 @@ function hydrate(rows){
 }
 function showRows(rows){
  data=rows;catalogOnline=true;allIng=[...new Set(data.flatMap(d=>d.ingredients))];
- renderDrinks();renderBar();renderBuilder();updateStatus()
+ renderDrinks();renderBar();renderBuilder();updateStatus();if(activeScreen==='admin')window.renderAdmin?.()
 }
 async function loadCatalogFromDatabase(){
  if(loading)return;
  loading=true;loadFailed=false;progress='';updateStatus();
  async function page(n){
-  try{return await rpc('mixlab_catalog_v2',{p_offset:n})}
-  catch{await new Promise(r=>setTimeout(r,400));return rpc('mixlab_catalog_v2',{p_offset:n})}
+  try{return await rpc('mixlab_catalog_v3',{p_offset:n})}
+  catch{await new Promise(r=>setTimeout(r,400));return rpc('mixlab_catalog_v3',{p_offset:n})}
  }
  try{
   const {rows,total}=await page(0);
@@ -39,8 +39,8 @@ async function loadCatalogFromDatabase(){
   const hero=first.find(d=>d.media)||first[0];
   if(hero)document.getElementById('cover').innerHTML=picture(hero);
   let result=first;
-  for(let offset=first.length;offset<total;offset+=900){
-   const pages=await Promise.all([offset,offset+300,offset+600].filter(n=>n<total).map(page));
+  for(let offset=first.length;offset<total;offset+=1950){
+   const pages=await Promise.all([offset,offset+650,offset+1300].filter(n=>n<total).map(page));
    for(const p of pages){if(p.total!==total)throw Error('Changed catalog');result=result.concat(hydrate(p.rows))}
    progress=result.length+' / '+total;updateStatus()
   }
@@ -67,9 +67,9 @@ async function openRecipe(id){
 }
 function openFromLink(){
  if(location.hash.startsWith('#recipe/')){try{openRecipe(decodeURIComponent(location.hash.slice(8)))}catch{}}
- else{activeRecipe=null;document.getElementById('modal').classList.remove('open')}
+ else{activeRecipe=null;document.getElementById('modal').classList.remove('open');switchView(location.hash.slice(1)||'catalog',false)}
 }
 window.addEventListener('hashchange',openFromLink);
 window.addEventListener('online',()=>{if(loadFailed)loadCatalogFromDatabase()});
-renderText();renderFlavors();
+renderText();renderFlavors();if(!location.hash.startsWith('#recipe/'))openFromLink();
 loadCatalogFromDatabase();

@@ -57,7 +57,8 @@ function illustration(d){
  return /bourbon|whisk|cognac|dark rum/.test(s)?2:0;
 }
 function picture(d){
- return `<div class="shot" data-recipe="${esc(d.id)}" role="img" aria-label="${esc(lang==='ru'?d.ru:d.name)}"><span></span></div>`;
+ const k=illustration(d),label=lang==='ru'?'Иллюстрация':'Illustration';
+ return `<div class="shot illustrated" data-label="${label}" data-recipe="${esc(d.id)}" role="img" aria-label="${esc(label+' · '+(lang==='ru'?d.ru:d.name))}"><span style="background-image:url(glass-guide.webp);background-position:${(k%4)*100/3}% ${Math.floor(k/4)*100/3}%"></span></div>`;
 }
 const observed=new WeakSet(),pendingShots=new Set();
 const observer=typeof IntersectionObserver==='function'?new IntersectionObserver(entries=>{
@@ -73,7 +74,7 @@ function watchPhotos(){
 function attemptPhoto(el,url){
  return new Promise(resolve=>{
   const img=new Image();if(url.startsWith('https://raw.githubusercontent.com/')||url.startsWith('https://cdn.jsdelivr.net/'))img.crossOrigin='anonymous';img.referrerPolicy='no-referrer';img.decoding='async';img.alt=el.getAttribute('aria-label');
-  const end=ok=>{clearTimeout(timer);img.onerror=img.onload=null;if(ok&&el.isConnected){try{el.replaceChildren(cutout(img))}catch{el.replaceChildren(img)}}resolve(ok)};
+  const end=ok=>{clearTimeout(timer);img.onerror=img.onload=null;if(ok&&el.isConnected){el.classList.remove('illustrated');delete el.dataset.label;const d=data.find(r=>r.id===el.dataset.recipe);el.setAttribute('aria-label',d?(lang==='ru'?d.ru:d.name):'Cocktail');try{el.replaceChildren(cutout(img))}catch{el.replaceChildren(img)}}resolve(ok)};
   const timer=setTimeout(()=>end(false),5200);
   img.onerror=()=>end(false);img.onload=()=>end(img.naturalWidth>1);img.src=url;
  });
@@ -81,7 +82,7 @@ function attemptPhoto(el,url){
 async function loadPhoto(el){
  const d=data.find(r=>r.id===el.dataset.recipe);
  if(!d||!el.isConnected)return;
- if(d.media&&(!d.image||d.image.startsWith('assets/'))){
+ if(d.media){
   try{if(await attemptPhoto(el,await dbImage(d.media)))return}catch{}
  }
  const url=d.image||'';
@@ -93,15 +94,5 @@ async function loadPhoto(el){
   if(!el.isConnected)return;
   if(await attemptPhoto(el,src)){if(src!==url)knownRoutes.set(url,src);return}
  }
- if(!el.isConnected)return;
- const k=illustration(d),label=lang==='ru'?'Иллюстрация':'Illustration';
- el.setAttribute('aria-label',label+' · '+d.name);
- el.dataset.label=label;
- try{
-  const atlas=await dbImage('glass-guide-v1');
-  const tile=el.firstElementChild;
-  tile.style.backgroundImage='url("'+atlas+'")';
-  tile.style.backgroundPosition=(k%4)*100/3+'% '+Math.floor(k/4)*100/3+'%';
-  el.classList.add('illustrated');
- }catch{el.textContent=d.ru||d.name}
+ // Keep the immediately displayed local illustration if all image sources fail.
 }

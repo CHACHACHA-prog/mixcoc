@@ -30,7 +30,7 @@ async function recipeDetails(id){
  if(detailCache.has(id))return detailCache.get(id);
  if(detailPending.has(id))return detailPending.get(id);
  const task=(async()=>{
-  const params=new URLSearchParams({slug:'eq.'+id,is_published:'eq.true',select:'instructions_ru,instructions_en,source_name,source_url,recipe_ingredients(id,amount,unit,raw_measure,sort_order,is_optional,ingredients(name_en,name_ru))'});
+  const params=new URLSearchParams({slug:'eq.'+id,is_published:'eq.true',select:'instructions_ru,instructions_en,source_name,source_url,review_note,review_url,recipe_ingredients(id,amount,unit,raw_measure,sort_order,is_optional,ingredients(name_en,name_ru,abv_low,abv_high))'});
   const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),15000);
   try{
    const res=await fetch(SUPABASE_URL+'/rest/v1/recipes?'+params,{headers:{apikey:SUPABASE_KEY},signal:controller.signal});
@@ -62,7 +62,7 @@ function addRecipeToParty(){
  if(existing)existing.n=Math.min(partyLimit,existing.n+n);
  else if(partyPlan.length<100)partyPlan.push({id,n});
  else return;
- saveParty();partyNotice=partyText('Рецепт добавлен в план.','Recipe added to plan.');closeModal();renderParty();document.getElementById('party').scrollIntoView({behavior:'smooth'});
+ saveParty();partyNotice=partyText('Рецепт добавлен в план.','Recipe added to plan.');closeModal();switchView('party');
 }
 function changeParty(id,v){const x=partyPlan.find(x=>x.id===id);if(x){x.n=partyCount(v);saveParty();renderParty()}}
 function removeParty(id){partyPlan=partyPlan.filter(x=>x.id!==id);partyErrors.delete(id);saveParty();renderParty()}
@@ -101,10 +101,10 @@ function partyShop(){const t=partyTotals();if(t.pending)return;for(const x of [.
 async function copyParty(){const t=partyTotals();if(t.pending)return;const lines=[partyText('MixLab — список ингредиентов','MixLab — ingredient list'),...t.sums.map(x=>ingName(x.name)+' — '+fmtQty(x.a,x.k)+(x.optional?' ('+partyText('необязательно','optional')+')':'')),...t.manual.map(x=>ingName(x.name)+' — '+x.raw+' / '+x.n+' '+partyText('порций, уточнить','servings, adjust manually'))];try{await navigator.clipboard.writeText(lines.join('\n'));partyNotice=partyText('Список скопирован.','List copied.');renderParty()}catch{window.prompt(partyText('Список ингредиентов','Ingredient list'),lines.join('\n'))}}
 function renderSwapMatches(){
  const el=document.getElementById('swapMatches');if(!el)return;
- const matches=data.flatMap(d=>{
+ const matches=data.filter(builderTasteMatches).flatMap(d=>{
   const miss=[...new Set(missingFor(d))];if(!miss.length)return [];
   const options=miss.map(i=>[i,swapsFor(i)]);return options.every(([,opts])=>opts.length)?[{d,options}]:[];
- });
+ }).sort((a,b)=>builderOrder(a.d,b.d));
  el.innerHTML='<summary>'+partyText('Можно попробовать с заменой','Possible with substitutions')+' · '+matches.length+'</summary><p class="muted">'+partyText('Это вариации, а не точные совпадения. Пропорции и вкус могут отличаться.','These are variations, not exact matches. Proportions and flavor can differ.')+'</p>'+
- (matches.length?matches.slice(0,24).map(({d,options})=>'<div class="party-row"><div><strong>'+esc(lang==='ru'?d.ru:d.name)+'</strong><div class="muted">'+options.map(([i,opts])=>esc(ingName(i))+' → '+opts.map(o=>esc(ingName(o.name))).join(' / ')).join(' · ')+'</div></div><button class="chip" onclick="openRecipe(decodeURIComponent(\''+partyArg(d.id)+'\'))">'+partyText('Рецепт','Recipe')+'</button></div>').join('')+(matches.length>24?'<p class="muted">'+partyText('Первые 24 варианта.','First 24 variations.')+'</p>':''):'<p class="muted">'+partyText('Пока нет подходящих вариаций.','No matching variations yet.')+'</p>');
+ (matches.length?matches.slice(0,24).map(({d,options})=>'<div class="party-row"><div><strong>'+esc(lang==='ru'?d.ru:d.name)+'</strong>'+tasteBadges(d)+'<div class="muted">'+options.map(([i,opts])=>esc(ingName(i))+' → '+opts.map(o=>esc(ingName(o.name))).join(' / ')).join(' · ')+'</div></div><button class="chip" onclick="openRecipe(decodeURIComponent(\''+partyArg(d.id)+'\'))">'+partyText('Рецепт','Recipe')+'</button></div>').join('')+(matches.length>24?'<p class="muted">'+partyText('Первые 24 варианта.','First 24 variations.')+'</p>':''):'<p class="muted">'+partyText('Пока нет подходящих вариаций.','No matching variations yet.')+'</p>');
 }

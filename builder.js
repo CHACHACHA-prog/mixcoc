@@ -9,7 +9,7 @@ let buyCount=1,deals=[];
 function addDeal(n){for(const i of deals[n].items)shoppingSelected.add(i);persistState();renderShoppingList()}
 function renderShoppingRecommendations(){
  const box=document.getElementById('buySuggestions'),ru=lang==='ru';
- const eligible=data.map(d=>({d,items:missingFor(d).sort()})).filter(x=>x.items.length&&x.items.length<=buyCount);
+ const eligible=data.filter(builderTasteMatches).map(d=>({d,items:missingFor(d).sort()})).filter(x=>x.items.length&&x.items.length<=buyCount);
  const candidates=new Map();
  for(const {items} of eligible)if(items.length===buyCount)candidates.set(JSON.stringify(items),items);
  // Include bundles of separate purchases as well as complete recipes.
@@ -26,7 +26,7 @@ function renderShoppingRecommendations(){
  deals=[...candidates.values()].map(items=>{
   let drinks=[];
   for(let mask=1;mask<1<<items.length;mask++)drinks.push(...(bySet.get(JSON.stringify(items.filter((_,i)=>mask&(1<<i))))||[]));
-  return {items,drinks}
+  return {items,drinks:drinks.sort(builderOrder)}
  }).sort((a,b)=>b.drinks.length-a.drinks.length).slice(0,30);
  box.innerHTML='<div class="chips">'+[1,2,3].map(n=>`<button class="chip ${buyCount===n?'active':''}" onclick="buyCount=${n};renderShoppingRecommendations()">+ ${n}</button>`).join('')+'</div>'+(
  deals.map(({items,drinks},n)=>`<div class="deal"><div><strong>${items.map(i=>esc(ingName(i))).join(' + ')}</strong><details><summary>${ru?'Откроется рецептов':'Recipes unlocked'} · ${drinks.length}</summary>${drinks.map(d=>`<button class="chip" onclick="openRecipe(decodeURIComponent('${encodeURIComponent(d.id).replaceAll("'","%27")}'))">${esc(ru?d.ru:d.name)}</button>`).join('')}</details></div><button class="secondary" onclick="addDeal(${n})" ${items.every(i=>shoppingSelected.has(i))?'disabled':''}>${items.every(i=>shoppingSelected.has(i))?t('alreadyInList'):t('addToList')}</button></div>`).join('')|| (ru?'Попробуй выбрать другой размер покупки.':'Try a different number of items.'));

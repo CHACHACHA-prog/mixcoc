@@ -118,7 +118,7 @@ function sessionChanged(event,session){
  if(event!=='SIGNED_OUT'&&next?.id===currentUser?.id&&(next||!read('mixlab_owner'))){updateAuthUi();return}
  const owner=read('mixlab_owner');
  epoch++;job=0;again=false;clearTimeout(syncTimer);
- currentUser=next;base={bar:{},shop:{},fav:{}};
+ currentUser=next;setTimeout(()=>window.mixlabAdminSession?.(sb,next),0);base={bar:{},shop:{},fav:{}};
  if((!next&&owner)||owner&&owner!==next.id){
   restoreProfile(base);persistState(false);renderBar();renderBuilder();renderDrinks()
  }
