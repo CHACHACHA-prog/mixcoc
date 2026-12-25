@@ -56,9 +56,10 @@ function illustration(d){
  if(/martini/i.test(g))return 12;
  return /bourbon|whisk|cognac|dark rum/.test(s)?2:0;
 }
+const shotArt={"shot-b52": 0, "shot-baby-guinness": 1, "shot-kamikaze-mini": 2, "shot-blue-kamikaze": 3, "shot-lemon-drop-shot": 4, "shot-tricolor": 5, "shot-after-eight": 6, "shot-red-headed": 7, "shot-peach-blush": 8, "shot-nutty-irishman": 9, "shot-melon-ball": 10, "shot-golden-honey": 11, "shot-mini-sunrise": 12, "shot-violet-hour": 13, "shot-espresso-mini": 14, "shot-coconut-silk": 15, "shot-b53": 16, "shot-b54": 17, "shot-black-velvet-mini": 18, "shot-mini-grasshopper": 19, "shot-woo-woo-shot": 20, "shot-purple-haze-mini": 21, "shot-mexican-flag-mini": 22, "shot-mini-jungle": 23, "shot-lemon-pie-shot": 24, "shot-sour-apple-shot": 25, "shot-cherry-brick": 26, "shot-mini-choco": 27, "shot-mini-tiramisu": 28, "shot-ginger-flash": 29, "shot-mini-sunset": 30, "shot-black-forest-shot": 31};
 function picture(d){
- const k=illustration(d),label=lang==='ru'?'Иллюстрация':'Illustration';
- return `<div class="shot illustrated" data-label="${label}" data-recipe="${esc(d.id)}" role="img" aria-label="${esc(label+' · '+(lang==='ru'?d.ru:d.name))}"><span style="background-image:url(glass-guide.webp);background-position:${(k%4)*100/3}% ${Math.floor(k/4)*100/3}%"></span></div>`;
+ const index=shotArt[d.id],k=index==null?illustration(d):index%16,asset=index==null?'glass-guide.webp':index<16?'shots.webp':'shots2.webp',label=lang==='ru'?'Иллюстрация':'Illustration';
+ return `<div class="shot illustrated${index==null?'':' shot-glass'}" data-label="${label}" data-recipe="${esc(d.id)}" role="img" aria-label="${esc(label+' · '+(lang==='ru'?d.ru:d.name))}"><span style="background-image:url(${asset});background-position:${(k%4)*100/3}% ${Math.floor(k/4)*100/3}%"></span></div>`;
 }
 const observed=new WeakSet(),pendingShots=new Set();
 const observer=typeof IntersectionObserver==='function'?new IntersectionObserver(entries=>{
@@ -74,7 +75,7 @@ function watchPhotos(){
 function attemptPhoto(el,url){
  return new Promise(resolve=>{
   const img=new Image();if(url.startsWith('https://raw.githubusercontent.com/')||url.startsWith('https://cdn.jsdelivr.net/'))img.crossOrigin='anonymous';img.referrerPolicy='no-referrer';img.decoding='async';img.alt=el.getAttribute('aria-label');
-  const end=ok=>{clearTimeout(timer);img.onerror=img.onload=null;if(ok&&el.isConnected){el.classList.remove('illustrated');delete el.dataset.label;const d=data.find(r=>r.id===el.dataset.recipe);if(d?.mediaKind==='illustration'&&img.src.startsWith('blob:')){el.classList.add('generated-photo');el.dataset.label=lang==='ru'?'Иллюстрация':'Illustration';}el.setAttribute('aria-label',d?(lang==='ru'?d.ru:d.name):'Cocktail');try{el.replaceChildren(cutout(img))}catch{el.replaceChildren(img)}}resolve(ok)};
+  const end=ok=>{clearTimeout(timer);img.onerror=img.onload=null;if(ok&&el.isConnected){el.classList.remove('illustrated');delete el.dataset.label;const d=data.find(r=>r.id===el.dataset.recipe);if(d?.mediaKind==='illustration'&&img.src.startsWith('blob:')){el.classList.add('generated-photo');el.dataset.label=lang==='ru'?'Иллюстрация':'Illustration';}el.setAttribute('aria-label',d?(lang==='ru'?d.ru:d.name):'Cocktail');try{el.replaceChildren(d?.custom||d?.mediaKind==='illustration'?img:cutout(img))}catch{el.replaceChildren(img)}}resolve(ok)};
   const timer=setTimeout(()=>end(false),5200);
   img.onerror=()=>end(false);img.onload=()=>end(img.naturalWidth>1);img.src=url;
  });
@@ -82,6 +83,10 @@ function attemptPhoto(el,url){
 async function loadPhoto(el){
  const d=data.find(r=>r.id===el.dataset.recipe);
  if(!d||!el.isConnected)return;
+ if(d.custom){
+  try{const r=await recipeDetails(d.id);if(/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/]+=*$/.test(r.photo_data||'')&&el.isConnected)await attemptPhoto(el,r.photo_data)}catch{}
+  return
+ }
  if(d.media){
   try{if(await attemptPhoto(el,await dbImage(d.media)))return}catch{}
  }

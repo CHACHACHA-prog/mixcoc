@@ -20,9 +20,9 @@
  window.renderAdmin=function(){
   if(!access())return;
   const box=el('adminBody');
-  const result=data.filter(d=>(quality==='all'||d.verified===quality)&&clean(d.name+' '+d.ru+' '+d.id).includes(clean(search))).sort((a,b)=>a.name.localeCompare(b.name));
+  const result=data.filter(d=>!d.custom&&(quality==='all'||d.verified===quality)&&clean(d.name+' '+d.ru+' '+d.id).includes(clean(search))).sort((a,b)=>a.name.localeCompare(b.name));
   const count=v=>data.filter(d=>d.verified===v).length;
-  box.innerHTML='<div class="admin-stats"><span>Всего: '+data.length+'</span><span>Сверены: '+count('verified')+'</span><span>Редакционно проверены: '+count('reviewed')+'</span><span>Не сверены: '+count('unverified')+'</span></div>'+
+  box.innerHTML='<div class="admin-stats"><span>Всего: '+data.filter(d=>!d.custom).length+'</span><span>Сверены: '+count('verified')+'</span><span>Редакционно проверены: '+count('reviewed')+'</span><span>Не сверены: '+count('unverified')+'</span></div>'+
   '<div class="admin-search"><input type="search" id="adminSearch" placeholder="Название коктейля" value="'+esc(search)+'"><select id="adminQuality" class="filter"><option value="all">Все статусы</option><option value="verified">Сверен с источником</option><option value="reviewed">Редакционно проверен</option><option value="unverified">Требует сверки</option></select><button class="secondary" id="adminFind">Найти</button></div><p id="adminMessage" role="status"></p><div id="adminEditor"></div>'+
   '<p class="muted">Найдено: '+result.length+'</p><div class="admin-results">'+result.slice(0,limit).map(d=>'<div class="party-row"><div><strong>'+esc(d.ru)+'</strong> '+qualityBadge(d)+'<div class="muted">'+esc(d.name)+' · '+(d.media?'Своё фото':'Внешнее фото / иллюстрация')+'</div></div><button class="chip" onclick="adminEdit(decodeURIComponent(\''+partyArg(d.id)+'\'))">Редактировать</button></div>').join('')+'</div>'+
   (result.length>limit?'<button id="adminMore" class="secondary">Показать ещё</button>':'');

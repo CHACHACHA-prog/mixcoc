@@ -1,6 +1,6 @@
-.shot{background:radial-gradient(ellipse at 50% 55%,#314b4299,transparent 68%),url(bar.png) center/100% 100% no-repeat,#181512}
-.drink:nth-child(3n+2) .shot{background-image:radial-gradient(ellipse at 45% 60%,#7e3a2790,transparent 68%),url(bar.png)}
-.drink:nth-child(3n) .shot{background-image:radial-gradient(ellipse at 55% 50%,#65354c88,transparent 65%),url(bar.png)}
+.shot{background:radial-gradient(ellipse at 50% 55%,#314b4299,transparent 68%),url(bar.webp) center/100% 100% no-repeat,#181512}
+.drink:nth-child(3n+2) .shot{background-image:radial-gradient(ellipse at 45% 60%,#7e3a2790,transparent 68%),url(bar.webp)}
+.drink:nth-child(3n) .shot{background-image:radial-gradient(ellipse at 55% 50%,#65354c88,transparent 65%),url(bar.webp)}
 .shot .glass{position:absolute;bottom:11%;width:94%;height:83%;object-fit:contain;filter:drop-shadow(0 6px 6px #0009)}
 .shot:has(.glass)::before{content:"";position:absolute;bottom:8%;width:48%;height:6%;background:radial-gradient(ellipse,#000b,transparent 70%)}
 .shot img{background:transparent}

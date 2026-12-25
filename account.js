@@ -1,32 +1,11 @@
-
-const {createClient}=await import('https://esm.sh/@supabase/supabase-js@2.57.0').catch(()=>import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.57.0/+esm'));
-
-
+const {createClient}=await import('./supabase-client.js?v=2.6');
 const sb=createClient(SUPABASE_URL,SUPABASE_KEY);
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 let currentUser=null,authMode='signin',syncTimer=null,syncBusy=false;
 const $=id=>document.getElementById(id);
 window.openAccount=(mode='signin')=>{authMode=mode; $('accountModal').classList.add('open'); updateAuthUi(); };
-window.closeAccount=()=> $('accountModal').classList.remove('open');
+window.closeAccount=()=>{ $('authPassword').value='';$('newPass').value='';$('accountModal').classList.remove('open') };
 function updateAuthUi(){
- const logged=!!currentUser;
+ const logged=!!currentUser;if(logged)$('authPassword').value='';
  $('registerTop').style.display=logged?'none':'inline-block';
  $('authPassword').autocomplete=authMode==='signup'?'new-password':'current-password';
  $('authPassword').placeholder='Не менее 8 символов';
@@ -37,7 +16,6 @@ function updateAuthUi(){
  $('accountButton').textContent=logged?(currentUser.is_anonymous?'Гость':'Мой аккаунт'):'Войти';
 }
 function authNotice(message){$('accountMessage').textContent=message;}
-
 $('guestSignIn').addEventListener('click',()=>{persistState();closeAccount()});
 function authError(e){
  const code=e?.code||'';
@@ -49,7 +27,6 @@ $('authForm').addEventListener('submit',async e=>{
  e.preventDefault();const email=$('authEmail').value.trim(),password=$('authPassword').value;const btn=$('authSubmit');btn.disabled=true;
  try{
   if(authMode==='signup'){
-   
    const {data,error}=await sb.auth.signUp({email,password,options:{emailRedirectTo:location.origin}});if(error)throw error;
    if(!data.session){authMode='signin';updateAuthUi();$('authPassword').value=''}
    authNotice(data.session?'Аккаунт создан.':'Проверь почту и папку «Спам». Если письмо пришло, подтверди адрес и войди. Если аккаунт уже есть, используй вход.');
@@ -86,7 +63,7 @@ async function syncCloud(){
  const uid=currentUser.id,token=epoch,local=snapshot(),patch=diff(base,local);
  job=token;
  try{
-  const {data:p,error}=await sb.rpc('mixlab_profile_v2',{p_changes:patch});
+  const {data:p,error}=await sb.rpc('mixlab_profile_v3',{p_changes:patch});
   if(error)throw error;
   if(epoch!==token)return;
   base=p;write('mixlab_base_'+uid,JSON.stringify(base));
@@ -112,12 +89,16 @@ window.mixlabSync=()=>{
 };
 function sessionChanged(event,session){
  const next=session?.user||null;
+ if(event==='SIGNED_OUT')$('recover').hidden=true;
  if(event==='PASSWORD_RECOVERY'){
   $('recover').hidden=false;$('accountModal').classList.add('open');
  }
  if(event!=='SIGNED_OUT'&&next?.id===currentUser?.id&&(next||!read('mixlab_owner'))){updateAuthUi();return}
  const owner=read('mixlab_owner');
  epoch++;job=0;again=false;clearTimeout(syncTimer);
+ if(currentUser?.id!==next?.id){
+  $('creationBody').textContent='';$('moderationBody').textContent='';$('adminBody').textContent='';$('modalContent').textContent='';
+ }
  currentUser=next;window.mixlabPersonalSession?.(sb,next);setTimeout(()=>window.mixlabAdminSession?.(sb,next),0);base={bar:{},shop:{},fav:{}};
  if((!next&&owner)||owner&&owner!==next.id){
   restoreProfile(base);persistState(false);renderBar();renderBuilder();renderDrinks()

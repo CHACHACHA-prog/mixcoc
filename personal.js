@@ -9,17 +9,29 @@ const tracked=i=>Object.hasOwn(stock,i)&&Number.isFinite(Number(stock[i]));
 const ml=(n)=>new Intl.NumberFormat(lang==='ru'?'ru-RU':'en-US',{maximumFractionDigits:2}).format(n)+' '+p24('мл','ml');
 function measuredParts(d){return d?.measures||[]}
 function mlNeeds(parts,n=1){const m=new Map();for(const x of parts||[]){if(x.is_optional)continue;const q=quantity(x);if(q?.k==='ml')m.set(x.name,(m.get(x.name)||0)+q.a*n)}return m}
-function ingredientAvailable(d,i){if(!selected.has(i))return false;const n=mlNeeds(measuredParts(d)).get(i);return !(tracked(i)&&(Number(stock[i])===0||(n!=null&&Number(stock[i])+1e-6<n)))}
-function stockCapacity(d){const parts=measuredParts(d),needs=mlNeeds(parts);if(!needs.size||!parts.length||recipeNeeds(d).some(i=>!selected.has(i)))return null;let n=Infinity;for(const [i,v] of needs){if(!tracked(i))return null;n=Math.min(n,Math.floor((Number(stock[i])+1e-6)/v))}return Number.isFinite(n)?n:null}
+const measuredCache=new WeakMap();
+function cachedNeeds(d){if(!measuredCache.has(d))measuredCache.set(d,mlNeeds(measuredParts(d)));return measuredCache.get(d)}
+function ingredientAvailable(d,i){if(!selected.has(i))return false;const n=cachedNeeds(d).get(i);return !(tracked(i)&&(Number(stock[i])===0||(n!=null&&Number(stock[i])+1e-6<n)))}
+function stockCapacity(d){const parts=measuredParts(d),needs=cachedNeeds(d);if(!needs.size||!parts.length||recipeNeeds(d).some(i=>!selected.has(i)))return null;let n=Infinity;for(const [i,v] of needs){if(!tracked(i))return null;n=Math.min(n,Math.floor((Number(stock[i])+1e-6)/v))}return Number.isFinite(n)?n:null}
 function capacityText(d){const n=stockCapacity(d);return n===null?'':'<div class="muted">'+p24('По учтённым объёмам: ','By tracked volumes: ')+n+' '+p24('порц.','servings')+'</div>'}
 function refreshPersonalUi(){renderStockPanel();renderRecommendations();renderHistory();if(catalogOnline){renderBar();renderBuilder()}else renderParty()}
+async function personalPages(table,fields,key){
+ const client=personalClient,token=personalEpoch,data=[];
+ for(let offset=0;token===personalEpoch;offset+=500){
+  const page=await client.from(table).select(fields).order(key).range(offset,offset+499);
+  if(page.error)return page;
+  data.push(...page.data);
+  if(page.data.length<500)break;
+ }
+ return {data};
+}
 async function loadPersonal(){
  if(!personalUser||!personalClient)return;const token=personalEpoch;personalReady=false;renderStockPanel();
  try{
-  const [s,r,h]=await Promise.all([personalClient.from('mixlab_stock').select('ingredient_name,amount_ml'),personalClient.from('mixlab_ratings').select('recipe_slug,rating'),personalClient.from('mixlab_prepared').select('operation_id,recipe_slug,recipe_name,servings,deducted,created_at').order('created_at',{ascending:false}).limit(100)]);
+  const [c,s,r,h]=await Promise.all([personalPages('mixlab_creation_feedback','creation_id,rating','creation_id'),personalPages('mixlab_stock','ingredient_name,amount_ml','ingredient_name'),personalPages('mixlab_ratings','recipe_slug,rating','recipe_slug'),personalClient.from('mixlab_prepared').select('operation_id,recipe_slug,recipe_name,servings,deducted,created_at').order('created_at',{ascending:false}).limit(100)]);
   if(token!==personalEpoch)return;
   for(const result of [s,r,h])if(result.error)throw result.error;
-  stock=Object.assign(Object.create(null),Object.fromEntries(s.data.map(x=>[x.ingredient_name,Number(x.amount_ml)])));ratings=Object.assign(Object.create(null),Object.fromEntries(r.data.map(x=>[x.recipe_slug,x.rating])));prepared=h.data;personalReady=true;personalNotice='';
+  stock=Object.assign(Object.create(null),Object.fromEntries(s.data.map(x=>[x.ingredient_name,Number(x.amount_ml)])));ratings=Object.assign(Object.create(null),Object.fromEntries(r.data.map(x=>[x.recipe_slug,x.rating])));for(const x of c.data||[])if(x.rating)ratings['custom:'+x.creation_id]=x.rating;prepared=h.data;personalReady=true;personalNotice=c.error?p24('Оценки авторских рецептов не загрузились.','Community ratings unavailable.'):'';
  }catch(e){if(token===personalEpoch){personalNotice=p24('Не удалось загрузить облачные данные. Повтори попытку.','Unable to load cloud data. Retry.');personalReady=false}}
  finally{if(token===personalEpoch)refreshPersonalUi()}
 }
@@ -31,13 +43,45 @@ window.mixlabPersonalSession=function(client,user){
  else{stock=Object.assign(Object.create(null),guestRead('stock',{}));ratings=Object.assign(Object.create(null),guestRead('ratings',{}));prepared=guestRead('history',[]);personalReady=true}
  refreshPersonalUi();window.creationSession?.(client,next);if(changed&&activeRecipe)closeModal();
 };
+function guestTransferRows(){
+ const names=new Set(allIng), ids=new Set(data.filter(d=>!d.custom).map(d=>d.id));
+ const s=Object.entries(guestRead('stock',{})||{}).filter(([i,v])=>names.has(i)&&Number.isFinite(Number(v))&&Number(v)>=0&&Number(v)<=1000000).map(([ingredient_name,amount_ml])=>({ingredient_name,amount_ml:Number(amount_ml)}));
+ const r=Object.entries(guestRead('ratings',{})||{}).filter(([i,v])=>ids.has(i)&&Number.isInteger(v)&&v>=1&&v<=5).map(([recipe_slug,rating])=>({recipe_slug,rating}));
+ const c=data.filter(x=>x.custom&&!ratings[x.id]).map(x=>({creation_id:x.id.slice(7),rating:guestRead('ratings',{})?.[x.id]})).filter(x=>Number.isInteger(x.rating)&&x.rating>=1&&x.rating<=5);
+ const raw=guestRead('history',[]);const h=(Array.isArray(raw)?raw:[]).filter(x=>x&&ids.has(x.recipe_slug)&&/^[0-9a-f-]{36}$/i.test(x.operation_id)&&Number.isInteger(x.servings)&&x.servings>=1&&x.servings<=100&&Number.isFinite(Date.parse(x.created_at))).slice(0,100).map(x=>({operation_id:x.operation_id,recipe_slug:x.recipe_slug,recipe_name:String(x.recipe_name||x.recipe_slug).slice(0,200),servings:x.servings,deducted:!!x.deducted,created_at:x.created_at}));
+ return {s,r,h,c};
+}
+async function importGuestPersonal(){
+ if(!personalUser||!personalClient||!personalReady||personalBusy||loading||loadFailed)return;
+ const rows=guestTransferRows(),total=rows.c.length+rows.s.length+rows.r.length+rows.h.length;
+ if(!total||!confirm(p24('Перенести гостевые остатки, оценки и историю с этого устройства в текущий аккаунт? Существующие данные не заменяются, история не списывает ингредиенты повторно.','Import guest stock, ratings and history from this device into this account? Existing records are not overwritten; history does not deduct again.')))return;
+ const token=personalEpoch,uid=personalUser,client=personalClient;personalBusy=true;renderStockPanel();
+ try{
+  for(const [table,data,conflict] of [['mixlab_stock',rows.s,'user_id,ingredient_name'],['mixlab_ratings',rows.r,'user_id,recipe_slug'],['mixlab_creation_feedback',rows.c,'user_id,creation_id'],['mixlab_prepared',rows.h,'user_id,operation_id']]){
+   if(token!==personalEpoch)return;if(!data.length)continue;
+   const r=await client.from(table).upsert(data.map(x=>({...x,user_id:uid})),{onConflict:conflict,ignoreDuplicates:true});
+   if(r.error)throw r.error;
+  }
+  if(token!==personalEpoch)return;
+  await loadPersonal();
+  if(token!==personalEpoch)return;
+  for(const x of rows.s)if(Number(stock[x.ingredient_name])>0)selected.add(x.ingredient_name);
+  persistState();personalNotice=p24('Гостевые данные перенесены. Существующие записи сохранены.','Guest data imported. Existing records preserved.');
+ }catch(e){if(token===personalEpoch)personalNotice=p24('Импорт завершён не полностью. Повтори: существующие записи не заменятся.','Import incomplete. Retry; existing records will not be overwritten.')}
+ finally{if(token===personalEpoch){personalBusy=false;refreshPersonalUi()}}
+}
+function guestImportMarkup(){
+ if(!personalUser||!catalogOnline||loading||loadFailed)return '';
+ const {s,r,h,c}=guestTransferRows();if(!c.length&&!s.length&&!r.length&&!h.length)return '';
+ return '<div class="abv-box"><strong>'+p24('Данные гостя на этом устройстве','Guest data on this device')+'</strong><p class="muted">'+p24('Перенести только отсутствующие остатки, оценки и записи истории в текущий аккаунт.','Import only missing stock, ratings and history into the current account.')+'</p><button class="chip" onclick="importGuestPersonal()" '+(personalBusy?'disabled':'')+'>'+p24('Перенести гостевые данные','Import guest data')+'</button></div>';
+}
 function renderStockPanel(){
  const box=document.getElementById('stockPanel');if(!box)return;
  const title=document.getElementById('stockTitle');title.textContent=p24('Остатки в баре','Stock in your bar');
  if(!personalReady){box.innerHTML='<p class="muted">'+esc(personalNotice||p24('Загружаем остатки…','Loading stock…'))+'</p><button class="chip" onclick="loadPersonal()">'+p24('Повторить','Retry')+'</button>';return}
  const list=[...new Set([...selected,...Object.keys(stock)])].sort((a,b)=>ingName(a).localeCompare(ingName(b),lang));
  box.innerHTML='<p class="muted">'+p24('Укажи объём жидких ингредиентов в мл. Пустое поле означает «остаток неизвестен». Сухие продукты и дэши проверяются вручную. ','Enter liquid ingredient stock in ml. An empty field means unknown stock. Dry goods and dashes are checked manually. ')+(personalUser?p24('Синхронизируется с аккаунтом.','Synced with your account.'):p24('Гостевые данные хранятся на устройстве.','Guest data is stored on this device.'))+'</p>'+
- '<p id="stockNotice" role="status" class="muted">'+esc(personalNotice)+'</p>'+
+ '<p id="stockNotice" role="status" class="muted">'+esc(personalNotice)+'</p>'+guestImportMarkup()+
  (list.length?'<div class="stock-list">'+list.map(i=>'<form class="stock-row" onsubmit="event.preventDefault();saveStock(decodeURIComponent(\''+partyArg(i)+'\'),this.elements.amount.value)"><label>'+esc(ingName(i))+'<span class="muted">'+(selected.has(i)?p24('В баре','In bar'):p24('Не отмечен в баре','Not selected'))+'</span></label><input name="amount" type="number" min="0" max="1000000" step="0.001" inputmode="decimal" aria-label="'+esc(ingName(i))+' · ml" placeholder="ml" value="'+(tracked(i)?stock[i]:'')+'"><button type="submit" class="chip" '+(personalBusy?'disabled':'')+'>'+p24('Сохранить','Save')+'</button></form>').join('')+'</div>':'<p class="muted">'+p24('Сначала отметь ингредиенты выше.','Select ingredients above first.')+'</p>');
 }
 async function saveStock(i,v){
@@ -82,7 +126,7 @@ function renderRecommendations(){
 function prepUuid(){if(crypto.randomUUID)return crypto.randomUUID();const b=crypto.getRandomValues(new Uint8Array(16));b[6]=(b[6]&15)|64;b[8]=(b[8]&63)|128;const h=Array.from(b,x=>x.toString(16).padStart(2,'0')).join('');return [h.slice(0,8),h.slice(8,12),h.slice(12,16),h.slice(16,20),h.slice(20)].join('-')}
 function prepMarkup(d,details){
  const n=recipePortions.get(d.id)||1,needs=mlNeeds(details?.parts,n),short=[...needs].filter(([i,v])=>!tracked(i)||Number(stock[i])+1e-6<v),can=personalReady&&needs.size>0&&!short.length&&!personalBusy;
- return '<div class="abv-box"><strong>'+p24('Приготовление и оценка','Preparation & rating')+'</strong><p class="muted">'+(short.length?p24('Для списания введи достаточные остатки: ','Track enough stock for: ')+short.map(([i,v])=>esc(ingName(i))+' ('+ml(v)+')').join(', '):needs.size?p24('Учтённые жидкости будут списаны, декор и прочие единицы проверь вручную.','Measured liquids will be deducted; check garnish and other units manually.'):p24('Нет точных объёмов для списания.','No precise volumes to deduct.'))+'</p><div class="actions"><button class="primary" '+(can?'':'disabled')+' onclick="recordPreparation(true)">'+p24('Приготовил · списать','Made · deduct')+'</button><button class="secondary" '+(personalReady&&!personalBusy?'':'disabled')+' onclick="recordPreparation(false)">'+p24('Приготовил без списания','Made · no deduction')+'</button></div><p id="prepNotice" role="status" class="muted"></p><div class="rating-pills" aria-label="'+p24('Моя оценка','My rating')+'">'+[1,2,3,4,5].map(i=>'<button class="chip '+(ratings[d.id]===i?'active':'')+'" aria-pressed="'+(ratings[d.id]===i)+'" onclick="rateRecipe('+i+')" '+(!personalReady?'disabled':'')+'>'+i+' ★</button>').join('')+'</div></div>'
+ return '<div class="abv-box"><strong>'+p24('Приготовление и оценка','Preparation & rating')+'</strong><p class="muted">'+(short.length?p24('Для списания введи достаточные остатки: ','Track enough stock for: ')+short.map(([i,v])=>esc(ingName(i))+' ('+ml(v)+')').join(', '):needs.size?p24('Списываются только точные объёмы в мл. Диапазоны и остальные меры проверь вручную.','Only exact ml values are deducted. Check ranges and other units manually.'):p24('Нет точных объёмов для списания.','No precise volumes to deduct.'))+'</p><div class="actions"><button class="primary" '+(can?'':'disabled')+' onclick="recordPreparation(true)">'+p24('Приготовил · списать','Made · deduct')+'</button><button class="secondary" '+(personalReady&&!personalBusy?'':'disabled')+' onclick="recordPreparation(false)">'+p24('Приготовил без списания','Made · no deduction')+'</button></div><p id="prepNotice" role="status" class="muted"></p><div class="rating-pills" aria-label="'+p24('Моя оценка','My rating')+'">'+([1,2,3,4,5].map(i=>'<button class="chip '+(ratings[d.id]===i?'active':'')+'" aria-pressed="'+(ratings[d.id]===i)+'" onclick="rateRecipe('+i+')" '+(!personalReady?'disabled':'')+'>'+i+' ★</button>').join(''))+'</div></div>'
 }
 async function recordPreparation(deduct){
  const id=activeRecipe,d=data.find(x=>x.id===id),parts=detailCache.get(id)?.parts,n=recipePortions.get(id)||1;if(!d||!parts||personalBusy||!personalReady)return;
@@ -97,5 +141,5 @@ async function recordPreparation(deduct){
  }catch(e){if(token===personalEpoch&&msg())msg().textContent=p24('Не удалось подтвердить запись. Повтори ту же операцию — повторного списания не будет при уже сохранённой записи.','Could not confirm operation. Retry the same action; a saved operation will not deduct twice.')}
  finally{if(token===personalEpoch)personalBusy=false}
 }
-async function rateRecipe(v){const id=activeRecipe;if(!id||!personalReady||personalBusy||!Number.isInteger(v)||v<1||v>5)return;const token=personalEpoch;personalBusy=true;try{if(personalUser){const r=await personalClient.from('mixlab_ratings').upsert({user_id:personalUser,recipe_slug:id,rating:v},{onConflict:'user_id,recipe_slug'});if(r.error)throw r.error;if(token!==personalEpoch)return}ratings[id]=v;if(!personalUser)guestWrite('ratings',ratings);personalBusy=false;renderRecommendations();if(activeRecipe===id)displayRecipe(id)}catch(e){const msg=document.getElementById('prepNotice');if(token===personalEpoch&&msg)msg.textContent=p24('Ошибка сохранения оценки.','Rating save failed.')}finally{if(token===personalEpoch)personalBusy=false}}
+async function rateRecipe(v){const id=activeRecipe;if(!id||!personalReady||personalBusy||!Number.isInteger(v)||v<1||v>5)return;const token=personalEpoch;personalBusy=true;try{if(personalUser){const r=id.startsWith('custom:')?await personalClient.from('mixlab_creation_feedback').upsert({user_id:personalUser,creation_id:id.slice(7),rating:v},{onConflict:'user_id,creation_id'}):await personalClient.from('mixlab_ratings').upsert({user_id:personalUser,recipe_slug:id,rating:v},{onConflict:'user_id,recipe_slug'});if(r.error)throw r.error;if(token!==personalEpoch)return}ratings[id]=v;if(!personalUser)guestWrite('ratings',ratings);personalBusy=false;renderRecommendations();if(activeRecipe===id)displayRecipe(id)}catch(e){const msg=document.getElementById('prepNotice');if(token===personalEpoch&&msg)msg.textContent=p24('Ошибка сохранения оценки.','Rating save failed.')}finally{if(token===personalEpoch)personalBusy=false}}
 function renderHistory(){const box=document.getElementById('historyBody');if(!box)return;box.innerHTML=prepared.length?prepared.map(x=>'<div class="party-row"><div><strong>'+esc(x.recipe_name)+'</strong><div class="muted">'+new Date(x.created_at).toLocaleDateString(lang==='ru'?'ru-RU':'en-US')+' · '+x.servings+' '+p24('порц.','servings')+' · '+(x.deducted?p24('Со списанием','Deducted'):p24('Без списания','Not deducted'))+'</div></div></div>').join(''):'<p class="muted">'+p24('История пока пуста. Отметь приготовление в карточке рецепта.','No history yet. Record preparation in a recipe card.')+'</p>'}

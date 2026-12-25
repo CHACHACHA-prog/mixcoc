@@ -8,7 +8,7 @@ async function rpc(name,args,timeout=18000){
 }
 function updateStatus(){
  const el=document.getElementById('catalogStatus'),ru=lang==='ru';
- el.textContent=catalogOnline&&!loading&&!loadFailed?(ru?'Каталог из базы · ':'Database · ')+data.length:
+ el.textContent=catalogOnline&&!loading&&!loadFailed?(ru?'Каталог из базы · ':'Database · ')+baseCatalog.length+(communityCatalog.length?' + '+communityCatalog.length+(ru?' авторских':' community'):''):
   loadFailed?(ru?'Не удалось загрузить каталог из базы. ':'Database unavailable. '):
   (ru?'Загружаем из базы… ':'Loading… ')+(progress||'');
  if(loadFailed)el.innerHTML+='<button type="button" class="chip" onclick="loadCatalogFromDatabase()">'+(ru?'Повторить':'Retry')+'</button>';
@@ -21,10 +21,13 @@ function hydrate(rows){
   return {...d,ru:r.ru||r.name,style:r.style||'Cocktail',ingredients:parts.map(x=>canonical(x[0])),ruIng:parts.map(x=>x[1]),amounts:parts.map(x=>x[2]),optional:parts.map(x=>!!x[3]),measures:parts.map(x=>({name:canonical(x[0]),is_optional:!!x[3],amount:x[4],unit:x[5],taste:x[6]}))};
  });
 }
-function showRows(rows){
- data=rows;catalogOnline=true;allIng=[...new Set(data.flatMap(d=>d.ingredients))];
+let baseCatalog=[],communityCatalog=[];
+function combineCatalog(){
+ if(!baseCatalog.length)return;
+ data=[...baseCatalog,...communityCatalog];catalogOnline=true;allIng=[...new Set(data.flatMap(d=>d.ingredients))];
  renderDrinks();renderBar();renderBuilder();renderRecommendations();updateStatus();if(activeScreen==='admin')window.renderAdmin?.()
 }
+function showRows(rows){baseCatalog=rows;combineCatalog()}
 async function loadCatalogFromDatabase(){
  if(loading)return;
  loading=true;loadFailed=false;progress='';updateStatus();
@@ -36,8 +39,7 @@ async function loadCatalogFromDatabase(){
   const {rows,total}=await page(0);
   const first=hydrate(rows);progress=first.length+' / '+total;
   if(!data.length)showRows(first);
-  const hero=first.find(d=>d.media)||first[0];
-  if(hero)document.getElementById('cover').innerHTML=picture(hero);
+
   let result=first;
   for(let offset=first.length;offset<total;offset+=1950){
    const pages=await Promise.all([offset,offset+650,offset+1300].filter(n=>n<total).map(page));
@@ -46,13 +48,15 @@ async function loadCatalogFromDatabase(){
   }
   if(result.length!==total||new Set(result.map(d=>d.id)).size!==total)throw Error('Incomplete catalog');
   showRows(result);
+  window.loadCommunityCatalog?.();
   openFromLink()
  }catch(e){loadFailed=true;console.warn('Catalog',e)}
- finally{loading=false;updateStatus()}
+ finally{loading=false;updateStatus();renderStockPanel()}
 }
 let activeRecipe=null;
 async function openRecipe(id){
  const d=data.find(x=>x.id===id);if(!d)return;
+ if(activeRecipe!==id){const modalBox=document.querySelector('#modal .modalbox');if(modalBox)modalBox.scrollTop=0}
  activeRecipe=id;
  if(location.hash!=='#recipe/'+encodeURIComponent(id))history.pushState(null,'','#recipe/'+encodeURIComponent(id));
  const panel=document.getElementById('modalContent');
@@ -63,7 +67,7 @@ async function openRecipe(id){
   d.method=r.instructions_ru;d.enMethod=r.instructions_en;d.source=r.source_name;d.sourceUrl=/^https?:\/\//.test(r.source_url)?r.source_url:null;
   partyErrors.delete(id);renderParty();
  }catch{if(id===activeRecipe)panel.innerHTML='<button class="secondary" onclick="openRecipe(activeRecipe)">'+(lang==='ru'?'Повторить загрузку':'Retry')+'</button>';return}
- if(activeRecipe===id)displayRecipe(id);
+ if(activeRecipe===id&&data.some(x=>x.id===id))displayRecipe(id);
 }
 function openFromLink(){
  if(location.hash.startsWith('#recipe/')){try{openRecipe(decodeURIComponent(location.hash.slice(8)))}catch{}}
@@ -73,3 +77,4 @@ window.addEventListener('hashchange',openFromLink);
 window.addEventListener('online',()=>{if(loadFailed)loadCatalogFromDatabase()});
 renderText();renderFlavors();if(!location.hash.startsWith('#recipe/'))openFromLink();
 loadCatalogFromDatabase();
+fetchAliases();
