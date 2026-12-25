@@ -64,7 +64,7 @@ function renderText(){
  document.getElementById('search').placeholder=lang==='ru'?'Например: кисло-сладкий ром, ягодный, Daiquiri…':'Try: sweet sour rum, berry, Daiquiri…';
  const isRu=lang==='ru';
  const strength=document.getElementById('strength');
- [...strength.options].forEach((o,i)=>{o.textContent=isRu?['Крепость до таяния льда','Лёгкий (до 12%)','Средний (12–<22%)','Крепкий (от 22%)','Не рассчитана'][i]:['ABV before ice melt','Light (<12%)','Medium (12–<22%)','Strong (≥22%)','Not calculated'][i]});
+ [...strength.options].forEach((o,i)=>{o.textContent=isRu?['Крепость до таяния льда','Лёгкий (до 12%)','Средний (12–<30%)','Крепкий (от 30%)','Не рассчитана'][i]:['ABV before ice melt','Light (<12%)','Medium (12–<30%)','Strong (≥30%)','Not calculated'][i]});
  document.getElementById('ingredientSearch').placeholder=t('ingredientSearch');
  document.getElementById('clearBar').textContent=t('clearBar');
  discoveryText();document.documentElement.lang=lang;updateStatus();renderParty();renderBuilderFilters();renderStockPanel();renderRecommendations();renderHistory();
