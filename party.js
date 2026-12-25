@@ -1,0 +1,110 @@
+// Party planner. Recipe data and amounts always come from Supabase.
+const partyText=(ru,en)=>lang==='ru'?ru:en;
+const partyArg=s=>encodeURIComponent(String(s)).replaceAll("'",'%27');
+const partyLimit=100;
+function partyCount(v){const n=Number(v);return Number.isFinite(n)?Math.max(1,Math.min(partyLimit,Math.floor(n))):1}
+let partyPlan=(()=>{try{const p=JSON.parse(localStorage.getItem('mixlab_party_v1')||'[]');return Array.isArray(p)?p.filter(x=>x&&typeof x.id==='string').slice(0,100).map(x=>({id:x.id,n:partyCount(x.n)})):[]}catch{return []}})();
+partyPlan=[...new Map(partyPlan.map(x=>[x.id,x])).values()];
+const recipePortions=new Map(),detailCache=new Map(),detailPending=new Map(),partyErrors=new Set();
+let partyNotice='';
+const unitAliases={
+ 'ml':['ml','мл'],dash:['dash','дэш','дэша','дэш (опционально)'],drop:['drop','кап.'],pcs:['fresh','pcs','шт.','лайм'],
+ barspoon:['barspoon','барная ложка','бар. л.'],slice:['slice','ломт.'],pinch:['pinch'],tsp:['ч. л.'],
+ leaf:['листьев'],sprig:['веточки'],piece:['кусочек']
+};
+const units={ml:['мл','ml'],dash:['дэш','dash'],drop:['кап.','drop(s)'],pcs:['шт.','pcs'],barspoon:['бар. л.','barspoon(s)'],slice:['ломт.','slice(s)'],pinch:['щеп.','pinch(es)'],tsp:['ч. л.','tsp'],leaf:['лист.','leaves'],sprig:['вет.','sprig(s)'],piece:['кус.','piece(s)']};
+function unitKey(u){return Object.keys(unitAliases).find(k=>unitAliases[k].includes(String(u||'').trim().toLowerCase()))||null}
+function quantity(x){const k=unitKey(x.unit),a=Number(x.amount);return x.amount!=null&&Number.isFinite(a)&&a>0&&k?{a,k}:null}
+function fmtQty(a,k){return new Intl.NumberFormat(lang==='ru'?'ru-RU':'en-US',{maximumFractionDigits:3}).format(a)+' '+units[k][lang==='ru'?0:1]}
+function amountText(x,n){const q=quantity(x);return q?fmtQty(q.a*n,q.k):String(x.raw_measure||partyText('по вкусу','to taste'))+(n>1?partyText(' · на 1 порцию, уточнить',' · per serving; adjust manually'):'')}
+const swapRules=[
+ ['Cointreau','Triple sec','Другой баланс сладости и крепости.','Sweetness and strength may differ.'],
+ ['Orange curaçao','Triple sec','Похожая цитрусовая нота; профиль изменится.','Similar citrus note; profile changes.'],
+ ['Dry Curacao','Triple sec','Может стать слаще.','May become sweeter.'],
+ ['Lemon juice','Lime juice','Другая кислотность и аромат; это вариация.','Different acidity and aroma; a variation.'],
+ ['Bourbon','Rye whiskey','Более пряный профиль с ржаным виски.','Rye has a spicier profile.'],
+ ['Fresh cream','Cream','Сверь жирность и отсутствие сахара.','Check fat content and added sugar.']
+];
+function swapsFor(i){return swapRules.flatMap(([a,b,ru,en])=>{const other=i===a?b:i===b?a:null;return other&&selected.has(other)&&!selected.has(i)&&allIng.includes(other)?[{name:other,note:partyText(ru,en)}]:[]})}
+async function recipeDetails(id){
+ if(detailCache.has(id))return detailCache.get(id);
+ if(detailPending.has(id))return detailPending.get(id);
+ const task=(async()=>{
+  const params=new URLSearchParams({slug:'eq.'+id,is_published:'eq.true',select:'instructions_ru,instructions_en,source_name,source_url,recipe_ingredients(id,amount,unit,raw_measure,sort_order,is_optional,ingredients(name_en,name_ru))'});
+  const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),15000);
+  try{
+   const res=await fetch(SUPABASE_URL+'/rest/v1/recipes?'+params,{headers:{apikey:SUPABASE_KEY},signal:controller.signal});
+   if(!res.ok)throw Error('HTTP '+res.status);
+   const [r]=await res.json();
+   if(!r?.recipe_ingredients?.length)throw Error('Missing recipe');
+   const parts=r.recipe_ingredients.sort((a,b)=>a.sort_order-b.sort_order||String(a.id).localeCompare(String(b.id))).map(x=>{
+    const ing=x.ingredients;if(!ing?.name_en)throw Error('Missing ingredient');
+    const name=canonical(ing.name_en);ruNames[name]=ing.name_ru||name;return {...x,name};
+   });
+   const result={...r,parts};detailCache.set(id,result);return result;
+  }finally{clearTimeout(timer)}
+ })();
+ detailPending.set(id,task);
+ try{return await task}finally{detailPending.delete(id)}
+}
+function recipeControls(d){
+ const n=recipePortions.get(d.id)||1,details=detailCache.get(d.id),parts=details?.parts;
+ return '<div class="party-tools"><div class="party-controls"><label for="recipePortions">'+partyText('Порций','Servings')+'</label><button class="chip" onclick="stepRecipe(-1)" aria-label="−">−</button><input id="recipePortions" type="number" inputmode="numeric" min="1" max="100" value="'+n+'" onchange="setRecipePortions(this.value)"><button class="chip" onclick="stepRecipe(1)" aria-label="+">+</button></div><button class="primary" onclick="addRecipeToParty()">'+partyText('В план вечеринки','Add to party plan')+'</button></div>'+
+ (parts?'<ul class="recipe party-ingredients">'+parts.map(x=>{const options=swapsFor(x.name);return '<li><span>'+esc(ingName(x.name))+' — <strong>'+esc(amountText(x,n))+'</strong>'+(x.is_optional?' <small class="muted">('+partyText('необязательно','optional')+')</small>':'')+'</span>'+options.map(o=>'<small class="party-swap">'+partyText('Вариант из твоего бара: ','Alternative in your bar: ')+esc(ingName(o.name))+' · '+esc(o.note)+' '+partyText('Не точный эквивалент.','Not an exact match.')+'</small>').join('')+'</li>'}).join('')+'</ul>':'<p class="muted">'+partyText('Нет данных для пересчёта.','No measurements available.')+'</p>')+
+ '<p class="muted">'+partyText('Расчёт по исходной рецептуре. Замены — подсказки, они не меняют оригинальный рецепт.','Scaled from the original recipe. Alternatives are suggestions, not changes to the recipe.')+'</p>';
+}
+function setRecipePortions(v){if(!activeRecipe)return;recipePortions.set(activeRecipe,partyCount(v));displayRecipe(activeRecipe)}
+function stepRecipe(v){setRecipePortions((recipePortions.get(activeRecipe)||1)+v)}
+function saveParty(){try{localStorage.setItem('mixlab_party_v1',JSON.stringify(partyPlan))}catch{}}
+function addRecipeToParty(){
+ if(!activeRecipe||!detailCache.has(activeRecipe))return;
+ const id=activeRecipe,n=recipePortions.get(id)||1,existing=partyPlan.find(x=>x.id===id);
+ if(existing)existing.n=Math.min(partyLimit,existing.n+n);
+ else if(partyPlan.length<100)partyPlan.push({id,n});
+ else return;
+ saveParty();partyNotice=partyText('Рецепт добавлен в план.','Recipe added to plan.');closeModal();renderParty();document.getElementById('party').scrollIntoView({behavior:'smooth'});
+}
+function changeParty(id,v){const x=partyPlan.find(x=>x.id===id);if(x){x.n=partyCount(v);saveParty();renderParty()}}
+function removeParty(id){partyPlan=partyPlan.filter(x=>x.id!==id);partyErrors.delete(id);saveParty();renderParty()}
+function clearParty(){if(confirm(partyText('Очистить план вечеринки?','Clear party plan?'))){partyPlan=[];partyErrors.clear();saveParty();renderParty()}}
+function partyTotals(plan=partyPlan){
+ const sums=new Map(),manual=new Map();let pending=0;
+ for(const {id,n} of plan){
+  const detail=detailCache.get(id);if(!detail){pending++;continue}
+  for(const x of detail.parts){
+   const q=quantity(x),optional=!!x.is_optional;
+   if(q){const key=JSON.stringify([x.name,q.k,optional]),old=sums.get(key)||{name:x.name,k:q.k,optional,a:0};old.a+=q.a*n;sums.set(key,old)}
+   else{const key=JSON.stringify([x.name,x.raw_measure,optional,id]);manual.set(key,{name:x.name,optional,raw:x.raw_measure||partyText('по вкусу','to taste'),n,id})}
+  }
+ }
+ return {sums:[...sums.values()].sort((a,b)=>ingName(a.name).localeCompare(ingName(b.name))),manual:[...manual.values()],pending};
+}
+function partyLine(x){return esc(ingName(x.name))+' — '+esc(fmtQty(x.a,x.k))+(x.optional?' <small class="muted">('+partyText('необязательно','optional')+')</small>':'')+(selected.has(x.name)?' <small class="party-have">'+partyText('в баре · проверь остаток','in bar · check stock')+'</small>':' <small class="party-missing">'+partyText('нет в баре','not in bar')+'</small>')}
+function renderParty(){
+ const box=document.getElementById('partyBody');if(!box)return;
+ document.getElementById('partyNav').textContent=partyText('Вечеринка','Party');document.getElementById('partyTitle').textContent=partyText('План вечеринки','Party plan');
+ document.getElementById('partySub').textContent=partyText('Добавляй рецепты из каталога. Количество порций и суммарные ингредиенты рассчитываются автоматически. План хранится на этом устройстве.','Add recipes from the catalog. Servings and total ingredients are calculated automatically. The plan is stored on this device.');
+ const t=partyTotals();
+ if(!partyPlan.length){box.innerHTML='<p class="muted">'+partyText('План пуст. Открой рецепт и нажми «В план вечеринки».','Your plan is empty. Open a recipe and choose Add to party plan.')+'</p>';return}
+ box.innerHTML=(partyNotice?'<p role="status" class="party-have">'+esc(partyNotice)+'</p>':'')+
+ '<div class="party-summary"><strong>'+partyPlan.length+' '+partyText('рецептов','recipes')+' · '+partyPlan.reduce((s,x)=>s+x.n,0)+' '+partyText('порций','servings')+'</strong><button class="chip" onclick="clearParty()">'+partyText('Очистить','Clear')+'</button></div>'+
+ partyPlan.map(x=>{const d=data.find(d=>d.id===x.id),arg=partyArg(x.id);return '<div class="party-row"><button class="party-name" '+(d?'onclick="openRecipe(decodeURIComponent(\''+arg+'\'))"':'disabled')+'>'+esc(d?(lang==='ru'?d.ru:d.name):x.id)+'</button><div class="party-controls"><label class="party-sr" for="party-'+arg+'">'+partyText('Порций','Servings')+'</label><input type="number" id="party-'+arg+'" min="1" max="100" inputmode="numeric" value="'+x.n+'" onchange="changeParty(decodeURIComponent(\''+arg+'\'),this.value)"><button class="chip" onclick="removeParty(decodeURIComponent(\''+arg+'\'))" aria-label="'+partyText('Удалить','Remove')+'">✕</button></div></div>'}).join('')+
+ '<h3>'+partyText('Общий список ингредиентов','Total ingredients')+'</h3>'+
+ (t.pending?'<p role="status" class="muted">'+partyText('Список неполный: не загружено рецептов — ','Incomplete list: recipes not loaded — ')+t.pending+'</p>':'')+
+ (partyErrors.size?'<button class="secondary" onclick="partyErrors.clear();renderParty()">'+partyText('Повторить загрузку','Retry loading')+'</button>':'')+
+ '<ul class="party-totals">'+t.sums.map(x=>'<li>'+partyLine(x)+'</li>').join('')+'</ul>'+
+ (t.manual.length?'<h4>'+partyText('Уточнить вручную','Adjust manually')+'</h4><ul class="party-totals">'+t.manual.map(x=>'<li>'+esc(ingName(x.name))+' — '+esc(x.raw)+' · '+x.n+' '+partyText('порций (исходная мера на одну)','servings (original single-serving measure)')+(x.optional?' · '+partyText('необязательно','optional'):'')+'</li>').join('')+'</ul>':'')+
+ '<p class="muted">'+partyText('Суммируются только одинаковые единицы. Заменители не учитываются автоматически. Остатки в баре не измеряются.','Only matching units are combined. Alternatives are not applied automatically. Stock quantities are not tracked.')+'</p><div class="actions"><button class="primary" '+(t.pending?'disabled':'')+' onclick="partyShop()">'+partyText('Недостающее в покупки','Add missing to shopping')+'</button><button class="secondary" '+(t.pending?'disabled':'')+' onclick="copyParty()">'+partyText('Копировать с количествами','Copy with quantities')+'</button></div>';
+ for(const {id} of partyPlan){if(!detailCache.has(id)&&!detailPending.has(id)&&!partyErrors.has(id)){recipeDetails(id).then(renderParty,()=>{if(partyPlan.some(x=>x.id===id))partyErrors.add(id);renderParty()})}}
+}
+function partyShop(){const t=partyTotals();if(t.pending)return;for(const x of [...t.sums,...t.manual])if(!x.optional&&!selected.has(x.name))shoppingSelected.add(x.name);persistState();renderShoppingList();partyNotice=partyText('Недостающие обязательные ингредиенты добавлены. Количества остаются в плане.','Missing required ingredients added. Quantities remain in the plan.');renderParty()}
+async function copyParty(){const t=partyTotals();if(t.pending)return;const lines=[partyText('MixLab — список ингредиентов','MixLab — ingredient list'),...t.sums.map(x=>ingName(x.name)+' — '+fmtQty(x.a,x.k)+(x.optional?' ('+partyText('необязательно','optional')+')':'')),...t.manual.map(x=>ingName(x.name)+' — '+x.raw+' / '+x.n+' '+partyText('порций, уточнить','servings, adjust manually'))];try{await navigator.clipboard.writeText(lines.join('\n'));partyNotice=partyText('Список скопирован.','List copied.');renderParty()}catch{window.prompt(partyText('Список ингредиентов','Ingredient list'),lines.join('\n'))}}
+function renderSwapMatches(){
+ const el=document.getElementById('swapMatches');if(!el)return;
+ const matches=data.flatMap(d=>{
+  const miss=[...new Set(missingFor(d))];if(!miss.length)return [];
+  const options=miss.map(i=>[i,swapsFor(i)]);return options.every(([,opts])=>opts.length)?[{d,options}]:[];
+ });
+ el.innerHTML='<summary>'+partyText('Можно попробовать с заменой','Possible with substitutions')+' · '+matches.length+'</summary><p class="muted">'+partyText('Это вариации, а не точные совпадения. Пропорции и вкус могут отличаться.','These are variations, not exact matches. Proportions and flavor can differ.')+'</p>'+
+ (matches.length?matches.slice(0,24).map(({d,options})=>'<div class="party-row"><div><strong>'+esc(lang==='ru'?d.ru:d.name)+'</strong><div class="muted">'+options.map(([i,opts])=>esc(ingName(i))+' → '+opts.map(o=>esc(ingName(o.name))).join(' / ')).join(' · ')+'</div></div><button class="chip" onclick="openRecipe(decodeURIComponent(\''+partyArg(d.id)+'\'))">'+partyText('Рецепт','Recipe')+'</button></div>').join('')+(matches.length>24?'<p class="muted">'+partyText('Первые 24 варианта.','First 24 variations.')+'</p>':''):'<p class="muted">'+partyText('Пока нет подходящих вариаций.','No matching variations yet.')+'</p>');
+}

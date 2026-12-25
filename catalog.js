@@ -57,17 +57,12 @@ async function openRecipe(id){
  if(location.hash!=='#recipe/'+encodeURIComponent(id))history.pushState(null,'','#recipe/'+encodeURIComponent(id));
  const panel=document.getElementById('modalContent');
  document.getElementById('modal').classList.add('open');
- if(!d.method){
-  panel.textContent=lang==='ru'?'Загружаем рецепт…':'Loading recipe…';
-  try{
-   const params=new URLSearchParams({slug:'eq.'+id,is_published:'eq.true',select:'instructions_ru,instructions_en,source_name,source_url,recipe_ingredients(amount,unit,raw_measure,sort_order)'});
-   const res=await fetch(SUPABASE_URL+'/rest/v1/recipes?'+params,{headers:{apikey:SUPABASE_KEY},signal:globalThis.AbortSignal?.timeout?.(15000)});
-   if(!res.ok)throw Error();
-   const [r]=await res.json();
-   d.method=r.instructions_ru;d.enMethod=r.instructions_en;d.source=r.source_name;d.sourceUrl=/^https?:\/\//.test(r.source_url)?r.source_url:null;
-   d.enAmounts=r.recipe_ingredients.sort((a,b)=>a.sort_order-b.sort_order).map((x,n)=>x.amount!=null&&x.unit?x.amount+' '+(x.unit==='fresh'?'pcs':x.unit):d.amounts[n]);
-  }catch{if(id===activeRecipe)panel.innerHTML='<button class="secondary" onclick="openRecipe(activeRecipe)">'+(lang==='ru'?'Повторить загрузку':'Retry')+'</button>';return}
- }
+ if(!detailCache.has(id))panel.textContent=lang==='ru'?'Загружаем рецепт…':'Loading recipe…';
+ try{
+  const r=await recipeDetails(id);
+  d.method=r.instructions_ru;d.enMethod=r.instructions_en;d.source=r.source_name;d.sourceUrl=/^https?:\/\//.test(r.source_url)?r.source_url:null;
+  partyErrors.delete(id);renderParty();
+ }catch{if(id===activeRecipe)panel.innerHTML='<button class="secondary" onclick="openRecipe(activeRecipe)">'+(lang==='ru'?'Повторить загрузку':'Retry')+'</button>';return}
  if(activeRecipe===id)displayRecipe(id);
 }
 function openFromLink(){
