@@ -6,11 +6,11 @@
 <style>
 :root{--bg:#0d0e10;--panel:#17191d;--panel2:#202329;--line:#2b2e35;--text:#f4f1eb;--muted:#a5a6aa;--gold:#d8ad68;--green:#8cc6a0}
 *{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 75% -15%,#38291d 0,transparent 34%),var(--bg);color:var(--text);font:15px/1.5 Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,sans-serif}button,input,select{font:inherit}button{cursor:pointer}.wrap{max-width:1180px;margin:auto;padding:0 24px}.top{height:76px;border-bottom:1px solid #ffffff12;display:flex;align-items:center;justify-content:space-between}.logo{font-weight:850;letter-spacing:3px;font-size:22px}.logo span{color:var(--gold)}nav{display:flex;gap:25px;color:#c9c6c0;font-size:13px}nav a{color:inherit;text-decoration:none}.right{display:flex;align-items:center;gap:12px}.lang,.ghost{background:transparent;border:1px solid var(--line);color:var(--text);padding:8px 12px;border-radius:10px}.hero{padding:64px 0 34px;display:grid;grid-template-columns:1.2fr .8fr;gap:35px;align-items:center}.eyebrow{color:var(--gold);letter-spacing:2px;text-transform:uppercase;font-size:11px;font-weight:700}.hero h1{font-size:clamp(38px,5vw,64px);line-height:1.04;letter-spacing:-2px;margin:14px 0}.hero p{max-width:560px;color:var(--muted);font-size:16px}.hero-art{height:310px;border-radius:20px;overflow:hidden;background:linear-gradient(135deg,#4c3022,#151619 65%);position:relative;border:1px solid #ffffff18}.hero-art img{width:100%;height:100%;object-fit:cover;opacity:.8}.hero-tag{position:absolute;bottom:18px;left:18px;background:#101113d9;border:1px solid #ffffff22;padding:12px 15px;border-radius:12px;font-size:13px}.section{padding:26px 0 46px}.section-head{display:flex;align-items:end;justify-content:space-between;margin-bottom:18px}.section h2{font-size:25px;margin:0;letter-spacing:-.6px}.sub{color:var(--muted);font-size:13px;margin-top:4px}.searchrow{display:flex;gap:10px;margin:18px 0}.search{flex:1;background:var(--panel);border:1px solid var(--line);color:var(--text);padding:14px 16px;border-radius:12px;outline:none}.search:focus{border-color:var(--gold)}.filter{background:var(--panel);border:1px solid var(--line);color:var(--text);border-radius:12px;padding:0 14px}.chips{display:flex;gap:8px;flex-wrap:wrap}.chip{border:1px solid var(--line);background:var(--panel);color:#c8c6c2;padding:8px 13px;border-radius:30px;font-size:12px}.chip.active{border-color:var(--gold);color:var(--gold);background:#d8ad6814}.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}.drink{background:var(--panel);border:1px solid var(--line);border-radius:16px;overflow:hidden;transition:.2s}.drink:hover{transform:translateY(-3px);border-color:#6b5638}.drink img{width:100%;height:190px;object-fit:cover;display:block;background:#25211d}.drinkbody{padding:15px}.drinktop{display:flex;justify-content:space-between;gap:10px}.drink h3{margin:0;font-size:18px}.tag{font-size:10px;text-transform:uppercase;letter-spacing:.8px;color:var(--gold);border:1px solid #d8ad6844;border-radius:20px;padding:4px 8px;height:max-content}.drink p{color:var(--muted);font-size:12px;margin:8px 0 12px}.meta{display:flex;gap:12px;color:#b9b7b2;font-size:11px}.actions{display:flex;gap:8px;margin-top:14px}.primary{background:var(--gold);color:#18130d;border:0;padding:10px 14px;border-radius:9px;font-weight:750}.secondary{background:var(--panel2);border:1px solid var(--line);color:var(--text);padding:9px 12px;border-radius:9px}.two{display:grid;grid-template-columns:1fr 1fr;gap:18px}.panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:20px}.ingredient-list{display:flex;flex-wrap:wrap;gap:8px;margin:15px 0}.ingredient{background:#22252a;border:1px solid #343840;color:#ddd;padding:8px 11px;border-radius:9px;font-size:12px}.ingredient.on{border-color:var(--green);color:var(--green);background:#8cc6a012}.result{padding:12px 0;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;gap:10px}.result:last-child{border:0}.mix-card{background:var(--panel2);border:1px solid var(--line);border-radius:14px;padding:14px;margin:12px 0}.mix-card-head{display:flex;gap:12px;align-items:center}.mix-card img{width:88px;height:88px;object-fit:cover;border-radius:10px;flex:none}.mix-card h4{margin:0 0 4px;font-size:16px}.missing-list{display:flex;flex-wrap:wrap;gap:7px;margin:10px 0}.missing-pill{font-size:11px;padding:5px 8px;border-radius:20px;background:#5a3b241f;border:1px solid #d8ad6855;color:#e5c48e}.mix-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.buyitem{padding:7px 0;border-bottom:1px solid var(--line)}.bar-tools{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:12px 0}.bar-tools input{flex:1;min-width:180px;background:var(--panel2);border:1px solid var(--line);color:var(--text);padding:10px 12px;border-radius:10px}.mix-summary{font-size:12px;color:var(--muted);margin:10px 0}.muted{color:var(--muted);font-size:12px}.bar{height:6px;background:#30333a;border-radius:10px;margin-top:8px;overflow:hidden}.bar span{display:block;height:100%;background:var(--green)}.buyitem{display:flex;align-items:center;gap:9px;margin:10px 0;color:#dedbd5;font-size:13px}.fold-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:20px}.fold-head h3{margin:0}.fold-btn{background:var(--panel2);border:1px solid var(--line);color:var(--text);padding:7px 11px;border-radius:9px;font-size:12px;white-space:nowrap}.fold-body[hidden]{display:none}.buyitem input{accent-color:var(--gold)}.empty{color:var(--muted);padding:18px 0;font-size:13px}.archive-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.archive-card{background:var(--panel);border:1px solid var(--line);border-radius:13px;padding:14px;display:flex;flex-direction:column;gap:8px}.archive-card h3{font-size:14px;line-height:1.35;margin:0}.archive-status{font-size:12px;color:#d8ad68;margin:8px 0 12px}.archive-meta{font-size:11px;color:var(--muted)}.archive-card a{color:var(--gold);font-size:12px;text-decoration:none;margin-top:auto}.archive-search{width:100%;background:var(--panel);border:1px solid var(--line);color:var(--text);padding:12px 14px;border-radius:11px;margin:14px 0}.archive-count{font-size:12px;color:var(--muted);margin:0 0 12px}.footer{border-top:1px solid var(--line);padding:25px 0 40px;color:#777;font-size:12px}.modal{position:fixed;inset:0;background:#000b;display:none;align-items:center;justify-content:center;padding:20px;z-index:10}.modal.open{display:flex}.modalbox form{margin-top:16px}.modalbox form label{display:block}.modalbox form button{width:100%}.modalbox{max-width:540px;width:100%;max-height:85vh;overflow:auto;background:#191b1f;border:1px solid var(--line);border-radius:18px;padding:22px}.modalbox img{width:100%;height:210px;object-fit:cover;border-radius:12px}.close{float:right}.recipe{color:#d6d2cb;font-size:13px}.recipe li{margin:7px 0}@media(max-width:800px){.archive-grid{grid-template-columns:repeat(2,1fr)}nav{display:none}.hero{grid-template-columns:1fr;padding-top:40px}.hero-art{height:220px}.grid{grid-template-columns:repeat(2,1fr)}.two{grid-template-columns:1fr}}@media(max-width:520px){.archive-grid{grid-template-columns:1fr}.wrap{padding:0 15px}.grid{grid-template-columns:1fr}.searchrow{flex-direction:column}.filter{padding:12px}.drink img{height:210px}}
-</style></head>
+.drink img,.modalbox img{object-fit:contain;background:radial-gradient(ellipse,#393027,#171513)}.drink h3,.mix-card h4{overflow-wrap:anywhere}.drink,.mix-card{min-width:0}#barIngredients{max-height:340px;overflow:auto}#buySuggestions{max-height:440px;overflow:auto}</style></head>
 <body>
 <header class="top wrap"><div class="logo">MIX<span>LAB</span></div><nav><a href="#catalog" data-i="catalog">Каталог</a><a href="#bar" data-i="mybar">Мой бар</a><a href="#builder" data-i="builder">Конструктор</a></nav><div class="right"><button class="lang" id="lang">EN</button><button class="ghost" id="accountButton" onclick="openAccount()" data-i="login">Войти</button></div></header>
 <main class="wrap">
-<section class="hero"><div><div class="eyebrow" data-i="eyebrow">ТВОЯ ЛИЧНАЯ МИКСОЛОГИЯ</div><h1 data-i="heroTitle">Найди свой<br>идеальный микс.</h1><p data-i="heroText">Исследуй коктейли по вкусу, собирай напитки из того, что уже есть дома, и узнавай, что стоит докупить.</p><a class="primary" href="#builder" style="display:inline-block;text-decoration:none;margin-top:12px" data-i="start">Собрать коктейль</a></div><div class="hero-art"><img src="assets/negroni-photo.jpg" alt="Negroni cocktail"><div class="hero-tag" data-i="heroTag">МИКСОЛОГИЯ · ОТКРЫТИЯ · ТВОЙ БАР</div></div></section>
+<section class="hero"><div><div class="eyebrow" data-i="eyebrow">ТВОЯ ЛИЧНАЯ МИКСОЛОГИЯ</div><h1 data-i="heroTitle">Найди свой<br>идеальный микс.</h1><p data-i="heroText">Исследуй коктейли по вкусу, собирай напитки из того, что уже есть дома, и узнавай, что стоит докупить.</p><a class="primary" href="#builder" style="display:inline-block;text-decoration:none;margin-top:12px" data-i="start">Собрать коктейль</a></div><div class="hero-art"><img data-recipe="negroni" onerror="fallbackPhoto(this)" src="assets/negroni-photo.jpg" alt="Negroni cocktail"><div class="hero-tag" data-i="heroTag">МИКСОЛОГИЯ · ОТКРЫТИЯ · ТВОЙ БАР</div></div></section>
 <section class="section" id="catalog"><div class="section-head"><div><div class="eyebrow" data-i="discover">ОТКРЫВАЙ НОВОЕ</div><h2 data-i="catalogTitle">Каталог коктейлей</h2><div class="sub" data-i="catalogSub">Поиск по названию, вкусу и ингредиентам</div></div></div><div class="searchrow"><input class="search" id="search" placeholder="Например: кислый, ром, Daiquiri…"><select class="filter" id="strength"><option value="all" data-i="anyStrength">Любая крепость</option><option value="low">Лёгкий</option><option value="medium">Средний</option><option value="high">Крепкий</option></select></div><div class="chips" id="flavors"></div><div class="muted" id="catalogStatus" style="margin-top:12px">Локальная база · загружаем расширенный каталог…</div><div style="height:18px"></div><div class="grid" id="drinks"></div></section>
 <section class="section" id="bar"><div class="section-head"><div><div class="eyebrow" data-i="yourInventory">ТВОЙ ИНВЕНТАРЬ</div><h2 data-i="barTitle">Мой домашний бар</h2><div class="sub" data-i="barSub">Выбери ингредиенты, которые есть у тебя</div></div></div><div class="panel"><div class="bar-tools"><input id="ingredientSearch" type="search" placeholder="Найти ингредиент…"><button class="secondary" id="clearBar" type="button">Очистить выбор</button></div><div class="chips" id="barIngredients"></div><div class="muted" id="barCount" style="margin-top:14px"></div></div></section>
 <section class="section" id="builder"><div class="section-head"><div><div class="eyebrow" data-i="smartMix">УМНЫЙ ПОДБОР</div><h2 data-i="builderTitle">Что можно смешать?</h2><div class="sub" data-i="builderSub">Рецепты ранжируются по совпадению с твоим баром</div></div></div><div class="panel"><h3 data-i="availableNow">Можно приготовить сейчас</h3><div class="mix-summary" id="mixSummary"></div><div id="matches"></div></div><div class="panel" style="margin-top:18px"><h3 data-i="buyToUnlock">Коктейли, для которых не хватает ингредиентов</h3><div class="muted" data-i="buyDesc">Выбери коктейль — увидишь точный список недостающих ингредиентов и рецепт.</div><div id="shopping"></div><div class="fold-head"><h3 data-i="buySuggestionsTitle">Что ещё можно докупить</h3><button class="fold-btn" id="toggleSuggestions" type="button" aria-expanded="true">Скрыть ▲</button></div><div class="muted" data-i="buySuggestionsDesc">Все ингредиенты из каталога, отсортированные по числу коктейлей, в которых они используются.</div><div class="fold-body" id="suggestionsBody"><div id="buySuggestions"></div></div><div class="fold-head"><h3 data-i="shoppingListTitle">Мой список покупок</h3><button class="fold-btn" id="toggleShoppingList" type="button" aria-expanded="true">Скрыть ▲</button></div><div class="fold-body" id="shoppingListBody"><div id="shoppingList"></div></div></div></section>
@@ -110,38 +110,77 @@ function toggleFold(which){if(which==='list')shoppingListCollapsed=!shoppingList
 function toggleIngredient(i){selected.has(i)?selected.delete(i):selected.add(i);persistState();renderBar();renderBuilder()}
 function toggleShopping(i){shoppingChecked.has(i)?shoppingChecked.delete(i):shoppingChecked.add(i);persistState();renderShoppingList()}
 function t(k){return tr[lang][k]||k}function ingName(i){return lang==='ru'?(ruNames[i]||i):i}
-// Расширенный каталог TheCocktailDB: берём только записи с составом, мерами и инструкцией.
-const COCKTAIL_API='https://www.thecocktaildb.com/api/json/v1/1/search.php?f=';
-const RU_DRINKS={'Margarita':'Маргарита','Mojito':'Мохито','Daiquiri':'Дайкири','Negroni':'Негрони','Old Fashioned':'Олд фэшн','Piña Colada':'Пина колада','Pina Colada':'Пина колада','Espresso Martini':'Эспрессо мартини','Cosmopolitan':'Космополитен','Manhattan':'Манхэттен','Martini':'Мартини','Dry Martini':'Сухой мартини','Whiskey Sour':'Виски сауэр','Whisky Sour':'Виски сауэр','Aperol Spritz':'Апероль шприц','Gin Tonic':'Джин-тоник','Gin and Tonic':'Джин-тоник','Tom Collins':'Том Коллинз','French 75':'Френч 75','Mai Tai':'Май Тай','Paloma':'Палома','Moscow Mule':'Московский мул','Bloody Mary':'Кровавая Мэри','Irish Coffee':'Айриш кофе','Black Russian':'Чёрный русский','White Russian':'Белый русский','Sidecar':'Сайдкар','Sazerac':'Сазерак','Boulevardier':'Бульвардье','Clover Club':'Кловер Клаб','Last Word':'Ласт Ворд','Paper Plane':'Пейпер Плейн','Bramble':'Брамбл','Bee\'s Knees':'Биc Книз','Jungle Bird':'Джангл Бёрд','Americano':'Американо','Bellini':'Беллини','Mimosa':'Мимоза','Caipirinha':'Кайпиринья','Pisco Sour':'Писко сауэр','Singapore Sling':'Сингапурский слинг','Long Island Tea':'Лонг Айленд Айс Ти'};
-function classifyFlavor(ings,tags,category){const x=(ings.join(' ')+' '+(tags||'')+' '+(category||'')).toLowerCase();if(/campari|aperol|amaro|vermouth|bitters/.test(x))return 'bitter';if(/pineapple|coconut|banana|mango|passion|tiki/.test(x))return 'Tropical';if(/lemon|lime|grapefruit|cranberry|sour/.test(x))return 'sour';if(/soda|tonic|ginger ale|lemonade|mint|cucumber/.test(x))return 'fresh';if(/cream|coffee|chocolate|syrup|honey|liqueur/.test(x))return 'sweet';return 'fresh'}
-function fromApiDrink(d){const ingredients=[],amounts=[];for(let i=1;i<=15;i++){const ing=(d['strIngredient'+i]||'').trim(),measure=(d['strMeasure'+i]||'').trim();if(ing){ingredients.push(ing);amounts.push(measure)}}const method=(d.strInstructions||'').trim();if(ingredients.length<2||!method||amounts.some(x=>!x))return null;const alcoholic=(d.strAlcoholic||'').toLowerCase().includes('non alcoholic')? 'low' : (ingredients.filter(x=>/vodka|gin|rum|whisk|bourbon|tequila|cognac|brandy|pisco|cachaça|absinthe/i.test(x)).length>=2?'high':'medium');const flavor=classifyFlavor(ingredients,d.strTags,d.strCategory);const name=d.strDrink||'Unnamed cocktail';return {id:'tdb-'+d.idDrink,name,ru:RU_DRINKS[name]||name,style:d.strCategory||'Cocktail',flavor,strength:alcoholic,desc:(d.strAlcoholic||'')+' · '+(d.strGlass||'glass not specified'),ingredients,ruIng:ingredients.map(x=>ruNames[x]||x),amounts,method,image:d.strDrinkThumb||'assets/cosmopolitan-photo.jpg',level:ingredients.length>=5?'Средне':'Легко',source:'TheCocktailDB · запись с ингредиентами, мерами и инструкцией',sourceUrl:'https://www.thecocktaildb.com/drink/'+d.idDrink,apiId:d.idDrink}};
-async function loadExtendedCatalog(forceRefresh=false){
- const status=document.getElementById('catalogStatus');
- const cacheKey='mixlab_tdb_cache_v4';
- const setStatus=(message,retry=false)=>{status.innerHTML=esc(message)+(retry?' · <button class="secondary" style="padding:4px 9px;margin-left:6px" onclick="loadExtendedCatalog(true)">Повторить</button>':'')};
- let remote=[],failedCount=0,successfulCount=0,rawCount=0,rejectedIncomplete=0,usedCache=false;
- try{
-  let cached=null;try{cached=JSON.parse(localStorage.getItem(cacheKey)||'null')}catch(_){localStorage.removeItem(cacheKey)}
-  if(!forceRefresh&&cached&&cached.savedAt>Date.now()-7*24*60*60*1000&&Array.isArray(cached.drinks)&&cached.drinks.length){remote=cached.drinks;usedCache=true}
-  else{
-   setStatus(lang==='ru'?'Загружаем дополнительную базу коктейлей…':'Loading additional cocktail data…');
-   const letters='abcdefghijklmnopqrstuvwxyz'.split('');
-   const settled=await Promise.allSettled(letters.map(async letter=>{const controller=new AbortController();const timeout=setTimeout(()=>controller.abort(),7000);try{const response=await fetch(COCKTAIL_API+letter,{signal:controller.signal});if(!response.ok)throw new Error('HTTP '+response.status);const json=await response.json();return Array.isArray(json.drinks)?json.drinks:[]}finally{clearTimeout(timeout)}}));
-   const good=settled.filter(x=>x.status==='fulfilled');failedCount=settled.length-good.length;successfulCount=good.length;
-   const unique=new Map();for(const result of good)for(const raw of result.value){rawCount++;const mapped=fromApiDrink(raw);if(mapped&&!unique.has(mapped.id))unique.set(mapped.id,mapped);else if(!mapped)rejectedIncomplete++}
-   remote=[...unique.values()];if(remote.length)localStorage.setItem(cacheKey,JSON.stringify({savedAt:Date.now(),drinks:remote}));
-  }
- }catch(error){console.warn('TheCocktailDB load failed',error);setStatus(lang==='ru'?'Дополнительная база временно недоступна. Локальные рецепты работают.':'Extended database is unavailable. Local recipes remain available.',true);return}
- const existing=new Set(data.map(d=>d.name.toLowerCase()));const additions=remote.filter(d=>!existing.has(d.name.toLowerCase()));data.push(...additions);allIng=[...new Set(data.flatMap(d=>d.ingredients))];renderDrinks();renderBar();renderBuilder();
- if(usedCache)setStatus(lang==='ru'?`В каталоге ${data.length} рецептов; ${remote.length} загружены из кэша.`:`${data.length} recipes; ${remote.length} loaded from cache.`);
- else if(failedCount===26)setStatus(lang==='ru'?`Дополнительная база недоступна. Локально доступно ${data.length} рецептов.`:`Extended database unavailable. ${data.length} local recipes available.`,true);
- else if(remote.length===0)setStatus(lang==='ru'?`Получено ${rawCount} записей, полных рецептов: 0. Локально доступно ${data.length}.`:`Received ${rawCount} records, complete recipes: 0. ${data.length} local recipes available.`,true);
- else setStatus(lang==='ru'?`В каталоге ${data.length} рецептов · добавлено ${additions.length} · отклонено неполных: ${rejectedIncomplete}.`:`${data.length} recipes · added ${additions.length} · incomplete rejected: ${rejectedIncomplete}.`);
-}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 const PHOTO_MAP={
  daiquiri:'assets/daiquiri-photo.jpg',negroni:'assets/negroni-photo.jpg',margarita:'assets/margarita-photo.jpg',pina:'assets/pina-photo.jpg',espresso:'assets/espresso-photo.jpg',whiskeysour:'assets/whiskey-sour-photo.jpg',mojito:'assets/mojito-photo.jpg',aperolspritz:'assets/spritz-photo.jpg',cosmopolitan:'assets/cosmopolitan-photo.jpg',
 };
-function photoFor(d){if(PHOTO_MAP[d.id])return PHOTO_MAP[d.id];if(d.flavor==='sour')return 'assets/daiquiri-photo.jpg';if(d.flavor==='bitter')return 'assets/negroni-photo.jpg';if(d.flavor==='Tropical'||/pineapple|coconut/i.test(d.ingredients.join(' ')))return 'assets/pina-photo.jpg';if(d.flavor==='sweet')return 'assets/espresso-photo.jpg';if(d.flavor==='fresh')return 'assets/mojito-photo.jpg';return 'assets/cosmopolitan-photo.jpg'}
+const limits={drinks:24,matches:12,shopping:24};
+let previousQuery='', previousBar='',catalogOnline=false;
+function moreCards(key,count){
+ if(count<=limits[key])return '';
+ return `<button type="button" class="secondary" style="grid-column:1/-1" onclick="limits['${key}']+=24;${key==='drinks'?'renderDrinks':'renderBuilder'}()">${lang==='ru'?'Показать ещё':'Show more'} · ${limits[key]} / ${count}</button>`;
+}
+function diagram(d){
+ const text=d.ingredients.join(' ').toLowerCase();
+ const color=/campari|grenadine|cranberry|raspberry/.test(text)?'#db3456':/blue curacao/.test(text)?'#27acd0':/coffee|espresso|cola/.test(text)?'#844525':/melon|green|mint/.test(text)?'#9ba84e':/violette|cassis|blackberry/.test(text)?'#935499':/bourbon|whisk|cognac|aperol/.test(text)?'#e47b28':'#eed68a';
+ const glass=d.glass||d.style||'';
+ const tall=/collins|highball|hurricane|fizz/i.test(glass);
+ const short=/rocks|fashioned|bitter/i.test(glass);
+ const vessel=tall?'M186 44H294L284 235H196Z':short?'M158 95H322L310 232H170Z':'M122 56H358Q325 150 240 155Q155 150 122 56Z';
+ const y=tall?67:short?117:76;
+ const svg=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 280" width="480" height="280">
+ <defs><radialGradient id="bg"><stop stop-color="${color}" stop-opacity=".35"/><stop offset="1" stop-color="#171513"/></radialGradient>
+ <linearGradient id="drink" x2="0" y2="1"><stop stop-color="#ffefb0"/><stop offset=".65" stop-color="${color}"/><stop offset="1" stop-color="${color}" stop-opacity=".42"/></linearGradient>
+ <clipPath id="bowl"><path d="${vessel}"/></clipPath></defs>
+ <rect width="480" height="280" fill="#211c1a"/><rect width="480" height="280" fill="url(#bg)"/>
+ <ellipse cx="240" cy="240" rx="114" ry="10" fill="#100d0b" opacity=".6"/>
+ ${short||tall?'':'<path d="M240 154V224Q240 233 186 236H294Q240 233 240 224" fill="none" stroke="#e7ddd0" stroke-width="4"/>'}
+ <g clip-path="url(#bowl)"><rect y="${y}" width="480" height="176" fill="url(#drink)"/>
+ <path d="M141 48L189 199M207 36L221 245" stroke="white" opacity=".24" stroke-width="10"/></g>
+ <path d="${vessel}" fill="none" stroke="#ffefd9" stroke-width="3"/>
+ <g transform="translate(${tall?288:short?311:338} ${y-17}) rotate(-22)"><circle r="31" fill="${/lime/.test(text)?'#96b855':'#ffa451'}" stroke="#fff4c1" stroke-width="4"/><path d="M-30 0H30M0 -30V30M-21 -21L21 21M-21 21L21 -21" stroke="#fff4c1" stroke-width="2"/></g></svg>`;
+ return 'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);
+}
+function fallbackPhoto(img){
+ img.onerror=null;
+ const d=data.find(x=>x.id===img.dataset.recipe);
+ if(d){img.src=diagram(d);img.alt=(lang==='ru'?'Иллюстрация · ':'Illustration · ')+d.name}
+}
+function picture(d){
+ const url=PHOTO_MAP[d.id]||(/^https:\/\//i.test(d.image)||/^assets\/[\w-]+\.(jpg|webp|png)$/i.test(d.image)&&d.image==='assets/'+d.id+'-photo.jpg'?d.image:'');
+ return `<img loading="lazy" decoding="async" referrerpolicy="no-referrer" data-recipe="${esc(d.id)}" src="${esc(url||diagram(d))}" alt="${esc(lang==='ru'?d.ru:d.name)}" onerror="fallbackPhoto(this)">`;
+}
+function summary(d){return lang==='en'?d.enDesc||d.ingredients.slice(0,3).join(' · '):d.desc}
+function preparation(d){return lang==='en'?d.enMethod||d.method:d.method}
+function clean(s){return String(s).toLowerCase().replaceAll('ё','е').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[’']/g,'')}
+
 function renderText(){
  document.querySelectorAll('[data-i]').forEach(e=>e.innerHTML=t(e.dataset.i));
  document.getElementById('lang').textContent=lang==='ru'?'EN':'RU';
@@ -151,63 +190,107 @@ function renderText(){
  [...strength.options].forEach((o,i)=>{o.textContent=isRu?['Любая крепость','Лёгкий','Средний','Крепкий'][i]:['Any strength','Light','Medium','Strong'][i]});
  document.getElementById('ingredientSearch').placeholder=t('ingredientSearch');
  document.getElementById('clearBar').textContent=t('clearBar');
- document.documentElement.lang=lang;const cs=document.getElementById('catalogStatus');if(cs)cs.textContent=lang==='ru'?`В каталоге ${data.length} рецептов. Дополнительные рецепты загружаются при доступности источника.`:`${data.length} recipes in the library. Additional recipes load when the source is available.`;
+ document.documentElement.lang=lang;document.getElementById('catalogStatus').textContent=(catalogOnline?(lang==='ru'?'Из базы данных':'Database'):(lang==='ru'?'Локальная копия':'Local copy'))+' · '+data.length;
 }
-function renderFlavors(){const fs=[['all','Все'],['sour','Кислые'],['sweet','Сладкие'],['bitter','Горькие'],['fresh','Освежающие'],['Tropical','Тропические'],['Sparkling','Игристые']];const labels={all:'All',sour:'Sour',sweet:'Sweet',bitter:'Bitter',fresh:'Fresh',Tropical:'Tropical',Sparkling:'Sparkling'};document.getElementById('flavors').innerHTML=fs.map(([v,n])=>{const label=lang==='en'?(labels[v]||n):n;return `<button class="chip ${flavor===v?'active':''}" onclick="setFlavor('${v}')">${label}</button>`}).join('')}
+function renderFlavors(){const fs=[['all','Все'],['saved','♥ Избранное'],['sour','Кислые'],['sweet','Сладкие'],['bitter','Горькие'],['fresh','Освежающие'],['Tropical','Тропические'],['Sparkling','Игристые']];const labels={all:'All',saved:'♥ Saved',sour:'Sour',sweet:'Sweet',bitter:'Bitter',fresh:'Fresh',Tropical:'Tropical',Sparkling:'Sparkling'};document.getElementById('flavors').innerHTML=fs.map(([v,n])=>{const label=lang==='en'?(labels[v]||n):n;return `<button class="chip ${flavor===v?'active':''}" onclick="setFlavor('${v}')">${label}</button>`}).join('')}
 function setFlavor(v){flavor=v;renderFlavors();renderDrinks()}
-function displayStyle(v){if(lang==='en')return v;return ({'Sour':'Кислый','Bitter':'Горький','Tropical':'Тропический','Sparkling':'Игристый','Dessert':'Десертный','Spirit-forward':'Крепкий','Highball':'Хайбол','Spritz':'Шприц','Tiki':'Тики'})[v]||v}
+function displayStyle(v){if(lang==='en')return v;return ({'Sweet':'Сладкий','Cocktail':'Коктейль','Sour':'Кислый','Bitter':'Горький','Tropical':'Тропический','Sparkling':'Игристый','Dessert':'Десертный','Spirit-forward':'Крепкий','Highball':'Хайбол','Spritz':'Шприц','Tiki':'Тики'})[v]||v}
 function displayStrength(v){if(lang==='en')return ({low:'Light',medium:'Medium',high:'Strong'})[v]||v;return ({low:'Лёгкий',medium:'Средний',high:'Крепкий'})[v]||v}
 function displayLevel(v){if(lang==='en')return ({'Легко':'Easy','Средне':'Medium','Сложно':'Advanced'})[v]||v;return v}
-function renderDrinks(){let q=document.getElementById('search').value.toLowerCase(),s=document.getElementById('strength').value;let items=data.filter(d=>(flavor==='all'||d.flavor===flavor||d.style===flavor)&&(s==='all'||d.strength===s)&&[d.name,d.ru,d.style,d.desc,...d.ingredients,...d.ruIng].join(' ').toLowerCase().includes(q));document.getElementById('drinks').innerHTML=items.map(d=>`<article class="drink"><img loading="lazy" src="${esc(photoFor(d))}" alt="${esc(d.name)}" onerror="this.onerror=null;this.src='assets/cosmopolitan-photo.jpg'"><div class="drinkbody"><div class="drinktop"><h3>${esc(lang==='ru'?d.ru:d.name)}</h3><span class="tag">${esc(displayStyle(d.style))}</span></div><p>${esc(d.desc)}</p><div class="meta"><span>● ${esc(displayStrength(d.strength))}</span><span>◷ ${esc(displayLevel(d.level))}</span><span>${d.ingredients.length} ${lang==='ru'?'ингр.':'items'}</span></div><div class="actions"><button class="primary" onclick="openRecipe('${esc(d.id)}')">${lang==='ru'?'Рецепт':'View recipe'}</button><button class="secondary" onclick="toggleSave('${esc(d.id)}')">${favorites.has(d.id)?'♥':'♡'}</button></div></div></article>`).join('')||(lang==='ru'?'<div class="empty">Ничего не найдено. Попробуй изменить фильтры.</div>':'<div class="empty">No results. Try changing the filters.</div>')}
+function renderDrinks(){let q=document.getElementById('search').value.toLowerCase(),s=document.getElementById('strength').value;const key=JSON.stringify([q,s,flavor]);if(key!==previousQuery)limits.drinks=24;previousQuery=key;
+const terms=clean(q).replace(/джим бим|jim beam/g,'bourbon').replace(/егермеистер|ягермеистер|jägermeister/g,'jagermeister').replace(/калуа|kahlua/g,'coffee liqueur').replace(/куантро/g,'cointreau').trim().split(/\s+/);
+let items=data.filter(d=>(flavor==='all'||(flavor==='saved'&&favorites.has(d.id))||d.flavor===flavor||d.style===flavor)&&(s==='all'||d.strength===s)&&terms.every(term=>(d.searchText??=clean([d.name,d.ru,d.style,d.desc,d.flavor,displayStyle(d.style),...d.ingredients,...d.ruIng].join(' '))).includes(term)));document.getElementById('drinks').innerHTML=items.slice(0,limits.drinks).map(d=>`<article class="drink">${picture(d)}<div class="drinkbody"><div class="drinktop"><h3>${esc(lang==='ru'?d.ru:d.name)}</h3><span class="tag">${esc(displayStyle(d.style))}</span></div><p>${esc(summary(d))}</p><div class="meta"><span>● ${esc(displayStrength(d.strength))}</span><span>◷ ${esc(displayLevel(d.level))}</span><span>${d.ingredients.length} ${lang==='ru'?'ингр.':'items'}</span></div><div class="actions"><button class="primary" onclick="openRecipe(decodeURIComponent('${encodeURIComponent(d.id).replaceAll("'","%27")}'))">${lang==='ru'?'Рецепт':'View recipe'}</button><button class="secondary" onclick="toggleSave(decodeURIComponent('${encodeURIComponent(d.id).replaceAll("'","%27")}'))">${favorites.has(d.id)?'♥':'♡'}</button></div></div></article>`).join('')+moreCards('drinks',items.length)||(lang==='ru'?'<div class="empty">Ничего не найдено. Попробуй изменить фильтры.</div>':'<div class="empty">No results. Try changing the filters.</div>')}
 function renderBar(){
  const q=(document.getElementById('ingredientSearch')?.value||'').trim().toLowerCase();
  const items=allIng.filter(i=>!q||[i,ingName(i)].join(' ').toLowerCase().includes(q));
- document.getElementById('barIngredients').innerHTML=items.map(i=>`<button type="button" class="ingredient ${selected.has(i)?'on':''}" onclick="toggleIngredient(decodeURIComponent('${encodeURIComponent(i)}'))">${selected.has(i)?'✓ ':'＋ '}${esc(ingName(i))}</button>`).join('');
+ document.getElementById('barIngredients').innerHTML=items.map(i=>`<button type="button" class="ingredient ${selected.has(i)?'on':''}" onclick="toggleIngredient(decodeURIComponent('${encodeURIComponent(i).replaceAll("'","%27")}'))">${selected.has(i)?'✓ ':'＋ '}${esc(ingName(i))}</button>`).join('');
  document.getElementById('barCount').textContent=(lang==='ru'?'Выбрано ингредиентов: ':'Selected ingredients: ')+selected.size;
 }
 function score(d){return d.ingredients.filter(i=>selected.has(i)).length}
-function renderBuilder(){
+function renderBuilder(){const key=JSON.stringify([...selected]);if(key!==previousBar){limits.matches=12;limits.shopping=24;previousBar=key}
  const ready=data.filter(d=>score(d)===d.ingredients.length).sort((a,b)=>a.name.localeCompare(b.name));
  const partial=data.filter(d=>{const n=score(d);return n>0&&n<d.ingredients.length}).sort((a,b)=>{const am=a.ingredients.length-score(a),bm=b.ingredients.length-score(b);return am-bm||(score(b)/b.ingredients.length-score(a)/a.ingredients.length)});
  document.getElementById('mixSummary').textContent=selected.size?`${t('readyCount')}: ${ready.length} · ${t('needMore')}: ${partial.length}`:t('noSelected');
- document.getElementById('matches').innerHTML=ready.length?ready.map(d=>`<article class="mix-card"><div class="mix-card-head"><img loading="lazy" src="${esc(photoFor(d))}" alt="${esc(d.name)}"><div><h4>${esc(lang==='ru'?d.ru:d.name)}</h4><div class="muted">${d.ingredients.length}/${d.ingredients.length} ${lang==='ru'?'ингредиентов':'ingredients'} · 100%</div></div></div><div class="mix-actions"><button class="primary" onclick="openRecipe('${esc(d.id)}')">${lang==='ru'?'Открыть рецепт':'Open recipe'}</button></div></article>`).join(''):`<div class="empty">${t('noReady')}</div>`;
- document.getElementById('shopping').innerHTML=partial.length?partial.slice(0,24).map(d=>{const missing=d.ingredients.filter(i=>!selected.has(i));return `<article class="mix-card"><div class="mix-card-head"><img loading="lazy" src="${esc(photoFor(d))}" alt="${esc(d.name)}"><div><h4>${esc(lang==='ru'?d.ru:d.name)}</h4><div class="muted">${score(d)}/${d.ingredients.length} ${lang==='ru'?'ингредиентов уже есть':'ingredients available'} · ${lang==='ru'?'не хватает':'missing'} ${missing.length}</div></div></div><div class="missing-list">${missing.map(i=>`<span class="missing-pill">＋ ${esc(ingName(i))}</span>`).join('')}</div><div class="mix-actions"><button class="primary" onclick="openRecipe('${esc(d.id)}')">${lang==='ru'?'Посмотреть рецепт':'View recipe'}</button><button class="secondary" onclick="addMissingToShopping('${esc(d.id)}')">${lang==='ru'?'Добавить недостающее в покупки':'Add missing to shopping'}</button></div></article>`}).join(''):(selected.size?`<div class="empty">${lang==='ru'?'Нет частичных совпадений — попробуй снять несколько отметок или выбери больше коктейлей.':'No partial matches. Try adjusting your selection.'}</div>`:'');
+ document.getElementById('matches').innerHTML=ready.length?ready.slice(0,limits.matches).map(d=>`<article class="mix-card"><div class="mix-card-head">${picture(d)}<div><h4>${esc(lang==='ru'?d.ru:d.name)}</h4><div class="muted">${d.ingredients.length}/${d.ingredients.length} ${lang==='ru'?'ингредиентов':'ingredients'} · 100%</div></div></div><div class="mix-actions"><button class="primary" onclick="openRecipe(decodeURIComponent('${encodeURIComponent(d.id).replaceAll("'","%27")}'))">${lang==='ru'?'Открыть рецепт':'Open recipe'}</button></div></article>`).join('')+moreCards('matches',ready.length):`<div class="empty">${t('noReady')}</div>`;
+ document.getElementById('shopping').innerHTML=partial.length?partial.slice(0,limits.shopping).map(d=>{const missing=d.ingredients.filter(i=>!selected.has(i));return `<article class="mix-card"><div class="mix-card-head">${picture(d)}<div><h4>${esc(lang==='ru'?d.ru:d.name)}</h4><div class="muted">${score(d)}/${d.ingredients.length} ${lang==='ru'?'ингредиентов уже есть':'ingredients available'} · ${lang==='ru'?'не хватает':'missing'} ${missing.length}</div></div></div><div class="missing-list">${missing.map(i=>`<span class="missing-pill">＋ ${esc(ingName(i))}</span>`).join('')}</div><div class="mix-actions"><button class="primary" onclick="openRecipe(decodeURIComponent('${encodeURIComponent(d.id).replaceAll("'","%27")}'))">${lang==='ru'?'Посмотреть рецепт':'View recipe'}</button><button class="secondary" onclick="addMissingToShopping(decodeURIComponent('${encodeURIComponent(d.id).replaceAll("'","%27")}'))">${lang==='ru'?'Добавить недостающее в покупки':'Add missing to shopping'}</button></div></article>`}).join('')+moreCards('shopping',partial.length):(selected.size?`<div class="empty">${lang==='ru'?'Нет частичных совпадений — попробуй снять несколько отметок или выбери больше коктейлей.':'No partial matches. Try adjusting your selection.'}</div>`:'');
  renderShoppingList();
 }
 function addMissingToShopping(id){const d=data.find(x=>x.id===id);if(!d)return;d.ingredients.filter(i=>!selected.has(i)).forEach(i=>shoppingSelected.add(i));persistState();renderShoppingList();renderShoppingRecommendations()}
 function addIngredientToShopping(i){shoppingSelected.add(i);persistState();renderShoppingList();renderShoppingRecommendations()}
-function renderShoppingRecommendations(){const box=document.getElementById('buySuggestions');if(!box)return;const counts=new Map();data.forEach(d=>d.ingredients.forEach(i=>{if(!selected.has(i))counts.set(i,(counts.get(i)||0)+1)}));const rows=[...counts.entries()].sort((a,b)=>b[1]-a[1]||ingName(a[0]).localeCompare(ingName(b[0])));box.innerHTML=rows.length?rows.map(([i,n])=>`<div class="result"><div><strong>${esc(ingName(i))}</strong><div class="muted">${n} ${t('usedIn')}</div></div><button class="secondary" onclick="addIngredientToShopping(decodeURIComponent('${encodeURIComponent(i)}'))" ${shoppingSelected.has(i)?'disabled':''}>${shoppingSelected.has(i)?t('alreadyInList'):t('addToList')}</button></div>`).join(''):`<div class="empty">${lang==='ru'?'Все ингредиенты каталога уже отмечены в домашнем баре.':'All library ingredients are already in your bar.'}</div>`}
-function renderShoppingList(){renderShoppingRecommendations();renderFoldControls();const box=document.getElementById('shoppingList');if(!shoppingSelected.size){box.innerHTML=`<div class="empty">${lang==='ru'?'Пока ничего не добавлено. Выбери коктейль выше.':'Nothing added yet. Choose a cocktail above.'}</div>`;return;}box.innerHTML=[...shoppingSelected].sort().map(i=>`<label class="buyitem"><input type="checkbox" ${shoppingChecked.has(i)?'checked':''} onchange="toggleShopping(decodeURIComponent('${encodeURIComponent(i)}'))"><span>${esc(ingName(i))}</span></label>`).join('')}
+function renderShoppingRecommendations(){const box=document.getElementById('buySuggestions');if(!box)return;const counts=new Map();data.forEach(d=>d.ingredients.forEach(i=>{if(!selected.has(i))counts.set(i,(counts.get(i)||0)+1)}));const rows=[...counts.entries()].sort((a,b)=>b[1]-a[1]||ingName(a[0]).localeCompare(ingName(b[0])));box.innerHTML=rows.length?rows.map(([i,n])=>`<div class="result"><div><strong>${esc(ingName(i))}</strong><div class="muted">${n} ${t('usedIn')}</div></div><button class="secondary" onclick="addIngredientToShopping(decodeURIComponent('${encodeURIComponent(i).replaceAll("'","%27")}'))" ${shoppingSelected.has(i)?'disabled':''}>${shoppingSelected.has(i)?t('alreadyInList'):t('addToList')}</button></div>`).join(''):`<div class="empty">${lang==='ru'?'Все ингредиенты каталога уже отмечены в домашнем баре.':'All library ingredients are already in your bar.'}</div>`}
+function renderShoppingList(){renderShoppingRecommendations();renderFoldControls();const box=document.getElementById('shoppingList');if(!shoppingSelected.size){box.innerHTML=`<div class="empty">${lang==='ru'?'Пока ничего не добавлено. Выбери коктейль выше.':'Nothing added yet. Choose a cocktail above.'}</div>`;return;}box.innerHTML=[...shoppingSelected].sort().map(i=>`<label class="buyitem"><input type="checkbox" ${shoppingChecked.has(i)?'checked':''} onchange="toggleShopping(decodeURIComponent('${encodeURIComponent(i).replaceAll("'","%27")}'))"><span>${esc(ingName(i))}</span></label>`).join('')}
 
-function openRecipe(id){let d=data.find(x=>x.id===id);if(!d)return;document.getElementById('modalContent').innerHTML=`<img loading=\"lazy\" src=\"${esc(photoFor(d))}\" onerror=\"this.onerror=null;this.src='assets/cosmopolitan-photo.jpg'\"><div class=\"eyebrow\" style=\"margin-top:16px\">${esc(displayStyle(d.style))}</div><h2>${esc(lang==='ru'?d.ru:d.name)}</h2><p class=\"muted\">${esc(d.desc)}</p><h3>${lang==='ru'?'Ингредиенты':'Ingredients'}</h3><ul class=\"recipe\">${d.ingredients.map((i,n)=>`<li>${esc(ingName(i))} — ${esc(d.amounts[n])}</li>`).join('')}</ul><h3>${lang==='ru'?'Приготовление':'Method'}</h3><p class=\"recipe\">${esc(d.method)}</p><p class=\"muted\">${lang==='ru'?'Уровень':'Difficulty'}: ${esc(displayLevel(d.level))} · ${esc(displayStrength(d.strength))}</p><p class=\"muted\">${lang==='ru'?'Источник рецептуры':'Recipe source'}: ${esc(d.source||'Источник не указан')} ${d.sourceUrl?`· <a href=\"${esc(d.sourceUrl)}\" target=\"_blank\" rel=\"noopener\" style=\"color:var(--gold)\">${lang==='ru'?'Первоисточник':'Source'}</a>`:''}</p>`;document.getElementById('modal').classList.add('open')}
+function openRecipe(id){let d=data.find(x=>x.id===id);if(!d)return;document.getElementById('modalContent').innerHTML=`${picture(d)}<div class=\"eyebrow\" style=\"margin-top:16px\">${esc(displayStyle(d.style))}</div><h2>${esc(lang==='ru'?d.ru:d.name)}</h2><p class=\"muted\">${esc(summary(d))}</p><h3>${lang==='ru'?'Ингредиенты':'Ingredients'}</h3><ul class=\"recipe\">${d.ingredients.map((i,n)=>`<li>${esc(ingName(i))} — ${esc((lang==='en'?d.enAmounts?.[n]:null)||d.amounts[n])}</li>`).join('')}</ul><h3>${lang==='ru'?'Приготовление':'Method'}</h3><p class=\"recipe\">${esc(preparation(d))}</p>${d.image?.startsWith('https://raw.githubusercontent.com/luishenriquemtm/')?'<p class="muted"><a style="color:var(--gold)" href="https://github.com/luishenriquemtm/global-drinks-database" target="_blank" rel="noopener">Global Drinks Database · '+(lang==='ru'?'Источник фото':'Photo source')+'</a></p>':''}<p class=\"muted\">${lang==='ru'?'Уровень':'Difficulty'}: ${esc(displayLevel(d.level))} · ${esc(displayStrength(d.strength))}</p><p class=\"muted\">${lang==='ru'?'Источник рецептуры':'Recipe source'}: ${d.id.startsWith('gdd-')?(lang==='ru'?'Адаптация · пропорции и крепость требуют проверки · ':'Adaptation · measurements and strength unverified · '):''}${esc(d.source||'Источник не указан')} ${d.sourceUrl?`· <a href=\"${esc(d.sourceUrl)}\" target=\"_blank\" rel=\"noopener\" style=\"color:var(--gold)\">${lang==='ru'?'Первоисточник':'Source'}</a>`:''}</p>`;document.getElementById('modal').classList.add('open')}
 
-function closeModal(){document.getElementById('modal').classList.remove('open')}function toggleSave(id){if(favorites.has(id))favorites.delete(id);else favorites.add(id);renderDrinks();if(window.mixlabSync)window.mixlabSync()}
+function closeModal(){document.getElementById('modal').classList.remove('open')}function toggleSave(id){if(favorites.has(id))favorites.delete(id);else favorites.add(id);persistState();renderDrinks()}
 document.getElementById('toggleShoppingList').addEventListener('click',()=>toggleFold('list'));document.getElementById('toggleSuggestions').addEventListener('click',()=>toggleFold('suggestions'));document.getElementById('search').addEventListener('input',renderDrinks);document.getElementById('strength').addEventListener('change',renderDrinks);document.getElementById('ingredientSearch').addEventListener('input',renderBar);document.getElementById('clearBar').addEventListener('click',()=>{selected.clear();persistState();renderBar();renderBuilder()});document.getElementById('lang').onclick=()=>{lang=lang==='ru'?'en':'ru';persistState();renderText();renderFlavors();renderDrinks();renderBar();renderBuilder()};document.getElementById('modal').onclick=e=>{if(e.target.id==='modal')closeModal()};
 renderText();renderFlavors();renderDrinks();renderBar();renderBuilder();document.getElementById('catalogStatus').textContent=lang==='ru'?`Локальная база: ${data.length} рецептов. Загружаем единый каталог…`:`Local library: ${data.length} recipes. Loading the single catalog…`;
+window.openAccount=()=>alert(lang==='ru'?'Сервис входа пока недоступен. Бар и избранное сохраняются на этом устройстве.':'Account service unavailable. Your bar and favorites are stored on this device.');
+const SUPABASE_URL='https://bsnbsbriplgriwzdnrgb.supabase.co';
+const SUPABASE_KEY='sb_publishable_lZm6T1gitaPZdGmZ6xuMaA__kb365CP';
+async function loadCatalogFromDatabase(){
+ const status=document.getElementById('catalogStatus');
+ try{
+  const fields='slug,name_en,name_ru,description_en,description_ru,glassware,method,instructions_ru,instructions_en,strength,flavor,style,difficulty,image_path,source_name,source_url,recipe_ingredients(amount,unit,raw_measure,sort_order,ingredients(name_en,name_ru))';
+  async function page(offset){
+   const args=new URLSearchParams({select:fields,is_published:'eq.true',order:'slug.asc',limit:'250',offset:String(offset)});
+   const response=await fetch(SUPABASE_URL+'/rest/v1/recipes?'+args,{headers:{apikey:SUPABASE_KEY,Prefer:'count=exact'},signal:globalThis.AbortSignal?.timeout?.(25000)});
+   if(!response.ok)throw Error('HTTP '+response.status);
+   return {rows:await response.json(),total:Number(response.headers.get('Content-Range')?.split('/')[1])};
+  }
+  const {rows,total}=await page(0);
+  if(!rows.length||!Number.isSafeInteger(total))throw Error('Invalid response');
+  const step=rows.length;
+  for(let i=step;i<total;i+=step*3){
+   const pages=await Promise.all([i,i+step,i+step*2].filter(n=>n<total).map(page));
+   pages.forEach(p=>rows.push(...p.rows));
+  }
+  if(rows.length!==total||new Set(rows.map(r=>r.slug)).size!==total)throw Error('Catalog changed during download');
+  const fromDb=rows.map(r=>{
+   const links=r.recipe_ingredients.slice().sort((a,b)=>a.sort_order-b.sort_order);
+   if(!links.length||!links.every(x=>x.ingredients?.name_en))throw Error('Missing ingredient');
+   for(const x of links)ruNames[x.ingredients.name_en]=x.ingredients.name_ru||x.ingredients.name_en;
+   return {id:r.slug,name:r.name_en,ru:r.name_ru||r.name_en,desc:r.description_ru||'',enDesc:r.description_en,glass:r.glassware,
+    method:r.instructions_ru||r.method,enMethod:r.instructions_en,strength:r.strength,flavor:r.flavor,style:r.style||'Cocktail',level:r.difficulty,
+    ingredients:links.map(x=>x.ingredients.name_en),ruIng:links.map(x=>x.ingredients.name_ru),
+    amounts:links.map(x=>x.raw_measure||[x.amount,x.unit].join(' ')),enAmounts:links.map(x=>x.amount!=null&&x.unit&&r.slug.startsWith('gdd-')?[x.amount,x.unit==='fresh'?'pcs':x.unit].join(' '):x.raw_measure),
+    image:r.image_path,source:r.source_name,sourceUrl:/^https?:\/\//i.test(r.source_url)?r.source_url:null}
+  });
+  fromDb.sort((a,b)=>Number(a.id.startsWith('gdd-'))-Number(b.id.startsWith('gdd-'))||a.name.localeCompare(b.name));
+  data=fromDb;catalogOnline=true;
+  allIng=[...new Set(data.flatMap(d=>d.ingredients))];
+  renderText();renderFlavors();renderDrinks();renderBar();renderBuilder();
+ }catch(err){
+  console.warn('Catalog:',err);
+  status.innerHTML=(lang==='ru'?'Доступна локальная копия':'Local copy')+' · '+data.length+' <button class="chip" onclick="loadCatalogFromDatabase()">'+(lang==='ru'?'Повторить':'Retry')+'</button>';
+ }
+}
+loadCatalogFromDatabase();
+
 </script>
 <script type="module">
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.57.0';
-const SUPABASE_URL='https://bsnbsbriplgriwzdnrgb.supabase.co';
-const SUPABASE_KEY='sb_publishable_lZm6T1gitaPZdGmZ6xuMaA__kb365CP';
+
+
 const sb=createClient(SUPABASE_URL,SUPABASE_KEY);
-async function loadCatalogFromDatabase(){
-  try{
-    const {count,error:countError}=await sb.from('recipes').select('id',{count:'exact',head:true});
-    if(countError)throw countError;
-    if(!count){
-      const seed=await fetch(SUPABASE_URL+'/functions/v1/catalog-seed?token=mixlab-catalog-seed-2026-12-23-9f4c7b2e');
-      if(!seed.ok)throw new Error('Не удалось загрузить стартовый каталог ('+seed.status+')');
-      const result=await seed.json();if(!result.success)throw new Error(result.error||'Ошибка импорта каталога');
-    }
-    const {data:rows,error}=await sb.from('recipes').select('id,slug,name_en,name_ru,description_en,description_ru,method,instructions_ru,strength,flavor,style,difficulty,image_path,source_name,source_url,recipe_ingredients(amount,unit,raw_measure,sort_order,ingredients(name_en,name_ru))').eq('is_published',true).order('name_en');
-    if(error)throw error;
-    if(!rows?.length)return;
-    const fromDb=rows.map(r=>{const links=[...(r.recipe_ingredients||[])].sort((a,b)=>a.sort_order-b.sort_order);return {id:r.slug,name:r.name_en,ru:r.name_ru,desc:r.description_ru||r.description_en||'',method:r.instructions_ru||r.method||'',strength:r.strength||'medium',flavor:r.flavor||'fresh',style:r.style||'Cocktail',level:r.difficulty||'Легко',ingredients:links.map(x=>x.ingredients?.name_en).filter(Boolean),ruIng:links.map(x=>x.ingredients?.name_ru||x.ingredients?.name_en).filter(Boolean),amounts:links.map(x=>x.raw_measure||[x.amount,x.unit].filter(Boolean).join(' ')),image:r.image_path||'assets/cosmopolitan-photo.jpg',source:r.source_name||'MixLab',sourceUrl:r.source_url||undefined}});
-    data.splice(0,data.length,...fromDb);allIng=[...new Set(data.flatMap(d=>d.ingredients))];
-    renderText();renderFlavors();renderDrinks();renderBar();renderBuilder();
-    const status=$('catalogStatus');if(status)status.textContent=lang==='ru'?`Каталог из базы данных: ${data.length} рецептов.`:`Database catalog: ${data.length} recipes.`;
-  }catch(err){console.error('MixLab catalog load failed',err);const status=$('catalogStatus');if(status)status.textContent=lang==='ru'?'Не удалось подключиться к онлайн-каталогу. Пока показана локальная копия.':'Online catalog unavailable. Showing local copy.';}
-}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 let currentUser=null,authMode='signin',syncTimer=null,syncBusy=false;
 const $=id=>document.getElementById(id);
 window.openAccount=()=>{ $('accountModal').classList.add('open'); updateAuthUi(); };
@@ -265,11 +348,12 @@ async function loadCloudState(){
  persistLocalOnly();renderBar();renderBuilder();renderDrinks();
 }
 function persistLocalOnly(){try{localStorage.setItem('mixlab_bar',JSON.stringify([...selected]));localStorage.setItem('mixlab_shopping',JSON.stringify([...shoppingSelected]));localStorage.setItem('mixlab_shopping_checked',JSON.stringify([...shoppingChecked]));localStorage.setItem('mixlab_favorites',JSON.stringify([...favorites]))}catch(_){}}
+let syncAgain=false;
 async function syncCloud(){
- if(!currentUser||syncBusy)return;syncBusy=true;const uid=currentUser.id;
+ if(!currentUser)return;if(syncBusy){syncAgain=true;return}syncBusy=true;const uid=currentUser.id;
  try{
   const names=[...new Set([...selected,...shoppingSelected])];let ids={};
-  if(names.length){const {data,error}=await sb.from('ingredients').select('id,name_en').in('name_en',names);if(error)throw error;for(const x of data)ids[x.name_en]=x.id}
+  for(let i=0;i<names.length;i+=50){const {data,error}=await sb.from('ingredients').select('id,name_en').in('name_en',names.slice(i,i+50));if(error)throw error;for(const x of data)ids[x.name_en]=x.id}
   const {data:oldBar,error:barErr}=await sb.from('user_bar').select('id,ingredient_id,ingredients(name_en)').eq('user_id',uid);if(barErr)throw barErr;
   const barRows=[...selected].filter(n=>ids[n]).map(n=>({user_id:uid,ingredient_id:ids[n]}));
   if(barRows.length){const {error}=await sb.from('user_bar').upsert(barRows,{onConflict:'user_id,ingredient_id'});if(error)throw error}
@@ -279,12 +363,12 @@ async function syncCloud(){
   if(shopRows.length){const {error}=await sb.from('shopping_items').upsert(shopRows,{onConflict:'user_id,ingredient_id'});if(error)throw error}
   const keepShop=new Set(shopRows.map(x=>x.ingredient_id));for(const row of oldShop||[])if(!keepShop.has(row.ingredient_id)){const {error}=await sb.from('shopping_items').delete().eq('id',row.id);if(error)throw error}
   const {data:oldFav,error:favErr}=await sb.from('favorites').select('recipe_id,recipes(slug)').eq('user_id',uid);if(favErr)throw favErr;
-  const favRows=[...favorites].map(slug=>({user_id:uid,recipe_id:null,slug}));
-  const {data:recipes,error:recErr}=await sb.from('recipes').select('id,slug').in('slug',[...favorites]);if(recErr)throw recErr;
+
+  const recipes=[];const wanted=[...favorites];for(let i=0;i<wanted.length;i+=50){const {data:batch,error}=await sb.from('recipes').select('id,slug').in('slug',wanted.slice(i,i+50));if(error)throw error;recipes.push(...batch)}
   const mapped=recipes.map(x=>({user_id:uid,recipe_id:x.id}));if(mapped.length){const {error}=await sb.from('favorites').upsert(mapped,{onConflict:'user_id,recipe_id'});if(error)throw error}
   const keepFav=new Set(mapped.map(x=>x.recipe_id));for(const row of oldFav||[])if(!keepFav.has(row.recipe_id)){const {error}=await sb.from('favorites').delete().eq('user_id',uid).eq('recipe_id',row.recipe_id);if(error)throw error}
  }catch(err){console.error('MixLab cloud sync failed',err);authNotice('Не удалось синхронизировать данные: '+(err.message||'ошибка базы данных'));}
- finally{syncBusy=false}
+ finally{syncBusy=false;if(syncAgain){syncAgain=false;window.mixlabSync()}}
 }
 window.mixlabSync=()=>{persistLocalOnly();if(!currentUser)return;clearTimeout(syncTimer);syncTimer=setTimeout(syncCloud,500)};
 sb.auth.onAuthStateChange((event,session)=>{
@@ -316,6 +400,6 @@ sb.auth.onAuthStateChange((event,session)=>{
  }
 });
 const {data:{session}}=await sb.auth.getSession();currentUser=session?.user||null;updateAuthUi();if(currentUser){try{await loadCloudState()}catch(err){authNotice('Ошибка загрузки данных: '+(err.message||''))}}
-await loadCatalogFromDatabase();
+
 </script>
 </body></html>
