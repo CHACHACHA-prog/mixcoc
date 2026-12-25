@@ -3,8 +3,19 @@ const partyText=(ru,en)=>lang==='ru'?ru:en;
 const partyArg=s=>encodeURIComponent(String(s)).replaceAll("'",'%27');
 const partyLimit=100;
 function partyCount(v){const n=Number(v);return Number.isFinite(n)?Math.max(1,Math.min(partyLimit,Math.floor(n))):1}
-let partyPlan=(()=>{try{const p=JSON.parse(localStorage.getItem('mixlab_party_v1')||'[]');return Array.isArray(p)?p.filter(x=>x&&typeof x.id==='string').slice(0,100).map(x=>({id:x.id,n:partyCount(x.n)})):[]}catch{return []}})();
-partyPlan=[...new Map(partyPlan.map(x=>[x.id,x])).values()];
+const partyLegacyKey='mixlab_party_v1';
+let partyOwner=null;
+let partyGeneration=0;
+function partyStorageKey(){return partyOwner?'mixlab_party_v2:user:'+partyOwner:'mixlab_party_v2:guest'}
+function readParty(key){
+ try{
+  const rows=JSON.parse(localStorage.getItem(key)||'[]');
+  if(!Array.isArray(rows))return [];
+  const valid=rows.filter(x=>x&&typeof x.id==='string'&&x.id);
+  return [...new Map(valid.map(x=>[x.id,{id:x.id,n:partyCount(x.n)}])).values()].slice(0,partyLimit)
+ }catch{return []}
+}
+let partyPlan=readParty(partyStorageKey());
 const recipePortions=new Map(),detailCache=new Map(),detailPending=new Map(),partyErrors=new Set();
 let partyNotice='';
 const unitAliases={
@@ -66,18 +77,59 @@ function recipeControls(d){
 }
 function setRecipePortions(v){if(!activeRecipe)return;recipePortions.set(activeRecipe,partyCount(v));displayRecipe(activeRecipe)}
 function stepRecipe(v){setRecipePortions((recipePortions.get(activeRecipe)||1)+v)}
-function saveParty(){try{localStorage.setItem('mixlab_party_v1',JSON.stringify(partyPlan))}catch{}}
+function saveParty(){
+ try{localStorage.setItem(partyStorageKey(),JSON.stringify(partyPlan));return true}
+ catch{return false}
+}
+window.mixlabPartySession=function(user){
+ const next=user?.id||null;
+ if(next===partyOwner)return;
+ partyOwner=next;partyGeneration++;
+ partyPlan=readParty(partyStorageKey());
+ partyNotice='';partyErrors.clear();recipePortions.clear();
+ renderParty()
+};
+function legacyPartyRows(){
+ // The old shared key has no owner. Never offer private recipe references for transfer.
+ return readParty(partyLegacyKey).filter(x=>!x.id.startsWith('custom:'))
+}
+function importLegacyParty(){
+ if(!confirm(partyText('Добавить рецепты из старого общего плана в текущий план?','Add recipes from the old shared plan to the current plan?')))return;
+ const additions=legacyPartyRows().filter(x=>!partyPlan.some(y=>y.id===x.id));
+ const previous=partyPlan;
+ const accepted=additions.slice(0,partyLimit-partyPlan.length);
+ partyPlan=[...partyPlan,...accepted];
+ if(!saveParty()){
+  partyPlan=previous;
+  partyNotice=partyText('Импорт не сохранён на устройстве.','The import could not be saved on this device.')
+ }else{
+  partyNotice=partyText('Импортировано рецептов: '+accepted.length+' из '+additions.length+'.','Imported recipes: '+accepted.length+' of '+additions.length+'.')
+ }
+ renderParty()
+}
 function addRecipeToParty(){
  if(!activeRecipe||!detailCache.has(activeRecipe))return;
  const id=activeRecipe,n=recipePortions.get(id)||1,existing=partyPlan.find(x=>x.id===id);
- if(existing)existing.n=Math.min(partyLimit,existing.n+n);
- else if(partyPlan.length<100)partyPlan.push({id,n});
- else return;
- saveParty();partyNotice=partyText('Рецепт добавлен в план.','Recipe added to plan.');closeModal();switchView('party');
+ const total=existing?.n||0;
+ if(!existing&&partyPlan.length>=partyLimit){
+  partyNotice=partyText('Рецепт не добавлен. В плане уже 100 рецептов.','Recipe not added. The plan already contains 100 recipes.')
+ }else{
+  const added=Math.min(n,partyLimit-total);
+  if(added){
+   if(existing)existing.n+=added;
+   else partyPlan.push({id,n:added});
+   saveParty()
+  }
+  partyNotice=partyText(
+   'Добавлено порций: '+added+' из '+n+'. Всего для рецепта: '+(total+added)+'.',
+   'Servings added: '+added+' of '+n+'. Total for this recipe: '+(total+added)+'.'
+  )
+ }
+ closeModal();switchView('party')
 }
 function changeParty(id,v){partyNotice='';const x=partyPlan.find(x=>x.id===id);if(x){x.n=partyCount(v);saveParty();renderParty()}}
 function removeParty(id){partyNotice='';partyPlan=partyPlan.filter(x=>x.id!==id);partyErrors.delete(id);saveParty();renderParty()}
-function clearParty(){if(confirm(partyText('Очистить план вечеринки?','Clear party plan?'))){partyPlan=[];partyErrors.clear();saveParty();renderParty()}}
+function clearParty(){if(confirm(partyText('Очистить план вечеринки?','Clear party plan?'))){partyPlan=[];partyNotice='';partyErrors.clear();saveParty();renderParty()}}
 function partyTotals(plan=partyPlan){
  const sums=new Map(),manual=new Map();let pending=0;
  for(const {id,n} of plan){
@@ -96,8 +148,11 @@ function renderParty(){
  document.getElementById('partyNav').textContent=partyText('Вечеринка','Party');document.getElementById('partyTitle').textContent=partyText('План вечеринки','Party plan');
  document.getElementById('partySub').textContent=partyText('Добавляй рецепты из каталога. Количество порций и суммарные ингредиенты рассчитываются автоматически. План хранится на этом устройстве.','Add recipes from the catalog. Servings and total ingredients are calculated automatically. The plan is stored on this device.');
  const t=partyTotals();
- if(!partyPlan.length){box.innerHTML='<p class="muted">'+partyText('План пуст. Открой рецепт и нажми «В план вечеринки».','Your plan is empty. Open a recipe and choose Add to party plan.')+'</p>';return}
- box.innerHTML=(partyNotice?'<p role="status" class="party-have">'+esc(partyNotice)+'</p>':'')+
+ const notice=partyNotice?'<p role="status" class="party-have">'+esc(partyNotice)+'</p>':'';
+ const canImport=legacyPartyRows().some(x=>!partyPlan.some(y=>y.id===x.id));
+ const legacy=canImport?'<button class="secondary" onclick="importLegacyParty()">'+partyText('Импорт из старого общего плана','Import from old shared plan')+'</button>':'';
+ if(!partyPlan.length){box.innerHTML=notice+legacy+'<p class="muted">'+partyText('План пуст. Открой рецепт и нажми «В план вечеринки».','Your plan is empty. Open a recipe and choose Add to party plan.')+'</p>';return}
+ box.innerHTML=notice+legacy+
  '<div class="party-summary"><strong>'+counted(partyPlan.length,['рецепт','рецепта','рецептов'],'recipe')+' · '+counted(partyPlan.reduce((s,x)=>s+x.n,0),['порция','порции','порций'],'serving')+'</strong><button class="chip" onclick="clearParty()">'+partyText('Очистить','Clear')+'</button></div>'+
  partyPlan.map(x=>{const d=data.find(d=>d.id===x.id),arg=partyArg(x.id);return '<div class="party-row"><button class="party-name" '+(d?'onclick="openRecipe(decodeURIComponent(\''+arg+'\'))"':'disabled')+'>'+esc(d?(lang==='ru'?d.ru:d.name):(x.id.startsWith('custom:')?partyText('Авторский рецепт недоступен','Community recipe unavailable'):x.id))+'</button><div class="party-controls"><label class="party-sr" for="party-'+arg+'">'+partyText('Порций','Servings')+'</label><input type="number" id="party-'+arg+'" min="1" max="100" inputmode="numeric" value="'+x.n+'" onchange="changeParty(decodeURIComponent(\''+arg+'\'),this.value)"><button class="chip" onclick="removeParty(decodeURIComponent(\''+arg+'\'))" aria-label="'+partyText('Удалить','Remove')+'">✕</button></div></div>'}).join('')+
  '<h3>'+partyText('Общий список ингредиентов','Total ingredients')+'</h3>'+
@@ -106,7 +161,7 @@ function renderParty(){
  '<ul class="party-totals">'+t.sums.map(x=>'<li>'+partyLine(x)+'</li>').join('')+'</ul>'+
  (t.manual.length?'<h4>'+partyText('Уточнить вручную','Adjust manually')+'</h4><ul class="party-totals">'+t.manual.map(x=>'<li>'+esc(ingName(x.name))+' — '+(x.range?esc(x.range):esc(x.raw)+' · '+counted(x.n,['порция','порции','порций'],'serving')+partyText(' (мера на одну)',' (original single-serving measure)'))+(x.optional?' · '+partyText('необязательно','optional'):'')+'</li>').join('')+'</ul>':'')+
  '<p class="muted">'+partyText('Суммируются только одинаковые единицы. Заменители не учитываются автоматически. Известные остатки в мл учитываются.','Only matching units are combined. Alternatives are not applied automatically. Known stock in ml is taken into account.')+'</p><div class="actions"><button class="primary" '+(t.pending?'disabled':'')+' onclick="partyShop()">'+partyText('Недостающее в покупки','Add missing to shopping')+'</button><button class="secondary" '+(t.pending?'disabled':'')+' onclick="copyParty()">'+partyText('Копировать всё','Copy all')+'</button><button class="secondary" '+(t.pending?'disabled':'')+' onclick="copyParty(true)">'+partyText('Копировать недостающее','Copy missing')+'</button></div>';
- for(const {id} of partyPlan){if(!detailCache.has(id)&&!detailPending.has(id)&&!partyErrors.has(id)){recipeDetails(id).then(renderParty,()=>{if(partyPlan.some(x=>x.id===id))partyErrors.add(id);renderParty()})}}
+ for(const {id} of partyPlan){if(!detailCache.has(id)&&!detailPending.has(id)&&!partyErrors.has(id)){const generation=partyGeneration;recipeDetails(id).then(()=>{if(generation===partyGeneration||!id.startsWith('custom:'))renderParty()},()=>{if(generation!==partyGeneration)return;if(partyPlan.some(x=>x.id===id))partyErrors.add(id);renderParty()})}}
 }
 function partyShop(){const t=partyTotals();if(t.pending)return;for(const x of [...t.sums,...t.manual])if(!x.optional&&partyShort(x))shoppingSelected.add(x.name);persistState();renderShoppingList();partyNotice=partyText('Недостающие обязательные ингредиенты добавлены. Количества остаются в плане.','Missing required ingredients added. Quantities remain in the plan.');renderParty()}
 async function copyParty(missingOnly=false){const t=partyTotals();if(t.pending)return;const lines=[partyText('MixLab — список ингредиентов','MixLab — ingredient list'),...t.sums.filter(x=>!missingOnly||(!x.optional&&partyShort(x))).map(x=>ingName(x.name)+' — '+fmtQty(missingOnly&&x.k==='ml'?Number(partyShort(x)):x.a,x.k)+(x.optional?' ('+partyText('необязательно','optional')+')':'')),...t.manual.filter(x=>!missingOnly||(!x.optional&&partyShort(x))).map(x=>ingName(x.name)+' — '+(x.range||x.raw+' / '+counted(x.n,['порция','порции','порций'],'serving')+partyText(', уточнить',', adjust manually')))];if(lines.length===1){partyNotice=partyText('По данным бара все обязательные ингредиенты есть. Проверь неучтённые объёмы.','All required ingredients are listed. Check untracked quantities.');renderParty();return}try{await navigator.clipboard.writeText(lines.join('\n'));partyNotice=partyText('Список скопирован.','List copied.');renderParty()}catch{window.prompt(partyText('Список ингредиентов','Ingredient list'),lines.join('\n'))}}

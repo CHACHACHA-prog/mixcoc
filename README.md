@@ -8,12 +8,13 @@
 
 ## Разработка
 
-Открой репозиторий в Codex или локальном редакторе. Сначала прочитай [AGENTS.md](AGENTS.md) и [статус проекта](docs/PROJECT_STATUS.md).
+Открой репозиторий в Codex или локальном редакторе. Сначала прочитай [AGENTS.md](AGENTS.md) и [статус проекта](PROJECT_STATUS.md).
 
 ```bash
 python3 -m http.server 8000
 # Открой http://localhost:8000
 node scripts/smoke.mjs
+node --test scripts/party.test.mjs
 # Необязательная read-only проверка фактического каталога (требует доступ к сети)
 node scripts/smoke.mjs --live
 ```

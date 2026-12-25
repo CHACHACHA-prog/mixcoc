@@ -9,7 +9,11 @@ async function rpc(name,args,timeout=18000){
 function updateStatus(){
  const el=document.getElementById('catalogStatus'),ru=lang==='ru';
  el.textContent=catalogOnline&&!loading&&!loadFailed?(ru?'Каталог из базы · ':'Database · ')+baseCatalog.length+(communityCatalog.length?' + '+communityCatalog.length+(ru?' авторских':' community'):''):
-  loadFailed?(ru?'Не удалось загрузить каталог из базы. ':'Database unavailable. '):
+  loadFailed?(baseCatalog.length&&!catalogComplete
+   ?(ru?'Каталог загружен частично. Поиск и фильтры видят только доступные рецепты. ':'Catalog partially loaded. Search and filters only cover available recipes. ')
+   :catalogComplete
+    ?(ru?'Не удалось обновить каталог. Показана предыдущая загрузка. ':'Could not refresh the catalog. Showing the previous load. ')
+    :(ru?'Не удалось загрузить каталог из базы. ':'Database unavailable. ')):
   (ru?'Загружаем из базы… ':'Loading… ')+(progress||'');
  if(loadFailed)el.innerHTML+='<button type="button" class="chip" onclick="loadCatalogFromDatabase()">'+(ru?'Повторить':'Retry')+'</button>';
 }
@@ -21,7 +25,7 @@ function hydrate(rows){
   return {...d,ru:r.ru||r.name,style:r.style||'Cocktail',ingredients:parts.map(x=>canonical(x[0])),ruIng:parts.map(x=>x[1]),amounts:parts.map(x=>x[2]),optional:parts.map(x=>!!x[3]),measures:parts.map(x=>({name:canonical(x[0]),is_optional:!!x[3],amount:x[4],unit:x[5],taste:x[6]}))};
  });
 }
-let baseCatalog=[],communityCatalog=[];
+let baseCatalog=[],communityCatalog=[],catalogComplete=false;
 function combineCatalog(){
  if(!baseCatalog.length)return;
  data=[...baseCatalog,...communityCatalog];catalogOnline=true;allIng=[...new Set(data.flatMap(d=>d.ingredients))];
@@ -37,6 +41,7 @@ async function loadCatalogFromDatabase(){
  }
  try{
   const {rows,total}=await page(0);
+  if(!Number.isInteger(total)||total<1||!Array.isArray(rows)||!rows.length)throw Error('Invalid first page');
   const first=hydrate(rows);progress=first.length+' / '+total;
   if(!data.length)showRows(first);
 
@@ -47,6 +52,7 @@ async function loadCatalogFromDatabase(){
    progress=result.length+' / '+total;updateStatus()
   }
   if(result.length!==total||new Set(result.map(d=>d.id)).size!==total)throw Error('Incomplete catalog');
+  catalogComplete=true;
   showRows(result);
   window.loadCommunityCatalog?.();
   openFromLink()

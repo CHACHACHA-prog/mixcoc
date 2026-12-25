@@ -1,0 +1,66 @@
+"""S05/S07: run against a local MixLab server, using synthetic catalog responses."""
+import os
+
+from playwright.sync_api import expect, sync_playwright
+
+BASE_URL = os.environ.get("MIXLAB_TEST_URL", "http://127.0.0.1:8000")
+RECIPES = [
+    {"id": "test-mojito", "name": "Mojito", "ru": "Мохито", "style": "Cocktail"},
+    {"id": "test-shot", "name": "Test shot", "ru": "Тестовый шот", "style": "Shot"},
+]
+for recipe in RECIPES:
+    recipe["parts"] = [["White rum", "Белый ром", "30 ml", False, 30, "ml"]]
+
+with sync_playwright() as playwright:
+    executable = os.environ.get("MIXLAB_CHROMIUM")
+    browser = playwright.chromium.launch(executable_path=executable)
+    page = browser.new_page(viewport={"width": 320, "height": 800})
+    allow_second_page = False
+
+    def route(request_route):
+        request = request_route.request
+        if request.url.startswith(BASE_URL + "/"):
+            return request_route.continue_()
+        if request.url.endswith("/rpc/mixlab_catalog_v4"):
+            offset = request.post_data_json["p_offset"]
+            if offset and not allow_second_page:
+                return request_route.fulfill(status=503)
+            return request_route.fulfill(json={"rows": RECIPES[offset:offset+1], "total": 2})
+        return request_route.fulfill(json=[])
+
+    page.route("**/*", route)
+    page.goto(BASE_URL)
+    status = page.locator("#catalogStatus")
+    expect(status).to_contain_text("Каталог загружен частично")
+    page.get_by_role("button", name="EN", exact=True).click()
+    expect(status).to_contain_text("Catalog partially loaded")
+    allow_second_page = True
+    status.get_by_role("button", name="Retry").click()
+    expect(status).to_contain_text("Database · 2")
+    assert page.evaluate("baseCatalog.map(recipe => recipe.id)") == ["test-mojito", "test-shot"]
+    page.locator("#search").fill("Mojito")
+    expect(page.get_by_role("heading", name="Mojito", level=3)).to_be_visible()
+    expect(page.get_by_role("heading", name="Test shot", level=3)).to_have_count(0)
+    page.locator("#search").fill("")
+    page.get_by_role("button", name="Shots only", exact=True).click()
+    expect(page.get_by_role("heading", name="Test shot", level=3)).to_be_visible()
+    expect(page.get_by_role("heading", name="Mojito", level=3)).to_have_count(0)
+    page.get_by_role("button", name="Shots only", exact=True).click()
+    page.locator("article").filter(has_text="Mojito").get_by_role("button", name="Favorite", exact=True).click()
+    page.get_by_role("button", name="♥ Favorites · 1", exact=True).click()
+    expect(page.get_by_role("heading", name="Mojito", level=3)).to_be_visible()
+    expect(page.get_by_role("heading", name="Test shot", level=3)).to_have_count(0)
+    for width in (320, 768, 1440):
+        page.set_viewport_size({"width": width, "height": 800})
+        assert page.evaluate("document.documentElement.scrollWidth <= innerWidth"), width
+
+    page.evaluate("""() => {
+        detailCache.set('test-mojito', {parts: []});
+        partyPlan = [{id: 'test-mojito', n: 99}];
+        recipePortions.set('test-mojito', 2);
+        openRecipe('test-mojito');
+    }""")
+    page.get_by_role("button", name="Add to party plan").click()
+    expect(page.locator("#partyBody")).to_contain_text("Servings added: 1 of 2")
+    page.reload()
+    expect(page.locator("#partyBody input[type=number]")).to_have_value("100")

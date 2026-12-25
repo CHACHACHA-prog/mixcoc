@@ -99,7 +99,7 @@ function sessionChanged(event,session){
  if(currentUser?.id!==next?.id){
   $('creationBody').textContent='';$('moderationBody').textContent='';$('adminBody').textContent='';$('modalContent').textContent='';
  }
- currentUser=next;window.mixlabPersonalSession?.(sb,next);setTimeout(()=>window.mixlabAdminSession?.(sb,next),0);base={bar:{},shop:{},fav:{}};
+ currentUser=next;window.mixlabPersonalSession?.(sb,next);window.mixlabPartySession?.(next);setTimeout(()=>window.mixlabAdminSession?.(sb,next),0);base={bar:{},shop:{},fav:{}};
  if((!next&&owner)||owner&&owner!==next.id){
   restoreProfile(base);persistState(false);renderBar();renderBuilder();renderDrinks()
  }
