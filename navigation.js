@@ -1,29 +1,42 @@
 // Independent screen navigation; recipe modal preserves the underlying screen.
 let activeScreen='catalog';
-const screenIds=['catalog','bar','builder','party','admin'];
+const screenIds=['catalog','bar','builder','party','creations','admin'];
+// Old #bar bookmarks still open the combined screen.
 let builderFlavors=new Set();
 let builderSort='match';
 let verifiedOnly=false;
 function switchView(name,updateHash=true){
+ if(name==='bar')name='builder';
  if(!screenIds.includes(name)||(name==='admin'&&!window.mixlabAdminAllowed))name='catalog';
+ const changed=activeScreen!==name;
  activeScreen=name;
  document.querySelector('.hero').hidden=name!=='catalog';
- for(const id of screenIds){const el=document.getElementById(id);if(el)el.hidden=id!==name}
+ for(const id of screenIds){const el=document.getElementById(id);if(el)el.hidden=id!==name&&!(name==='builder'&&id==='bar')}
  for(const link of document.querySelectorAll('nav a[href^="#"]')){const on=link.getAttribute('href')==='#'+name;link.classList.toggle('nav-active',on);if(on)link.setAttribute('aria-current','page');else link.removeAttribute('aria-current')}
  if(updateHash&&location.hash!=='#'+name)history.pushState(null,'','#'+name);
  if(name==='party')renderParty();
  if(name==='builder'&&catalogOnline)renderBuilder();
- if(name==='admin')window.renderAdmin?.();
+ if(name==='admin'){window.renderAdmin?.();window.renderModeration?.()}
+ if(name==='creations'){window.loadCreations?.();renderHistory();}
  queueMicrotask(watchPhotos);
- window.scrollTo({top:0,behavior:'instant'});
+ if(changed||updateHash)window.scrollTo({top:0,behavior:'instant'});
 }
+function scrollBehavior(){return window.matchMedia?.('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'}
+function goToTop(){window.scrollTo({top:0,behavior:scrollBehavior()})}
+function jumpToSection(id){if(activeScreen!=='builder')switchView('builder');document.getElementById(id)?.scrollIntoView({block:'start',behavior:scrollBehavior()})}
 function builderTasteMatches(d){const tags=tastes(d);return [...builderFlavors].every(x=>tags.has(x))}
 function builderFilter(v){if(v==='all')builderFlavors.clear();else if(builderFlavors.has(v))builderFlavors.delete(v);else builderFlavors.add(v);limits.matches=12;limits.shopping=24;renderBuilderFilters();renderBuilder()}
 function builderPair(a,b){const remove=builderFlavors.has(a)&&builderFlavors.has(b);for(const v of [a,b])remove?builderFlavors.delete(v):builderFlavors.add(v);limits.matches=12;limits.shopping=24;renderBuilderFilters();renderBuilder()}
 function sortBuilder(v){builderSort=v;limits.matches=12;limits.shopping=24;renderBuilder()}
-function builderOrder(a,b){const name=(lang==='ru'?a.ru:a.name).localeCompare(lang==='ru'?b.ru:b.name,lang);if(builderSort==='az')return name;if(builderSort.startsWith('taste:')){const tag=builderSort.slice(6);return Number(tastes(b).has(tag))-Number(tastes(a).has(tag))||missingFor(a).length-missingFor(b).length||name}return missingFor(a).length-missingFor(b).length||recipeNeeds(b).length-recipeNeeds(a).length||name}
+function builderOrder(a,b){const name=(lang==='ru'?a.ru:a.name).localeCompare(lang==='ru'?b.ru:b.name,lang);if(builderSort==='az')return name;if(builderSort.startsWith('taste:')){const tag=builderSort.slice(6);return tastePriority(b,tag)-tastePriority(a,tag)||missingFor(a).length-missingFor(b).length||name}return missingFor(a).length-missingFor(b).length||recipeNeeds(b).length-recipeNeeds(a).length||name}
 function renderBuilderFilters(){
+ document.getElementById('creationsNav').textContent=partyText('Мои рецепты','My recipes');document.getElementById('recTitle').textContent=partyText('Рекомендации для тебя','Recommendations for you');document.getElementById('historyTitle').textContent=partyText('История приготовления','Preparation history');
  const ix=lang==='ru'?0:1,el=document.getElementById('builderFilters'),select=document.getElementById('builderSort');
+ document.getElementById('combinedNav').textContent=partyText('Мой бар и конструктор','My bar & mixer');
+ document.getElementById('toResults').textContent=partyText('К результатам ↓','See results ↓');
+ document.getElementById('toIngredients').textContent=partyText('К ингредиентам ↑','Edit ingredients ↑');
+ const top=document.getElementById('backToTop');top.setAttribute('aria-label',partyText('Вернуться наверх','Back to top'));top.title=partyText('Наверх','Top');
+ document.getElementById('backToTopText').textContent=partyText('Наверх','Top');
  document.getElementById('builderTasteTitle').textContent=partyText('Какие вкусы ищем?','Choose flavors');
  el.innerHTML='<button class="chip '+(!builderFlavors.size?'active':'')+'" onclick="builderFilter(\'all\')" aria-pressed="'+!builderFlavors.size+'">'+partyText('Все вкусы','All tastes')+'</button>'+
  [['sour','sweet','Кисло-сладкий','Sweet & sour'],['bitter','sweet','Горько-сладкий','Bittersweet']].map(([a,b,ru,en])=>{const on=builderFlavors.has(a)&&builderFlavors.has(b);return '<button class="chip '+(on?'active':'')+'" aria-pressed="'+on+'" onclick="builderPair(\''+a+'\',\''+b+'\')">'+partyText(ru,en)+'</button>'}).join('')+

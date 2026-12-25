@@ -74,7 +74,7 @@ function watchPhotos(){
 function attemptPhoto(el,url){
  return new Promise(resolve=>{
   const img=new Image();if(url.startsWith('https://raw.githubusercontent.com/')||url.startsWith('https://cdn.jsdelivr.net/'))img.crossOrigin='anonymous';img.referrerPolicy='no-referrer';img.decoding='async';img.alt=el.getAttribute('aria-label');
-  const end=ok=>{clearTimeout(timer);img.onerror=img.onload=null;if(ok&&el.isConnected){el.classList.remove('illustrated');delete el.dataset.label;const d=data.find(r=>r.id===el.dataset.recipe);el.setAttribute('aria-label',d?(lang==='ru'?d.ru:d.name):'Cocktail');try{el.replaceChildren(cutout(img))}catch{el.replaceChildren(img)}}resolve(ok)};
+  const end=ok=>{clearTimeout(timer);img.onerror=img.onload=null;if(ok&&el.isConnected){el.classList.remove('illustrated');delete el.dataset.label;const d=data.find(r=>r.id===el.dataset.recipe);if(d?.mediaKind==='illustration'&&img.src.startsWith('blob:')){el.classList.add('generated-photo');el.dataset.label=lang==='ru'?'Иллюстрация':'Illustration';}el.setAttribute('aria-label',d?(lang==='ru'?d.ru:d.name):'Cocktail');try{el.replaceChildren(cutout(img))}catch{el.replaceChildren(img)}}resolve(ok)};
   const timer=setTimeout(()=>end(false),5200);
   img.onerror=()=>end(false);img.onload=()=>end(img.naturalWidth>1);img.src=url;
  });

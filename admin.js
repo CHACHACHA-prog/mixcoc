@@ -61,7 +61,7 @@
    const file=el('adminPhoto').files[0];if(!file||!['image/jpeg','image/png','image/webp'].includes(file.type)||file.size>3000000)throw Error('Нужен JPG, PNG или WebP до 3 МБ.');
    const img=await createImageBitmap(file);if(img.width<50||img.height<50||img.width*img.height>16000000){img.close();throw Error('Недопустимый размер изображения.')}img.close();
    const bytes=new Uint8Array(await file.arrayBuffer()),chunks=[];for(let i=0;i<bytes.length;i+=8192)chunks.push(Array.from(bytes.subarray(i,i+8192),b=>b.toString(16).padStart(2,'0')).join(''));
-   applyResult(await client.from('mixlab_media').upsert({media_key:r.slug,recipe_id:r.id,mime:file.type,content:'\\x'+chunks.join('')},{onConflict:'media_key'}).select('media_key'));
+   applyResult(await client.from('mixlab_media').upsert({media_key:r.slug,recipe_id:r.id,mime:file.type,image_kind:'image',content:'\\x'+chunks.join('')},{onConflict:'media_key'}).select('media_key'));
    photoCache.delete(r.slug);refresh();
   },'Фото загружено в Supabase.')};
   el('adminClose').onclick=()=>{editing=null;editSeq++;el('adminEditor').innerHTML=''};

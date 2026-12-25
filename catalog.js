@@ -18,19 +18,19 @@ function hydrate(rows){
   if(!r.parts?.length)throw Error('Missing recipe parts');
   for(const [en,ru] of r.parts)ruNames[canonical(en)]=ru||en;
   const {parts,...d}=r;
-  return {...d,ru:r.ru||r.name,style:r.style||'Cocktail',ingredients:parts.map(x=>canonical(x[0])),ruIng:parts.map(x=>x[1]),amounts:parts.map(x=>x[2]),optional:parts.map(x=>!!x[3])};
+  return {...d,ru:r.ru||r.name,style:r.style||'Cocktail',ingredients:parts.map(x=>canonical(x[0])),ruIng:parts.map(x=>x[1]),amounts:parts.map(x=>x[2]),optional:parts.map(x=>!!x[3]),measures:parts.map(x=>({name:canonical(x[0]),is_optional:!!x[3],amount:x[4],unit:x[5],taste:x[6]}))};
  });
 }
 function showRows(rows){
  data=rows;catalogOnline=true;allIng=[...new Set(data.flatMap(d=>d.ingredients))];
- renderDrinks();renderBar();renderBuilder();updateStatus();if(activeScreen==='admin')window.renderAdmin?.()
+ renderDrinks();renderBar();renderBuilder();renderRecommendations();updateStatus();if(activeScreen==='admin')window.renderAdmin?.()
 }
 async function loadCatalogFromDatabase(){
  if(loading)return;
  loading=true;loadFailed=false;progress='';updateStatus();
  async function page(n){
-  try{return await rpc('mixlab_catalog_v3',{p_offset:n})}
-  catch{await new Promise(r=>setTimeout(r,400));return rpc('mixlab_catalog_v3',{p_offset:n})}
+  try{return await rpc('mixlab_catalog_v4',{p_offset:n})}
+  catch{await new Promise(r=>setTimeout(r,400));return rpc('mixlab_catalog_v4',{p_offset:n})}
  }
  try{
   const {rows,total}=await page(0);

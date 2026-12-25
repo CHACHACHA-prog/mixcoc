@@ -118,7 +118,7 @@ function sessionChanged(event,session){
  if(event!=='SIGNED_OUT'&&next?.id===currentUser?.id&&(next||!read('mixlab_owner'))){updateAuthUi();return}
  const owner=read('mixlab_owner');
  epoch++;job=0;again=false;clearTimeout(syncTimer);
- currentUser=next;setTimeout(()=>window.mixlabAdminSession?.(sb,next),0);base={bar:{},shop:{},fav:{}};
+ currentUser=next;window.mixlabPersonalSession?.(sb,next);setTimeout(()=>window.mixlabAdminSession?.(sb,next),0);base={bar:{},shop:{},fav:{}};
  if((!next&&owner)||owner&&owner!==next.id){
   restoreProfile(base);persistState(false);renderBar();renderBuilder();renderDrinks()
  }
@@ -137,6 +137,6 @@ $('recover').onsubmit=async e=>{
 };
 sb.auth.onAuthStateChange(sessionChanged);
 const {data:{session}}=await sb.auth.getSession();
-sessionChanged('INITIAL_SESSION',session);
+sessionChanged('INITIAL_SESSION',session);if(!session)window.mixlabPersonalSession?.(sb,null);
 window.addEventListener('online',syncCloud);
 window.addEventListener('focus',()=>{if(!job)syncCloud()});

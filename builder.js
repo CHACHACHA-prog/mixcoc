@@ -1,6 +1,6 @@
 const canonical=i=>({'Triple Sec':'Triple sec','Mint':'Mint leaves'})[i]||i;
 const recipeNeeds=d=>d.ingredients.filter((i,n)=>!d.optional[n]);
-function missingFor(d){return recipeNeeds(d).filter(i=>!selected.has(i))}
+function missingFor(d){return recipeNeeds(d).filter(i=>!ingredientAvailable(d,i))}
 function toggleSavedOnly(){savedOnly=!savedOnly;renderDrinks()}
 function removeBuy(i){shoppingSelected.delete(i);shoppingChecked.delete(i);persistState();renderShoppingList()}
 function transferBought(){for(const i of shoppingChecked){selected.add(i);shoppingSelected.delete(i)}shoppingChecked.clear();persistState();renderBar();renderBuilder()}
