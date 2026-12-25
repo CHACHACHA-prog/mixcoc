@@ -1,5 +1,7 @@
 """S05/S07: run against a local MixLab server, using synthetic catalog responses."""
 import os
+import json
+from pathlib import Path
 
 from playwright.sync_api import expect, sync_playwright
 
@@ -110,3 +112,20 @@ with sync_playwright() as playwright:
     expect(page.locator("#partySharing code")).to_have_text("10000000-0000-4000-8000-000000000001")
     page.get_by_role("button", name="Return to personal plan", exact=True).click()
     expect(page.get_by_role("button", name="My shared plan", exact=True)).to_be_visible()
+
+    # R02. Exercise every proposed bilingual instruction through the recipe modal.
+    batch = json.loads((Path(__file__).resolve().parents[1] / "docs/review-2.8-01.json").read_text())
+    for item in batch:
+        page.evaluate("""item => {
+            const example = {...baseCatalog[0], id:item.slug, verified:item.verification_status};
+            data.push(example);
+            detailCache.set(item.slug, {...item, parts: []});
+            openRecipe(item.slug);
+        }""", item)
+        modal = page.locator("#modalContent")
+        expect(modal).to_contain_text(item["instructions_en"])
+        expect(modal).not_to_contain_text("measurements and strength unverified")
+        expect(modal.locator(".quality-info a")).to_have_attribute("href", item["review_url"])
+        page.evaluate("lang='ru'; displayRecipe(activeRecipe)")
+        expect(modal).to_contain_text(item["instructions_ru"])
+        page.evaluate("closeModal(); lang='en'")

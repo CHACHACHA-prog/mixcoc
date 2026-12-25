@@ -1,0 +1,878 @@
+[
+  {
+    "slug": "gdd-poets-dream",
+    "review_url": "https://github.com/luishenriquemtm/global-drinks-database/blob/fe253ecc5c5bbc4610678afab1a61b5be45e1f85/database-drinks.csv#L15",
+    "review_note": "2026-12-25 · Сверка с GDD, строка 15. Марки заменены категориями MixLab.",
+    "instructions_ru": "Начни с сухого вермута, добавь бенедиктин и джин London Dry. Перемешай со льдом в смесительном стакане. Процеди через стрейнер и мелкое сито в охлаждённое купе. Выжми масла из цедры лимона над бокалом и укрась ею напиток.",
+    "instructions_en": "Pour dry vermouth first, then Bénédictine and London dry gin. Stir with ice in a mixing glass. Double-strain into a chilled coupe. Twist a strip of lemon peel over the drink and use it as garnish.",
+    "checked_on": "2026-12-25",
+    "expected_parts": [
+      [
+        "Gin",
+        30.0,
+        "ml",
+        false
+      ],
+      [
+        "Benedictine",
+        22.5,
+        "ml",
+        false
+      ],
+      [
+        "Dry vermouth",
+        30.0,
+        "ml",
+        false
+      ]
+    ],
+    "before": {
+      "review_note": "Автоматическая сверка с выгрузкой Global Drinks Database. Название, обязательные компоненты после сопоставления с категориями, количества и единицы совпали. Техника приготовления адаптирована.",
+      "review_url": null,
+      "instructions_ru": "Перемешивай со льдом 20 секунд и процеди в охлаждённый бокал купе.",
+      "instructions_en": "Stir with ice and strain in a chilled glass. Serve in a Coupe glass.",
+      "verification_status": "unverified"
+    },
+    "verification_status": "reviewed"
+  },
+  {
+    "slug": "gdd-martinez-diffords-recipe",
+    "review_url": "https://github.com/luishenriquemtm/global-drinks-database/blob/fe253ecc5c5bbc4610678afab1a61b5be45e1f85/database-drinks.csv#L17",
+    "review_note": "2026-12-25 · Сверка с GDD, строка 17. Марки заменены категориями MixLab.",
+    "instructions_ru": "Соедини оба вермута с женевером и кюрасао, добавь биттер. Перемешай со льдом в смесительном стакане. Процеди в охлаждённое купе. Выжми масла из цедры апельсина над бокалом и укрась ею напиток.",
+    "instructions_en": "Combine both vermouths with genever and curaçao, then add bitters. Stir with ice in a mixing glass. Strain into a chilled coupe. Twist a strip of orange peel over the drink and use it as garnish.",
+    "checked_on": "2026-12-25",
+    "expected_parts": [
+      [
+        "Oude genever",
+        60.0,
+        "ml",
+        false
+      ],
+      [
+        "Sweet vermouth",
+        22.5,
+        "ml",
+        false
+      ],
+      [
+        "Dry vermouth",
+        7.5,
+        "ml",
+        false
+      ],
+      [
+        "Dry Curacao",
+        5.0,
+        "ml",
+        false
+      ],
+      [
+        "Angostura bitters",
+        1.0,
+        "dash",
+        false
+      ]
+    ],
+    "before": {
+      "review_note": "Автоматическая сверка с выгрузкой Global Drinks Database. Название, обязательные компоненты после сопоставления с категориями, количества и единицы совпали. Техника приготовления адаптирована.",
+      "review_url": null,
+      "instructions_ru": "Перемешивай со льдом 20 секунд и процеди в охлаждённый бокал купе.",
+      "instructions_en": "Stir with ice and strain in a chilled glass. Serve in a Coupe glass.",
+      "verification_status": "unverified"
+    },
+    "verification_status": "reviewed"
+  },
+  {
+    "slug": "gdd-brown-derby",
+    "review_url": "https://github.com/luishenriquemtm/global-drinks-database/blob/fe253ecc5c5bbc4610678afab1a61b5be45e1f85/database-drinks.csv#L78",
+    "review_note": "2026-12-25 · Сверка с GDD, строка 78. Марки заменены категориями MixLab.",
+    "instructions_ru": "Размешай кленовый сироп в свежем соке розового грейпфрута и добавь бурбон. Встряхни со льдом в шейкере. Процеди через стрейнер и мелкое сито в охлаждённое купе. Выжми масла из цедры грейпфрута над бокалом и укрась ею напиток.",
+    "instructions_en": "Blend maple syrup into fresh pink grapefruit juice before adding bourbon. Shake with ice in a cocktail shaker. Double-strain into a chilled coupe. Twist a strip of grapefruit peel over the drink and use it as garnish.",
+    "checked_on": "2026-12-25",
+    "expected_parts": [
+      [
+        "Bourbon",
+        45.0,
+        "ml",
+        false
+      ],
+      [
+        "Grapefruit juice",
+        30.0,
+        "ml",
+        false
+      ],
+      [
+        "Maple syrup",
+        10.0,
+        "ml",
+        false
+      ]
+    ],
+    "before": {
+      "review_note": "Автоматическая сверка с выгрузкой Global Drinks Database. Название, обязательные компоненты после сопоставления с категориями, количества и единицы совпали. Техника приготовления адаптирована.",
+      "review_url": null,
+      "instructions_ru": "Встряхни со льдом 10–12 секунд и процеди в охлаждённый бокал купе.",
+      "instructions_en": "Shake with ice and strain in a chilled glass. Serve in a Coupe glass.",
+      "verification_status": "unverified"
+    },
+    "verification_status": "reviewed"
+  },
+  {
+    "slug": "gdd-preakness-manhattan",
+    "review_url": "https://github.com/luishenriquemtm/global-drinks-database/blob/fe253ecc5c5bbc4610678afab1a61b5be45e1f85/database-drinks.csv#L82",
+    "review_note": "2026-12-25 · Сверка с GDD, строка 82. Марки заменены категориями MixLab.",
+    "instructions_ru": "Соедини бурбон и коньяк с вермутом и бенедиктином, добавь биттер. Перемешай со льдом в смесительном стакане. Процеди через стрейнер и мелкое сито в охлаждённое купе. Выжми масла из цедры лимона над бокалом и укрась ею напиток.",
+    "instructions_en": "Mix bourbon and cognac with vermouth and Bénédictine, then add bitters. Stir with ice in a mixing glass. Double-strain into a chilled coupe. Twist a strip of lemon peel over the drink and use it as garnish.",
+    "checked_on": "2026-12-25",
+    "expected_parts": [
+      [
+        "Bourbon",
+        45.0,
+        "ml",
+        false
+      ],
+      [
+        "Cognac",
+        7.5,
+        "ml",
+        false
+      ],
+      [
+        "Benedictine",
+        15.0,
+        "ml",
+        false
+      ],
+      [
+        "Sweet vermouth",
+        15.0,
+        "ml",
+        false
+      ],
+      [
+        "Angostura bitters",
+        3.0,
+        "dash",
+        false
+      ]
+    ],
+    "before": {
+      "review_note": "Автоматическая сверка с выгрузкой Global Drinks Database. Название, обязательные компоненты после сопоставления с категориями, количества и единицы совпали. Техника приготовления адаптирована.",
+      "review_url": null,
+      "instructions_ru": "Перемешивай со льдом 20 секунд и процеди в охлаждённый бокал купе.",
+      "instructions_en": "Stir with ice and strain in a chilled glass. Serve in a Coupe glass.",
+      "verification_status": "unverified"
+    },
+    "verification_status": "reviewed"
+  },
+  {
+    "slug": "gdd-hi-falutin",
+    "review_url": "https://github.com/luishenriquemtm/global-drinks-database/blob/fe253ecc5c5bbc4610678afab1a61b5be45e1f85/database-drinks.csv#L86",
+    "review_note": "2026-12-25 · Сверка с GDD, строка 86. Марки заменены категориями MixLab.",
+    "instructions_ru": "К красному аперитиву на хинной коре добавь шведский пунш и бурбон. Перемешай со льдом в смесительном стакане. Процеди через стрейнер и мелкое сито в охлаждённое купе. Выжми масла из цедры лимона над бокалом и укрась ею напиток.",
+    "instructions_en": "Combine red quinquina with Swedish punsch and bourbon. Stir with ice in a mixing glass. Double-strain into a chilled coupe. Twist a strip of lemon peel over the drink and use it as garnish.",
+    "checked_on": "2026-12-25",
+    "expected_parts": [
+      [
+        "Bourbon",
+        45.0,
+        "ml",
+        false
+      ],
+      [
+        "Swedish Punsch",
+        30.0,
+        "ml",
+        false
+      ],
+      [
+        "Red quinquina",
+        30.0,
+        "ml",
+        false
+      ]
+    ],
+    "before": {
+      "review_note": "Автоматическая сверка с выгрузкой Global Drinks Database. Название, обязательные компоненты после сопоставления с категориями, количества и единицы совпали. Техника приготовления адаптирована.",
+      "review_url": null,
+      "instructions_ru": "Перемешивай со льдом 20 секунд и процеди в охлаждённый бокал купе.",
+      "instructions_en": "Stir with ice and strain in a chilled glass. Serve in a Coupe glass.",
+      "verification_status": "unverified"
+    },
+    "verification_status": "reviewed"
+  },
+  {
+    "slug": "gdd-ford-cocktail",
+    "review_url": "https://github.com/luishenriquemtm/global-drinks-database/blob/fe253ecc5c5bbc4610678afab1a61b5be45e1f85/database-drinks.csv#L99",
+    "review_note": "2026-12-25 · Сверка с GDD, строка 99. Марки заменены категориями MixLab.",
+    "instructions_ru": "Добавь к джину Old Tom и вермуту бенедиктин, апельсиновый биттер и солевой раствор. Перемешай со льдом в смесительном стакане. Процеди через стрейнер и мелкое сито в охлаждённое купе. Выжми масла из цедры апельсина над бокалом и укрась ею напиток.",
+    "instructions_en": "Combine Old Tom gin and vermouth with Bénédictine, orange bitters and saline. Stir with ice in a mixing glass. Double-strain into a chilled coupe. Twist a strip of orange peel over the drink and use it as garnish.",
+    "checked_on": "2026-12-25",
+    "expected_parts": [
+      [
+        "Old Tom gin",
+        45.0,
+        "ml",
+        false
+      ],
+      [
+        "Dry vermouth",
+        45.0,
+        "ml",
+        false
+      ],
+      [
+        "Benedictine",
+        10.0,
+        "ml",
+        false
+      ],
+      [
+        "Orange bitters",
+        2.0,
+        "dash",
+        false
+      ],
+      [
+        "Saline 20%",
+        2.0,
+        "drop",
+        false
+      ]
+    ],
+    "before": {
+      "review_note": "Автоматическая сверка с выгрузкой Global Drinks Database. Название, обязательные компоненты после сопоставления с категориями, количества и единицы совпали. Техника приготовления адаптирована.",
+      "review_url": null,
+      "instructions_ru": "Перемешивай со льдом 20 секунд и процеди в охлаждённый бокал купе.",
+      "instructions_en": "Stir with ice and strain in a chilled glass. Serve in a Coupe glass.",
+      "verification_status": "unverified"
+    },
+    "verification_status": "reviewed"
+  },
+  {
+    "slug": "gdd-blood-and-sand-classic-formula",
+    "review_url": "https://github.com/luishenriquemtm/global-drinks-database/blob/fe253ecc5c5bbc4610678afab1a61b5be45e1f85/database-drinks.csv#L108",
+    "review_note": "2026-12-25 · Сверка с GDD, строка 108. Марки заменены категориями MixLab.",
+    "instructions_ru": "К свежему апельсиновому соку добавь вишнёвый ликёр, вермут и скотч. Встряхни со льдом в шейкере. Процеди через стрейнер и мелкое сито в охлаждённое купе. Выжми масла из цедры апельсина над бокалом и укрась ею напиток.",
+    "instructions_en": "Add cherry liqueur, vermouth and Scotch to freshly squeezed orange juice. Shake with ice in a cocktail shaker. Double-strain into a chilled coupe. Twist a strip of orange peel over the drink and use it as garnish.",
+    "checked_on": "2026-12-25",
+    "expected_parts": [
+      [
+        "Blended Scotch whisky",
+        22.5,
+        "ml",
+        false
+      ],
+      [
+        "Cherry liqueur",
+        22.5,
+        "ml",
+        false
+      ],
+      [
+        "Sweet vermouth",
+        22.5,
+        "ml",
+        false
+      ],
+      [
+        "Orange juice",
+        22.5,
+        "ml",
+        false
+      ]
+    ],
+    "before": {
+      "review_note": "Автоматическая сверка с выгрузкой Global Drinks Database. Название, обязательные компоненты после сопоставления с категориями, количества и единицы совпали. Техника приготовления адаптирована.",
+      "review_url": null,
+      "instructions_ru": "Встряхни со льдом 10–12 секунд и процеди в охлаждённый бокал купе.",
+      "instructions_en": "Shake with ice and strain in a chilled glass. Serve in a Coupe glass.",
+      "verification_status": "unverified"
+    },
+    "verification_status": "reviewed"
+  },
+  {
+    "slug": "gdd-when-the-smoke-cleared",
+    "review_url": "https://github.com/luishenriquemtm/global-drinks-database/blob/fe253ecc5c5bbc4610678afab1a61b5be45e1f85/database-drinks.csv#L127",
+    "review_note": "2026-12-25 · Сверка с GDD, строка 127. Марки заменены категориями MixLab. Вместо Aperitivo Luxardo используется Aperol.",
+    "instructions_ru": "Смешай соки и имбирный сироп с аперитивом, мескалем и солевым раствором. Встряхни со льдом в шейкере. Процеди через стрейнер и мелкое сито в охлаждённое купе. Укрась шпажкой с засахаренным имбирём.",
+    "instructions_en": "Combine the juices and ginger syrup with aperitivo, mezcal and saline. Shake with ice in a cocktail shaker. Double-strain into a chilled coupe. Finish with candied ginger on a pick.",
+    "checked_on": "2026-12-25",
+    "expected_parts": [
+      [
+        "Mezcal",
+        45.0,
+        "ml",
+        false
+      ],
+      [
+        "Aperol",
+        15.0,
+        "ml",
+        false
+      ],
+      [
+        "Ginger syrup",
+        7.5,
+        "ml",
+        false
+      ],
+      [
+        "Lime juice",
+        22.5,
+        "ml",
+        false
+      ],
+      [
+        "Pineapple juice",
+        22.5,
+        "ml",
+        false
+      ],
+      [
+        "Saline 20%",
+        2.0,
+        "drop",
+        false
+      ]
+    ],
+    "before": {
+      "review_note": "Автоматическая сверка с выгрузкой Global Drinks Database. Название, обязательные компоненты после сопоставления с категориями, количества и единицы совпали. Техника приготовления адаптирована.",
+      "review_url": null,
+      "instructions_ru": "Встряхни со льдом 10–12 секунд и процеди в охлаждённый бокал купе.",
+      "instructions_en": "Shake with ice and strain in a chilled glass. Serve in a Coupe glass.",
+      "verification_status": "unverified"
+    },
+    "verification_status": "reviewed"
+  },
+  {
+    "slug": "gdd-bamboo-diffords-perfect-recipe",
+    "review_url": "https://github.com/luishenriquemtm/global-drinks-database/blob/fe253ecc5c5bbc4610678afab1a61b5be45e1f85/database-drinks.csv#L129",
+    "review_note": "2026-12-25 · Сверка с GDD, строка 129. Марки заменены категориями MixLab.",
+    "instructions_ru": "К хересу фино добавь три вида вермута и апельсиновый биттер. Перемешай со льдом в смесительном стакане. Процеди через стрейнер и мелкое сито в охлаждённое купе. Выжми масла из цедры апельсина над бокалом и укрась ею напиток.",
+    "instructions_en": "Add the three vermouths and orange bitters to fino sherry. Stir with ice in a mixing glass. Double-strain into a chilled coupe. Twist a strip of orange peel over the drink and use it as garnish.",
+    "checked_on": "2026-12-25",
+    "expected_parts": [
+      [
+        "Fino sherry",
+        45.0,
+        "ml",
+        false
+      ],
+      [
+        "Dry vermouth",
+        15.0,
+        "ml",
+        false
+      ],
+      [
+        "Bianco vermouth",
+        15.0,
+        "ml",
+        false
+      ],
+      [
+        "Sweet vermouth",
+        15.0,
+        "ml",
+        false
+      ],
+      [
+        "Orange bitters",
+        1.0,
+        "dash",
+        false
+      ]
+    ],
+    "before": {
+      "review_note": "Автоматическая сверка с выгрузкой Global Drinks Database. Название, обязательные компоненты после сопоставления с категориями, количества и единицы совпали. Техника приготовления адаптирована.",
+      "review_url": null,
+      "instructions_ru": "Перемешивай со льдом 20 секунд и процеди в охлаждённый бокал купе.",
+      "instructions_en": "Stir with ice and strain in a chilled glass. Serve in a Coupe glass.",
+      "verification_status": "unverified"
+    },
+    "verification_status": "reviewed"
+  },
+  {
+    "slug": "gdd-twentieth-century",
+    "review_url": "https://github.com/luishenriquemtm/global-drinks-database/blob/fe253ecc5c5bbc4610678afab1a61b5be45e1f85/database-drinks.csv#L131",
+    "review_note": "2026-12-25 · Сверка с GDD, строка 131. Марки заменены категориями MixLab.",
+    "instructions_ru": "Смешай свежий лимонный сок с джином, Americano bianco, белым какао-ликёром и солевым раствором. Встряхни со льдом в шейкере. Процеди через стрейнер и мелкое сито в охлаждённое купе. Выжми масла из цедры лимона над бокалом и укрась ею напиток.",
+    "instructions_en": "Combine fresh lemon juice with gin, Americano bianco, white crème de cacao and saline. Shake with ice in a cocktail shaker. Double-strain into a chilled coupe. Twist a strip of lemon peel over the drink and use it as garnish.",
+    "checked_on": "2026-12-25",
+    "expected_parts": [
+      [
+        "Gin",
+        40.0,
+        "ml",
+        false
+      ],
+      [
+        "Crème de Cacao white",
+        20.0,
+        "ml",
+        false
+      ],
+      [
+        "Americano bianco",
+        20.0,
+        "ml",
+        false
+      ],
+      [
+        "Lemon juice",
+        20.0,
+        "ml",
+        false
+      ],
+      [
+        "Saline 20%",
+        3.0,
+        "drop",
+        false
+      ]
+    ],
+    "before": {
+      "review_note": "Автоматическая сверка с выгрузкой Global Drinks Database. Название, обязательные компоненты после сопоставления с категориями, количества и единицы совпали. Техника приготовления адаптирована.",
+      "review_url": null,
+      "instructions_ru": "Встряхни со льдом 10–12 секунд и процеди в охлаждённый бокал купе.",
+      "instructions_en": "Shake with ice and strain in a chilled glass. Serve in a Coupe glass.",
+      "verification_status": "unverified"
+    },
+    "verification_status": "reviewed"
+  },
+  {
+    "slug": "gdd-20th-century-cocktail",
+    "review_url": "https://github.com/luishenriquemtm/global-drinks-database/blob/fe253ecc5c5bbc4610678afab1a61b5be45e1f85/database-drinks.csv#L142",
+    "review_note": "2026-12-25 · Сверка с GDD, строка 142. Марки заменены категориями MixLab.",
+    "instructions_ru": "Соедини джин с белым какао-ликёром и Americano bianco, добавь свежий лимонный сок. Встряхни со льдом в шейкере. Процеди через стрейнер и мелкое сито в охлаждённое купе. Выжми масла из цедры апельсина над бокалом и укрась ею напиток.",
+    "instructions_en": "Combine gin, white crème de cacao and Americano bianco, then add fresh lemon juice. Shake with ice in a cocktail shaker. Double-strain into a chilled coupe. Twist a strip of orange peel over the drink and use it as garnish.",
+    "checked_on": "2026-12-25",
+    "expected_parts": [
+      [
+        "Gin",
+        50.0,
+        "ml",
+        false
+      ],
+      [
+        "Crème de Cacao white",
+        30.0,
+        "ml",
+        false
+      ],
+      [
+        "Americano bianco",
+        30.0,
+        "ml",
+        false
+      ],
+      [
+        "Lemon juice",
+        10.0,
+        "ml",
+        false
+      ]
+    ],
+    "before": {
+      "review_note": "Автоматическая сверка с выгрузкой Global Drinks Database. Название, обязательные компоненты после сопоставления с категориями, количества и единицы совпали. Техника приготовления адаптирована.",
+      "review_url": null,
+      "instructions_ru": "Встряхни со льдом 10–12 секунд и процеди в охлаждённый бокал купе.",
+      "instructions_en": "Shake with ice and strain in a chilled glass. Serve in a Coupe glass.",
+      "verification_status": "unverified"
+    },
+    "verification_status": "reviewed"
+  },
+  {
+    "slug": "gdd-white-rob-roy",
+    "review_url": "https://github.com/luishenriquemtm/global-drinks-database/blob/fe253ecc5c5bbc4610678afab1a61b5be45e1f85/database-drinks.csv#L155",
+    "review_note": "2026-12-25 · Сверка с GDD, строка 155. Марки заменены категориями MixLab.",
+    "instructions_ru": "Влей скотч и белый вермут, добавь биттер Пишо. Перемешай со льдом в смесительном стакане. Процеди через стрейнер и мелкое сито в охлаждённое купе. Добавь вишню на шпажке.",
+    "instructions_en": "Pour Scotch and bianco vermouth together and add Peychaud’s bitters. Stir with ice in a mixing glass. Double-strain into a chilled coupe. Add a cherry on a pick.",
+    "checked_on": "2026-12-25",
+    "expected_parts": [
+      [
+        "Blended Scotch whisky",
+        50.0,
+        "ml",
+        false
+      ],
+      [
+        "Bianco vermouth",
+        30.0,
+        "ml",
+        false
+      ],
+      [
+        "Peychaud bitters",
+        1.0,
+        "dash",
+        false
+      ]
+    ],
+    "before": {
+      "review_note": "Автоматическая сверка с выгрузкой Global Drinks Database. Название, обязательные компоненты после сопоставления с категориями, количества и единицы совпали. Техника приготовления адаптирована.",
+      "review_url": null,
+      "instructions_ru": "Перемешивай со льдом 20 секунд и процеди в охлаждённый бокал купе.",
+      "instructions_en": "Stir with ice and strain in a chilled glass. Serve in a Coupe glass.",
+      "verification_status": "unverified"
+    },
+    "verification_status": "reviewed"
+  },
+  {
+    "slug": "gdd-chauncey",
+    "review_url": "https://github.com/luishenriquemtm/global-drinks-database/blob/fe253ecc5c5bbc4610678afab1a61b5be45e1f85/database-drinks.csv#L162",
+    "review_note": "2026-12-25 · Сверка с GDD, строка 162. Марки заменены категориями MixLab. В источнике ржаной виски 50% об., в расчёте используется диапазон категории.",
+    "instructions_ru": "К джину Old Tom, ржаному виски и коньяку добавь сладкий вермут и биттер. Перемешай со льдом в смесительном стакане. Процеди через стрейнер и мелкое сито в охлаждённое купе. Выжми масла из цедры лимона над бокалом и укрась ею напиток.",
+    "instructions_en": "Add sweet vermouth and bitters to Old Tom gin, rye and cognac. Stir with ice in a mixing glass. Double-strain into a chilled coupe. Twist a strip of lemon peel over the drink and use it as garnish.",
+    "checked_on": "2026-12-25",
+    "expected_parts": [
+      [
+        "Old Tom gin",
+        22.5,
+        "ml",
+        false
+      ],
+      [
+        "Rye whiskey",
+        22.5,
+        "ml",
+        false
+      ],
+      [
+        "Sweet vermouth",
+        22.5,
+        "ml",
+        false
+      ],
+      [
+        "Cognac",
+        22.5,
+        "ml",
+        false
+      ],
+      [
+        "Orange bitters",
+        1.0,
+        "dash",
+        false
+      ]
+    ],
+    "before": {
+      "review_note": "Автоматическая сверка с выгрузкой Global Drinks Database. Название, обязательные компоненты после сопоставления с категориями, количества и единицы совпали. Техника приготовления адаптирована.",
+      "review_url": null,
+      "instructions_ru": "Перемешивай со льдом 20 секунд и процеди в охлаждённый бокал купе.",
+      "instructions_en": "Stir with ice and strain in a chilled glass. Serve in a Coupe glass.",
+      "verification_status": "unverified"
+    },
+    "verification_status": "reviewed"
+  },
+  {
+    "slug": "gdd-the-slope",
+    "review_url": "https://github.com/luishenriquemtm/global-drinks-database/blob/fe253ecc5c5bbc4610678afab1a61b5be45e1f85/database-drinks.csv#L163",
+    "review_note": "2026-12-25 · Сверка с GDD, строка 163. Марки заменены категориями MixLab. В источнике ржаной виски 50% об., в расчёте используется диапазон категории.",
+    "instructions_ru": "Смешай ржаной виски, Punt e Mes и абрикосовый ликёр, затем добавь биттер. Перемешай со льдом в смесительном стакане. Процеди через стрейнер и мелкое сито в охлаждённое купе. Укрась курагой или коктейльной вишней.",
+    "instructions_en": "Combine rye, Punt e Mes and apricot liqueur, then add bitters. Stir with ice in a mixing glass. Double-strain into a chilled coupe. Finish with a dried apricot or a cocktail cherry.",
+    "checked_on": "2026-12-25",
+    "expected_parts": [
+      [
+        "Rye whiskey",
+        60.0,
+        "ml",
+        false
+      ],
+      [
+        "Punt e Mes",
+        20.0,
+        "ml",
+        false
+      ],
+      [
+        "Apricot brandy",
+        10.0,
+        "ml",
+        false
+      ],
+      [
+        "Angostura bitters",
+        1.0,
+        "dash",
+        false
+      ]
+    ],
+    "before": {
+      "review_note": "Автоматическая сверка с выгрузкой Global Drinks Database. Название, обязательные компоненты после сопоставления с категориями, количества и единицы совпали. Техника приготовления адаптирована.",
+      "review_url": null,
+      "instructions_ru": "Перемешивай со льдом 20 секунд и процеди в охлаждённый бокал купе.",
+      "instructions_en": "Stir with ice and strain in a chilled glass. Serve in a Coupe glass.",
+      "verification_status": "unverified"
+    },
+    "verification_status": "reviewed"
+  },
+  {
+    "slug": "gdd-californie-palace",
+    "review_url": "https://github.com/luishenriquemtm/global-drinks-database/blob/fe253ecc5c5bbc4610678afab1a61b5be45e1f85/database-drinks.csv#L173",
+    "review_note": "2026-12-25 · Сверка с GDD, строка 173. Марки заменены категориями MixLab.",
+    "instructions_ru": "К вермуту и джину добавь мараскино, зелёный шартрёз и биттер. Перемешай со льдом в смесительном стакане. Процеди через стрейнер и мелкое сито в охлаждённое купе. Закрепи дольку ананаса на краю бокала.",
+    "instructions_en": "Add maraschino, green Chartreuse and bitters to vermouth and gin. Stir with ice in a mixing glass. Double-strain into a chilled coupe. Set a pineapple wedge on the rim.",
+    "checked_on": "2026-12-25",
+    "expected_parts": [
+      [
+        "Dry vermouth",
+        40.0,
+        "ml",
+        false
+      ],
+      [
+        "Gin",
+        20.0,
+        "ml",
+        false
+      ],
+      [
+        "Maraschino liqueur",
+        20.0,
+        "ml",
+        false
+      ],
+      [
+        "Green Chartreuse",
+        10.0,
+        "ml",
+        false
+      ],
+      [
+        "Daiquiri bitters",
+        6.0,
+        "drop",
+        false
+      ]
+    ],
+    "before": {
+      "review_note": "Автоматическая сверка с выгрузкой Global Drinks Database. Название, обязательные компоненты после сопоставления с категориями, количества и единицы совпали. Техника приготовления адаптирована.",
+      "review_url": null,
+      "instructions_ru": "Перемешивай со льдом 20 секунд и процеди в охлаждённый бокал купе.",
+      "instructions_en": "Stir with ice and strain in a chilled glass. Serve in a Coupe glass.",
+      "verification_status": "unverified"
+    },
+    "verification_status": "reviewed"
+  },
+  {
+    "slug": "gdd-anchorage",
+    "review_url": "https://github.com/luishenriquemtm/global-drinks-database/blob/fe253ecc5c5bbc4610678afab1a61b5be45e1f85/database-drinks.csv#L175",
+    "review_note": "2026-12-25 · Сверка с GDD, строка 175. Марки заменены категориями MixLab.",
+    "instructions_ru": "Соедини джин с фино и жёлтым шартрёзом, добавь апельсиновый биттер. Перемешай со льдом в смесительном стакане. Процеди через стрейнер и мелкое сито в охлаждённое купе. Выжми масла из цедры лимона над бокалом и укрась ею напиток.",
+    "instructions_en": "Combine gin, fino and yellow Chartreuse, then add orange bitters. Stir with ice in a mixing glass. Double-strain into a chilled coupe. Twist a strip of lemon peel over the drink and use it as garnish.",
+    "checked_on": "2026-12-25",
+    "expected_parts": [
+      [
+        "Gin",
+        60.0,
+        "ml",
+        false
+      ],
+      [
+        "Fino sherry",
+        15.0,
+        "ml",
+        false
+      ],
+      [
+        "Yellow Chartreuse",
+        15.0,
+        "ml",
+        false
+      ],
+      [
+        "Orange bitters",
+        1.0,
+        "dash",
+        false
+      ]
+    ],
+    "before": {
+      "review_note": "Автоматическая сверка с выгрузкой Global Drinks Database. Название, обязательные компоненты после сопоставления с категориями, количества и единицы совпали. Техника приготовления адаптирована.",
+      "review_url": null,
+      "instructions_ru": "Перемешивай со льдом 20 секунд и процеди в охлаждённый бокал купе.",
+      "instructions_en": "Stir with ice and strain in a chilled glass. Serve in a Coupe glass.",
+      "verification_status": "unverified"
+    },
+    "verification_status": "reviewed"
+  },
+  {
+    "slug": "gdd-bonapartes-manhattan",
+    "review_url": "https://github.com/luishenriquemtm/global-drinks-database/blob/fe253ecc5c5bbc4610678afab1a61b5be45e1f85/database-drinks.csv#L192",
+    "review_note": "2026-12-25 · Сверка с GDD, строка 192. Марки заменены категориями MixLab. Из вариантов амаро выбран Averna. В источнике ржаной виски 50% об., в расчёте используется диапазон категории.",
+    "instructions_ru": "К ржаному виски добавь сладкий вермут, мандариновый ликёр и амаро. Перемешай со льдом в смесительном стакане. Процеди через стрейнер и мелкое сито в охлаждённое купе. Добавь вишню мараскино.",
+    "instructions_en": "Add sweet vermouth, mandarin liqueur and amaro to rye. Stir with ice in a mixing glass. Double-strain into a chilled coupe. Finish with a maraschino cherry.",
+    "checked_on": "2026-12-25",
+    "expected_parts": [
+      [
+        "Rye whiskey",
+        45.0,
+        "ml",
+        false
+      ],
+      [
+        "Sweet vermouth",
+        15.0,
+        "ml",
+        false
+      ],
+      [
+        "Mandarine Napoleon",
+        10.0,
+        "ml",
+        false
+      ],
+      [
+        "Averna",
+        5.0,
+        "ml",
+        false
+      ]
+    ],
+    "before": {
+      "review_note": "Автоматическая сверка с выгрузкой Global Drinks Database. Название, обязательные компоненты после сопоставления с категориями, количества и единицы совпали. Техника приготовления адаптирована.",
+      "review_url": null,
+      "instructions_ru": "Перемешивай со льдом 20 секунд и процеди в охлаждённый бокал купе.",
+      "instructions_en": "Stir with ice and strain in a chilled glass. Serve in a Coupe glass.",
+      "verification_status": "unverified"
+    },
+    "verification_status": "reviewed"
+  },
+  {
+    "slug": "gdd-la-perla",
+    "review_url": "https://github.com/luishenriquemtm/global-drinks-database/blob/fe253ecc5c5bbc4610678afab1a61b5be45e1f85/database-drinks.csv#L220",
+    "review_note": "2026-12-25 · Сверка с GDD, строка 220. Марки заменены категориями MixLab.",
+    "instructions_ru": "Смешай текилу репосадо с мансанильей и грушевым ликёром. Перемешай со льдом в смесительном стакане. Процеди через стрейнер и мелкое сито в охлаждённое купе. Выжми масла из цедры лимона над бокалом и укрась ею напиток.",
+    "instructions_en": "Combine reposado tequila with manzanilla sherry and pear liqueur. Stir with ice in a mixing glass. Double-strain into a chilled coupe. Twist a strip of lemon peel over the drink and use it as garnish.",
+    "checked_on": "2026-12-25",
+    "expected_parts": [
+      [
+        "Tequila reposado",
+        45.0,
+        "ml",
+        false
+      ],
+      [
+        "Manzanilla",
+        45.0,
+        "ml",
+        false
+      ],
+      [
+        "Pear liqueur",
+        22.5,
+        "ml",
+        false
+      ]
+    ],
+    "before": {
+      "review_note": "Автоматическая сверка с выгрузкой Global Drinks Database. Название, обязательные компоненты после сопоставления с категориями, количества и единицы совпали. Техника приготовления адаптирована.",
+      "review_url": null,
+      "instructions_ru": "Перемешивай со льдом 20 секунд и процеди в охлаждённый бокал купе.",
+      "instructions_en": "Stir with ice and strain in a chilled glass. Serve in a Coupe glass.",
+      "verification_status": "unverified"
+    },
+    "verification_status": "reviewed"
+  },
+  {
+    "slug": "gdd-jerezana",
+    "review_url": "https://github.com/luishenriquemtm/global-drinks-database/blob/fe253ecc5c5bbc4610678afab1a61b5be45e1f85/database-drinks.csv#L244",
+    "review_note": "2026-12-25 · Сверка с GDD, строка 244. Марки заменены категориями MixLab.",
+    "instructions_ru": "Смешай оба хереса и оба вермута с ванильным сиропом и биттером. Перемешай со льдом в смесительном стакане. Процеди через стрейнер и мелкое сито в охлаждённое купе. Выжми масла из цедры апельсина над бокалом и укрась ею напиток.",
+    "instructions_en": "Combine both sherries and both vermouths with vanilla syrup and bitters. Stir with ice in a mixing glass. Double-strain into a chilled coupe. Twist a strip of orange peel over the drink and use it as garnish.",
+    "checked_on": "2026-12-25",
+    "expected_parts": [
+      [
+        "Manzanilla",
+        25.0,
+        "ml",
+        false
+      ],
+      [
+        "Amontillado",
+        25.0,
+        "ml",
+        false
+      ],
+      [
+        "Sweet vermouth",
+        12.5,
+        "ml",
+        false
+      ],
+      [
+        "Dry vermouth",
+        12.5,
+        "ml",
+        false
+      ],
+      [
+        "Vanilla syrup",
+        10.0,
+        "ml",
+        false
+      ],
+      [
+        "Orange bitters",
+        6.0,
+        "dash",
+        false
+      ]
+    ],
+    "before": {
+      "review_note": "Автоматическая сверка с выгрузкой Global Drinks Database. Название, обязательные компоненты после сопоставления с категориями, количества и единицы совпали. Техника приготовления адаптирована.",
+      "review_url": null,
+      "instructions_ru": "Перемешивай со льдом 20 секунд и процеди в охлаждённый бокал купе.",
+      "instructions_en": "Stir with ice and strain in a chilled glass. Serve in a Coupe glass.",
+      "verification_status": "unverified"
+    },
+    "verification_status": "reviewed"
+  },
+  {
+    "slug": "gdd-special-brew-martini",
+    "review_url": "https://github.com/luishenriquemtm/global-drinks-database/blob/fe253ecc5c5bbc4610678afab1a61b5be45e1f85/database-drinks.csv#L251",
+    "review_note": "2026-12-25 · Сверка с GDD, строка 251. Марки заменены категориями MixLab.",
+    "instructions_ru": "Соедини водку, красный аперитив на хинной коре и саке, добавь абсент. Перемешай со льдом в смесительном стакане. Процеди через стрейнер и мелкое сито в охлаждённое купе. Выжми масла из цедры лимона над бокалом и укрась ею напиток.",
+    "instructions_en": "Combine vodka, red quinquina and sake, then add absinthe. Stir with ice in a mixing glass. Double-strain into a chilled coupe. Twist a strip of lemon peel over the drink and use it as garnish.",
+    "checked_on": "2026-12-25",
+    "expected_parts": [
+      [
+        "Vodka",
+        37.5,
+        "ml",
+        false
+      ],
+      [
+        "Red quinquina",
+        37.5,
+        "ml",
+        false
+      ],
+      [
+        "Sake",
+        37.5,
+        "ml",
+        false
+      ],
+      [
+        "Absinthe",
+        1.0,
+        "dash",
+        false
+      ]
+    ],
+    "before": {
+      "review_note": "Автоматическая сверка с выгрузкой Global Drinks Database. Название, обязательные компоненты после сопоставления с категориями, количества и единицы совпали. Техника приготовления адаптирована.",
+      "review_url": null,
+      "instructions_ru": "Перемешивай со льдом 20 секунд и процеди в охлаждённый бокал купе.",
+      "instructions_en": "Stir with ice and strain in a chilled glass. Serve in a Coupe glass.",
+      "verification_status": "unverified"
+    },
+    "verification_status": "reviewed"
+  }
+]

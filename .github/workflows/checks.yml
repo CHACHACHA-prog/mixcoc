@@ -16,6 +16,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
+      - run: python scripts/review_batch.py
       - run: node scripts/smoke.mjs
       - run: node --test scripts/party.test.mjs
       - run: python -m pip install playwright==1.58.2
@@ -50,3 +51,11 @@ jobs:
         env:
           PGPASSWORD: test-only
         run: psql -h postgres -U postgres -v ON_ERROR_STOP=1 -f scripts/shared-party.test.sql
+
+      - name: Test editorial changes and rollback
+        env:
+          PGPASSWORD: test-only
+        run: |
+          apt-get update && apt-get install -y python3
+          python3 scripts/review_test.py > /tmp/review-test.sql
+          psql -h postgres -U postgres -v ON_ERROR_STOP=1 -f /tmp/review-test.sql
