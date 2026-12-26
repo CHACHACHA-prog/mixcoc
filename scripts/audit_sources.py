@@ -17,12 +17,17 @@ def published_recipes():
     app = (ROOT.parent / "app.js").read_text()
     url, key = [re.search(r"const SUPABASE_" + field + r"\s*=\s*'([^']+)'", app)[1]
                 for field in ("URL", "KEY")]
-    fields = ("slug,method,glassware,instructions_ru,instructions_en,"
-              "recipe_ingredients(sort_order,amount,unit,is_optional,ingredients(name_en))")
-    for start in range(0, 2300, 250):
+    fields = ("slug,name_ru,name_en,method,glassware,instructions_ru,instructions_en,"
+              "recipe_ingredients(sort_order,amount,unit,is_optional,ingredients(name_en,name_ru))")
+    start = 0
+    while True:
         query = f"recipes?is_published=eq.true&select={fields}&order=slug&limit=250&offset={start}"
         with urlopen(Request(url + "/rest/v1/" + query, headers={"apikey": key}), timeout=40) as response:
-            yield from json.load(response)
+            page = json.load(response)
+        if not page:
+            break
+        yield from page
+        start += len(page)
 
 
 def audit(snapshot, recipes):
