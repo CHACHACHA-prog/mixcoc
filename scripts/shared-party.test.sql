@@ -12,7 +12,7 @@ insert into auth.users values
   ('10000000-0000-4000-8000-000000000001'),
   ('10000000-0000-4000-8000-000000000002');
 
-\ir ../supabase/migrations/20261227000000_mixlab_shared_party.sql
+\ir ../supabase/migrations/20261226001253_mixlab_shared_party.sql
 
 do $$
 begin
