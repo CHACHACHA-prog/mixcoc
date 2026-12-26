@@ -129,3 +129,26 @@ with sync_playwright() as playwright:
         page.evaluate("lang='ru'; displayRecipe(activeRecipe)")
         expect(modal).to_contain_text(item["instructions_ru"])
         page.evaluate("closeModal(); lang='en'")
+
+    # R02/R03. Render each changed card in both languages, including its comparison link.
+    from catalog_patch import validate
+    page.evaluate("""items => {
+      const modal = document.getElementById('modalContent');
+      for (const item of items) {
+        data.push({...baseCatalog[0], id:item.slug, verified:item.verification_status});
+        detailCache.set(item.slug, {...item, parts: []});
+        for (const locale of ['ru','en']) {
+          lang = locale;
+          displayRecipe(item.slug);
+          if (!modal.textContent.includes(item['instructions_'+locale])) throw Error(item.slug);
+          if (item.slug.startsWith('gdd-')) {
+            const quality = modal.querySelector('.quality-info');
+            if (quality.querySelector('a').href !== item.review_url ||
+                !quality.textContent.includes(locale==='en'?'checked automatically':'Автоматическая сверка'))
+              throw Error('Review note: '+item.slug);
+          }
+        }
+        data.pop();
+        detailCache.delete(item.slug);
+      }
+    }""", validate())

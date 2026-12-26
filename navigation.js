@@ -70,7 +70,17 @@ function abvMarkup(details){
 }
 function formatAbv(x){return new Intl.NumberFormat(lang==='ru'?'ru-RU':'en-US',{maximumFractionDigits:1}).format(x.lo)+'–'+new Intl.NumberFormat(lang==='ru'?'ru-RU':'en-US',{maximumFractionDigits:1}).format(x.hi)+'%'}
 function updateAbv(v){const water=Math.max(0,Math.min(500,Number(v)||0)),x=abvRange(detailCache.get(activeRecipe)?.parts,water);if(x)document.getElementById('abvValue').textContent=formatAbv(x)}
-function reviewMarkup(d,details){const u=details?.review_url;return '<div class="quality-info">'+qualityBadge(d)+(details?.review_note?'<p class="muted">'+esc(details.review_note)+'</p>':'')+(typeof u==='string'&&/^https:\/\//.test(u)?'<a href="'+esc(u)+'" target="_blank" rel="noopener">'+partyText('Ссылка для сверки','Comparison source')+'</a>':'')+'</div>'}
+function localizedReviewNote(note){
+  if(lang!=='en'||!note)return note;
+  if(note==='2026-12-26 · GDD · Автоматическая сверка мер, техники и посуды. Состав требует ручной проверки.')
+    return '2026-12-26 · GDD · Measures, method and glassware checked automatically. Ingredients still need manual review.';
+  const matched='Автоматическая сверка с выгрузкой Global Drinks Database. Название, обязательные компоненты после сопоставления с категориями, количества и единицы совпали. Техника приготовления адаптирована.';
+  const summary='Automated comparison with Global Drinks Database matched the name, required ingredient categories, amounts and units. The method was adapted.';
+  if(note===matched)return summary;
+  if(note===matched+' Необязательные добавки из источника опущены.')return summary+' Optional extras were omitted.';
+  return note;
+}
+function reviewMarkup(d,details){const u=details?.review_url;return '<div class="quality-info">'+qualityBadge(d)+(details?.review_note?'<p class="muted">'+esc(localizedReviewNote(details.review_note))+'</p>':'')+(typeof u==='string'&&/^https:\/\//.test(u)?'<a href="'+esc(u)+'" target="_blank" rel="noopener">'+partyText('Ссылка для сверки','Comparison source')+'</a>':'')+'</div>'}
 
 window.addEventListener('keydown',event=>{
  if(event.key!=='Escape')return;
