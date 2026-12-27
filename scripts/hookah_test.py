@@ -25,8 +25,21 @@ with sync_playwright() as pw:
     assert 'DARKSIDE' in p.locator('#hookah article').first.inner_text()
     p.fill('#hk-query','виноград')
     assert 0 < p.locator('#hookah article').count() < n
-    p.select_option('#hk-brand','Al Fakher')
-    click('stock','Al Fakher/Original/Grape with Mint')
+    click('reset')
+    assert n == 99 and not p.evaluate("hookahData.items.some(x=>['Al Fakher','Adalya'].includes(x.brand))")
+    assert p.evaluate('hookahData.items.every(x=>hookahData.profileKeys(x).length)')
+    for key in p.evaluate('Object.keys(hookahData.profiles)'):
+        p.select_option('#hk-profile',key)
+        count = p.locator('#hookah article').count()
+        assert 0 < count < n
+        p.select_option('#hk-profile','')
+        p.select_option('#hk-order',key)
+        assert p.locator('#hookah article').count()==n
+        assert p.evaluate('''([key,count])=>Array.from(document.querySelectorAll('#hookah article')).every(
+            (el,i)=>Array.from(el.querySelectorAll('.hk-profiles span')).some(x=>x.textContent===hookahData.profiles[key][0])===(i<count))''',[key,count])
+    click('reset')
+    p.select_option('#hk-brand','DARKSIDE')
+    click('stock','DARKSIDE/Core/Grape Core')
     click('fav')
     click('mode','mix')
     click('taste','grape')
@@ -34,7 +47,7 @@ with sync_playwright() as pw:
     card = p.locator('#hookah article').first
     assert 'Не хватает одного' in card.inner_text()
     click('mode','all')
-    click('stock','Al Fakher/Original/Mint')
+    click('stock','Fumari//Mint Chocolate Chill')
     click('mode','mix')
     assert 'Всё есть' in card.inner_text()
     p.click('.hk-manual summary')
@@ -67,7 +80,17 @@ with sync_playwright() as pw:
     click('accept')
     click('mode','stock')
     assert not p.locator('#hookah article').count()
+    p.evaluate('''()=>{
+        const id='Al Fakher/Original/Mint';
+        localStorage.setItem('mixlab_hookah_v1_legacy',JSON.stringify({stock:[id],favorites:[id],
+          saved:[{a:id,b:'DARKSIDE/Core/Grape Core',percent:40}]}));
+        hookahSession('legacy');
+    }''')
+    click('accept')
+    assert p.locator('[data-id=stock]').inner_text().endswith('· 0')
+    click('mode','mix')
+    assert 'archived' in card.inner_text() or 'архив' in card.inner_text()
     p.click('a[href="#catalog"]')
     p.wait_for_selector('#hookah',state='hidden')
     assert not errors, errors
-    print('H01 OK')
+    print('H01/H02 OK')

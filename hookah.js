@@ -1,28 +1,29 @@
 // H01. Inventory, custom products and favorites stay on this browser, per account.
 (() => {
   const root=document.getElementById('hookah');
-  const {items,flavors,blends}=hookahData;
+  const {items,flavors,blends,profiles,profileKeys}=hookahData;
   const t=(ru,en)=>lang==='ru'?ru:en;
   const taste=k=>t(...flavors[k]);
   const strength=n=>[t('Любая крепость','Any strength'),t('Лёгкий','Light'),t('Средний','Medium'),t('Крепкий','Strong')][n];
   const norm=s=>s.trim().toLowerCase().replaceAll('ё','е');
   const aliases=new Map([
-    ['Al Fakher','аль фахер альфакер аль факер'],['Adalya','адалия адалья'],
     ['DARKSIDE','дарксайд дарк сайд'],['MustHave','мастхэв мастхев маст хэв'],
     ['Tangiers','танж танжирс'],['Starbuzz','старбаз старбазз'],['Fumari','фумари'],
     ['Nakhla','нахла'],['Serbetli','щербетли шербетли'],['Element','элемент']
   ]);
+  const profileName=k=>t(profiles[k][0],profiles[k][1]);
+  const visibleCount=set=>all().filter(x=>set.has(x.id)).length;
   function includesQuery(x){
-    const terms=norm([product(x),aliases.get(x.brand),...x.tags.flatMap(k=>flavors[k])].join(' '));
+    const terms=norm([product(x),aliases.get(x.brand),...x.tags.flatMap(k=>flavors[k]),...profileKeys(x).flatMap(k=>profiles[k].slice(0,2))].join(' '));
     return norm(query).split(/\s+/).every(token=>terms.includes(token));
   }
   const option=(value,label,selected)=>`<option value="${esc(value)}" ${selected===value?'selected':''}>${esc(label)}</option>`;
   const button=(action,label,pressed=false,id='')=>`<button type="button" class="chip" data-action="${action}" ${action==='fav'?'aria-label="'+t('В избранное','Favorite')+'"':''} data-id="${esc(id)}" aria-pressed="${pressed}">${esc(label)}</button>`;
   const product=x=>[x.brand,x.series,x.name].filter(Boolean).join(' · ');
-  let key,saved,stock,custom,favorites,warning=false,mode='all',wanted=[],query='',brand='',level=0,order='name',accepted=false;
+  let key,saved,stock,custom,favorites,warning=false,mode='all',wanted=[],query='',brand='',profile='',level=0,order='name',accepted=false;
   const all=()=>items.concat(custom);
   function reset(){
-    wanted=[];query='';brand='';level=0;order='name';
+    wanted=[];query='';brand='';profile='';level=0;order='name';
   }
   window.hookahSession=uid=>{
     const next='mixlab_hookah_v1_'+(uid||'guest');
@@ -63,27 +64,28 @@
     if(!accepted)return;
     const brands=[...new Set(all().map(x=>x.brand))].sort((a,b)=>a.localeCompare(b));
     const mix=mode==='mix';
-    const tabs={all:t('Табаки','Tobaccos')+' · '+all().length,stock:t('Моя полка','My shelf')+' · '+stock.size,
-      mix:t('Подобрать микс','Find a blend'),fav:'♥ '+t('Избранное','Favorites')+' · '+favorites.size};
+    const tabs={all:t('Табаки','Tobaccos')+' · '+all().length,stock:t('Моя полка','My shelf')+' · '+visibleCount(stock),
+      mix:t('Подобрать микс','Find a blend'),fav:'♥ '+t('Избранное','Favorites')+' · '+visibleCount(favorites)};
     root.insertAdjacentHTML('beforeend',`<div class="hk-row hk-tabs">${Object.entries(tabs).map(([k,v])=>button('mode',v,k===mode,k)).join('')}</div>
       <p class="muted">${warning?t('Не удалось сохранить на устройстве.','Device storage unavailable.'):t('Полка и избранное хранятся только в этом браузере.','Shelf and favorites are stored in this browser only.')}</p>
       ${mix?'':form()}
       <div class="hk-tools">
       ${mix?'':`<input type="search" id="hk-query" aria-label="${t('Поиск','Search')}" value="${esc(query)}" placeholder="${t('Марка, линейка, вкус…','Brand, line, flavor…')}">
       ${select('brand',t('Марка','Brand'),[option('',t('Все марки','All brands'),brand),...brands.map(b=>option(b,b,brand))])}`}
+      ${mix?'':select('profile',t('Профиль вкуса','Taste profile'),[option('',t('Все профили','All profiles'),profile),...Object.keys(profiles).map(k=>option(k,profileName(k),profile))])}
       ${select('level',t('Крепость табака','Tobacco strength'),[0,1,2,3].map(n=>option(n,strength(n),level)))}
-      ${mix?'':select('order',t('Сортировка','Sort'),[['name',t('По названию','By name')],['taste',t('По вкусу','By flavor')],['strength',t('По крепости','By strength')]].map(([v,l])=>option(v,l,order)))}
+      ${mix?'':select('order',t('Сортировка','Sort'),[['name',t('По названию','By name')],['taste',t('По вкусу','By flavor')],['strength',t('По крепости','By strength')],...Object.keys(profiles).map(k=>[k,t('Сначала · ','First · ')+profileName(k)])].map(([v,l])=>option(v,l,order)))}
       ${button('reset',t('Сбросить','Reset'))}</div>
       <h3>${mix?t('Какие вкусы хочется сочетать?','Which flavors would you like to combine?'):t('Вкусы','Flavors')}</h3>
       <div class="hk-row">${Object.keys(flavors).map(k=>button('taste',taste(k),wanted.includes(k),k)).join('')}</div>
-      <p class="muted">${mix?t('Выбери до двух нот. Сначала показываем сочетания с полки. Фильтр крепости относится к каждому компоненту.','Pick up to two notes. Shelf matches come first. Strength filters individual components.'):t('Неполный каталог. Вкус и крепость оценены редакцией, сверяй линейку с упаковкой.','Partial catalog. Flavor and strength are editorial estimates. Check the packaging.')}</p>
+      <p class="muted">${mix?t('Выбери до двух нот. Сначала показываем сочетания с полки. Фильтр крепости относится к каждому компоненту.','Pick up to two notes. Shelf matches come first. Strength filters individual components.'):t('Неполный каталог. Профили рассчитаны по нотам. Названия и крепость не сверены с производителями.','Partial catalog. Profiles are inferred from notes. Names and strengths have not been checked with manufacturers.')}</p>
       <div id="hk-results"></div>`);
     results();
   };
   function card(x){
     const owned=stock.has(x.id);
     return `<article><div class="hk-meta">${esc([x.brand,x.series].filter(Boolean).join(' · '))}</div>
-      <h3>${esc(x.name)}</h3><p>${x.tags.map(taste).join(' · ')}</p><small>${strength(x.strength)} · ${'●'.repeat(x.strength)}${'○'.repeat(3-x.strength)}</small>
+      <h3>${esc(x.name)}</h3><div class="hk-profiles">${profileKeys(x).map(k=>`<span>${profileName(k)}</span>`).join('')}</div><p>${x.tags.map(taste).join(' · ')}</p><small>${strength(x.strength)} · ${'●'.repeat(x.strength)}${'○'.repeat(3-x.strength)}</small>
       <div class="hk-row">${button('stock',owned?t('✓ На полке','✓ On shelf'):t('+ На полку','+ Add to shelf'),owned,x.id)}
       ${button('fav',favorites.has(x.id)?'♥':'♡',favorites.has(x.id),x.id)}
       ${x.id.startsWith('local:')?button('delete',t('Удалить','Delete'),false,x.id):''}</div></article>`;
@@ -124,11 +126,18 @@
   }
   function savedCards(pool){
     const index=new Map(pool.map(x=>[x.id,x]));
+    // Keep old saved pairs readable, without restoring retired products to the catalog.
+    function lookup(id){
+      if(!level&&typeof id==='string'&&/^(Al Fakher|Adalya)\//.test(id)){
+        return {id,name:id.split('/').join(' · '),tags:[],archived:true};
+      }
+      return index.get(id);
+    }
     return saved.flatMap(({a,b,percent},i)=>{
-      const pair=[index.get(a),index.get(b)];
+      const pair=[lookup(a),lookup(b)];
       if(pair.some(x=>!x)||!wanted.every(k=>pair.some(x=>x.tags.includes(k))))return [];
       return [`<article><div class="hk-meta">${t('Мой микс','My blend')}</div>
-        ${pair.map((x,j)=>`<p><b>${j?100-percent:percent}%</b> · ${esc(product(x))} ${stock.has(x.id)?'✓':t('(нет на полке)','(missing)')}</p>`).join('')}
+        ${pair.map((x,j)=>`<p><b>${j?100-percent:percent}%</b> · ${esc(product(x))} ${x.archived?t('(архив)','(archived)'):stock.has(x.id)?'✓':t('(нет на полке)','(missing)')}</p>`).join('')}
         ${button('removeMix',t('Удалить микс','Remove blend'),false,String(i))}</article>`];
     });
   }
@@ -136,10 +145,16 @@
     const pool=all().filter(x=>!level||x.strength===level);
     const matches=pool.filter(x=>(mode!=='stock'||stock.has(x.id))&&(mode!=='fav'||favorites.has(x.id))&&
       (!brand||brand===x.brand)&&(!wanted.length||wanted.some(k=>x.tags.includes(k)))&&
-      includesQuery(x));
-    matches.sort((a,b)=>(order==='strength'?a.strength-b.strength:order==='taste'?taste(a.tags[0]).localeCompare(taste(b.tags[0]),lang):0)||a.name.localeCompare(b.name,lang));
+      (!profile||profileKeys(x).includes(profile))&&includesQuery(x));
+    matches.sort((a,b)=>{
+      let priority=0;
+      if(order==='strength')priority=a.strength-b.strength;
+      else if(order==='taste')priority=taste(a.tags[0]).localeCompare(taste(b.tags[0]),lang);
+      else if(Object.hasOwn(profiles,order))priority=Number(profileKeys(b).includes(order))-Number(profileKeys(a).includes(order));
+      return priority||a.name.localeCompare(b.name,lang);
+    });
     const cards=mode==='mix'?[...savedCards(pool),...mixes(pool)]:matches.map(card);
-    const hint=mode==='mix'&&!stock.size?t('Добавь табаки на полку, чтобы увидеть доступные сочетания.','Add tobaccos to your shelf to find available combinations.'):'';
+    const hint=mode==='mix'&&!visibleCount(stock)?t('Добавь табаки на полку, чтобы увидеть доступные сочетания.','Add tobaccos to your shelf to find available combinations.'):'';
     root.querySelector('#hk-results').innerHTML=`${mode==='mix'?manual(pool):''}<p role="status">${hint} ${cards.length?t('Найдено','Results')+' · '+cards.length:t('Пока пусто. Измени фильтры или добавь табак.','Nothing here yet. Change filters or add tobacco.')}</p><div class="hk-grid">${cards.join('')}</div>`;
   }
   root.addEventListener('input',e=>{if(e.target.name==='percent'){
@@ -150,6 +165,7 @@
     const el=e.target;
     if(el.id==='hk-level')level=Number(el.value);
     else if(el.id==='hk-brand')brand=el.value;
+    else if(el.id==='hk-profile')profile=el.value;
     else if(el.id==='hk-order')order=el.value;
     else return;
     results();

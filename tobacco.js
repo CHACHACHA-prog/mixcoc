@@ -10,6 +10,23 @@ const hookahData = (() => {
     floral:['Цветочный','Floral'], nut:['Орехи','Nuts'], pear:['Груша','Pear'],
     banana:['Банан','Banana'], kiwi:['Киви','Kiwi'], plum:['Слива','Plum']
   };
+  // H02: approximate sensory groups inferred from notes, not manufacturer ratings.
+  const profiles={
+    sour:['Кислый','Sour',['citrus','kiwi']],
+    sweet:['Сладкий','Sweet',['apple','grape','peach','melon','watermelon','mango','pineapple','cherry','berry','tropical','dessert','pear','banana','plum']],
+    tangy:['Кисло-сладкий','Sweet and sour',['pineapple','cherry','berry','kiwi','plum']],
+    cool:['Прохладный','Cooling',['mint','ice']],
+    spicy:['Пряный','Spiced',['spice']],
+    creamy:['Сливочный','Creamy',['cream']],
+    dry:['Терпкий','Astringent',['tea']],
+    floral:['Цветочный','Floral',['floral']]
+  };
+  function profileKeys(item){
+    const keys=Object.keys(profiles).filter(k=>item.tags.some(tag=>profiles[k][2].includes(tag)));
+    if(item.name==='Cola'&&!keys.includes('sweet'))keys.push('sweet');
+    if(keys.includes('sour')&&keys.includes('sweet')&&!keys.includes('tangy'))keys.push('tangy');
+    return keys;
+  }
   const items=[];
   function line(brand, series, strength, list){
     for(const spec of list.split('|')){
@@ -17,10 +34,6 @@ const hookahData = (() => {
       items.push({id:[brand,series,name].join('/'),brand,series,name,strength,tags:tags.split(' ')});
     }
   }
-  line('Al Fakher','Original',2,
-    'Two Apples:apple spice|Grape:grape|Mint:mint ice|Grape with Mint:grape mint ice|Lemon:citrus|Lemon with Mint:citrus mint|Orange:citrus|Orange with Mint:citrus mint|Watermelon:watermelon|Melon:melon|Peach:peach|Mango:mango tropical|Blueberry:berry|Strawberry:berry|Cherry:cherry|Vanilla:dessert cream|Coconut:tropical cream|Pineapple:pineapple tropical|Rose:floral|Gum with Mint:mint ice|Kiwi:kiwi|Banana:banana|Plum:plum|Cinnamon:spice|Cappuccino:drink cream|Chocolate:dessert|Grenadine:drink|Bahraini Apple:apple spice');
-  line('Adalya','Classic',1,
-    'Love 66:melon watermelon tropical ice|Lady Killer:mango melon berry ice|Hawaii:pineapple mango tropical ice|Blue Melon:berry melon|Blue Ice:berry ice|Baku Nights:berry mint|Watermelon Mint:watermelon mint|Double Apple:apple spice|Mint:mint ice|Mango Tango:mango tropical|Ice Bonbon:ice dessert|Peach Mint:peach mint|Grape Mint:grape mint|Lemon Mint:citrus mint|Orange Mint:citrus mint|Strawberry:berry');
   line('DARKSIDE','Core',2,
     'Supernova:ice|Bananapapa:banana|Bounty Hunter:tropical dessert|Cosmo Flower:floral|Dark Ice Cream:cream dessert|Falling Star:mango tropical|Grape Core:grape|Kalee Grap:citrus|Lemonblast:citrus|Mango Lassi:mango cream drink|Needls:spice|Pear:pear|Red Tea:tea|Space Lychee:tropical|Wild Forest:berry|Blackberry:berry|Cola:drink|Double Apple:apple spice');
   line('MustHave','',2,
@@ -58,5 +71,5 @@ const hookahData = (() => {
     ['Цитрусовый чай','Citrus tea','tea citrus',70],
     ['Персик и дыня','Peach melon','peach melon',50]
   ].map(([ru,en,tags,percent])=>({ru,en,tags:tags.split(' '),percent}));
-  return {items,flavors,blends};
+  return {items,flavors,blends,profiles,profileKeys};
 })();

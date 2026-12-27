@@ -38,3 +38,5 @@
   .top nav a {grid-column:span 2;white-space:normal;align-content:center;font-size:12px}
   .top nav a:nth-child(-n+2) {grid-column:span 3}
 }
+.hk-profiles {display:flex;flex-wrap:wrap;gap:5px;margin:2px 0 5px}
+.hk-profiles span {background:#e5efdf;color:#234936;font-size:12px;font-weight:600;padding:4px 9px;border-radius:16px}
