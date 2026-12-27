@@ -60,7 +60,7 @@ const hookahData = (() => {
     'White Gummi Bear:pineapple dessert|Ambrosia:melon cream|Spiced Chai:tea spice cream|Mint Chocolate Chill:mint dessert ice|Blueberry Muffin:berry dessert|Island Papaya:tropical|Lemon Loaf:citrus dessert|Watermelon:watermelon|White Peach:peach|Mandarin Zest:citrus|Prickly Pear:tropical|Red Gummi Bear:berry dessert');
   // Listed in Fumari's Mix Series. Leave unverified strength unknown.
   line('Fumari','',0,
-    'Blueberry N’ice:berry ice|Tangelo:citrus|Watermelon Sugamint:watermelon mint|Sweet Mint:mint|Caribbean Colada:pineapple tropical cream|Razzberry Bliss:berry|Caramel Kiss:dessert|Mint:mint|Aloha Mango:mango|Citrus Mint:citrus mint|Strawberry Jam:berry dessert|Passionfruit Sangria:tropical drink|Citrus Tea:citrus tea|Banana Custard:banana cream dessert|French Vanilla:cream dessert');
+    'Blueberry N’ice:berry ice|Tangelo:citrus|Watermelon Sugamint:watermelon mint|Sweet Mint:mint|Caribbean Colada:pineapple tropical cream|Razzberry Bliss:berry|Caramel Kiss:dessert|Mint:mint|Aloha Mango:mango|Citrus Mint:citrus mint|Strawberry Jam:berry dessert|Passionfruit Sangria:tropical drink|Citrus Tea:citrus tea|Banana Custard:banana cream dessert|French Vanilla:cream dessert|Mojito Mojo:citrus mint cocktail|Guava:tropical|Lemon Mint:citrus mint|Purple Grape:grape');
   line('Nakhla','Classic',3,
     'Double Apple:apple spice|Mint:mint|Melon:melon|Peach:peach|Cherry:cherry|Grape:grape|Strawberry:berry|Orange:citrus|Lemon:citrus|Mango:mango tropical');
   line('Serbetli','',1,
@@ -161,6 +161,7 @@ const hookahData = (() => {
     ['Цитрусовый чай','Citrus tea','tea citrus',70],
     ['Персик и дыня','Peach melon','peach melon',50]
   ].map(([ru,en,tags,percent])=>({ru,en,tags:tags.split(' '),percent}));
+  const battle='https://hub.hookahbattle.com/en/report-hookah-battle-mix-stories-2026/';
   const fumari='https://www.fumari.com/blog/hookah-master-mix-series-';
   const mh='https://musthave.ru/showmixes/view/';
   // Each component keeps the source name, proportions and an exact catalog ID when available.
@@ -204,6 +205,27 @@ const hookahData = (() => {
     ['tropic-hot','Tropic Like It’s Hot','Tropic Like It’s Hot','published','Fumari · Rob Pecoraro',fumari+'tropic-like-its-hot/',100,[
       ['Fumari Caribbean Colada','pineapple tropical cream',50],['Fumari Banana Custard','banana cream dessert',30],
       ['Fumari Island Papaya','tropical',20]
+    ]],
+    ['jam-boozy','Jam Boozy','Jam Boozy','venue','Nimbus Hookahs · Taz Hashemee',fumari+'jam-boozy/',100,[
+      ['Fumari Strawberry Jam','berry dessert',50],['Fumari Mojito Mojo','citrus mint cocktail',30],['Fumari Watermelon','watermelon',20]
+    ]],
+    ['nimbus-nights','Nimbus Nights','Nimbus Nights','venue','Nimbus Hookahs · Taz Hashemee',fumari+'nimbus-nights/',3,[
+      ['Fumari White Peach','peach',1],['Fumari Guava','tropical',1],['Fumari Lemon Mint','citrus mint',1]
+    ]],
+    ['spiced-punch','Spiced Punch','Spiced Punch','venue','Daniil · Hookah Battle Hall of Fame',fumari+'spiced-punch/',3,[
+      ['Fumari Purple Grape','grape',1],['Fumari Spiced Chai','tea spice cream',1],['Fumari Tangelo','citrus',1]
+    ]],
+    ['seoul-night-breeze','Seoul Night Breeze','Seoul Night Breeze','venue','Shisha Nuevo · Hookah Battle Mix & Stories 2026',battle,100,[
+      ['MustHave Citrus Spritz','citrus cocktail',35,'MustHave//Citrus Spritz'],['MustHave Prosecco','drink',35,'MustHave//Prosecco'],
+      ['BAZA Peony','floral',20],['MustHave Frosty','ice',10,'MustHave//Frosty']
+    ]],
+    ['bekethelltbc-2026','Микс BeketHellTBC','BeketHellTBC blend','venue','BeketHellTBC · Hookah Battle Mix & Stories 2026',battle,100,[
+      ['HELL Zmorra','other',40],['SARMA Banana Soufflé','banana dessert',40],
+      ['DARKSIDE Bergamonstr','citrus',10],['Black Burn Green Tea','tea',10]
+    ]],
+    ['shishafame-2026','Микс ShishaFame','ShishaFame blend','venue','ShishaFame · Hookah Battle Mix & Stories 2026',battle,100,[
+      ['MustHave Kiwi Smoothie','kiwi drink',40,'MustHave//Kiwi Smoothie'],['DARKSIDE Wild Forest','berry',40,'DARKSIDE/Core/Wild Forest'],
+      ['Black Burn Grape','grape',20]
     ]],
     ['pina-colada','Пина колада','Piña Colada','classic','MustHave',mh+'928/',100,[
       ['MustHave Pineapple Rings','pineapple tropical',40,'MustHave//Pineapple Rings'],

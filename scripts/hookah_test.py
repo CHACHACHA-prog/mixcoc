@@ -66,7 +66,7 @@ with sync_playwright() as pw:
     p.fill('#hk-query','виноград')
     assert 0 < p.locator('#hookah article').count() < n
     click('reset')
-    assert n == 1406 and not p.evaluate("hookahData.items.some(x=>['Al Fakher','Adalya'].includes(x.brand))")
+    assert n == 1410 and not p.evaluate("hookahData.items.some(x=>['Al Fakher','Adalya'].includes(x.brand))")
     assert p.evaluate('new Set(marketTobaccos.flatMap(x=>x.packs.map(p=>p[0]))).size===1414')
     click('group','fruit')
     fruit_total = total()
@@ -108,12 +108,19 @@ with sync_playwright() as pw:
     click('likeOwn')
     click('mode','mix')
     select('#hk-recipe','recommended')
-    assert total()==15
+    assert total()==21
     assert p.evaluate('''()=>hookahData.recommendations.every(r=>
         r.parts.reduce((n,p)=>n+p.share,0)===r.total && r.parts.every(p=>
         p.tags.every(t=>hookahData.flavors[t])&&(!p.id||hookahData.items.some(x=>x.id===p.id))))''')
     select('#hk-recipe','venue')
-    assert total()==6
+    assert total()==12
+    contest=p.locator('[data-recipe=seoul-night-breeze]')
+    assert 'Shisha Nuevo' in contest.inner_text()
+    assert contest.locator('b').all_text_contents()==['35%','35%','20%','10%']
+    assert 'hub.hookahbattle.com' in contest.get_by_role('link').get_attribute('href')
+    nimbus=p.locator('[data-recipe=nimbus-nights]')
+    assert 'Taz Hashemee' in nimbus.inner_text()
+    assert nimbus.locator('b').all_text_contents()==['1/3']*3
     palmz=p.locator('[data-recipe=oh-she-nice]')
     assert palmz.get_by_role('link').get_attribute('href').endswith('hookah-master-mix-series-oh-she-nice/')
     assert palmz.locator('b').all_text_contents()==['1/3']*3

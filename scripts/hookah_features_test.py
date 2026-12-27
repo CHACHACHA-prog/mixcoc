@@ -104,7 +104,13 @@ with sync_playwright() as pw:
           const op={insert(body){window.sent=body;return this},select(){return this},maybeSingle(){return this},
             throwOnError(){return Promise.resolve({data:{revision:'rev',payload:sent.payload}})}};
           return op
-        },rpc(){return {throwOnError:async()=>({data:[{id:'public',author:'test-author',mine:true,votes:0,...sent}]})}}};
+        },rpc(name,args){
+          if(name==='mixlab_hookah_snapshot'){
+            if(args.snapshot)window.sent={revision:'rev',payload:args.snapshot};
+            return Promise.resolve({data:window.sent});
+          }
+          return {throwOnError:async()=>({data:[{id:'public',author:'test-author',mine:true,votes:0,...sent}]})}
+        }};
         hookahCloud.session(client,'trial');renderHookah();
     }""")
     p.click('.hk-tools-panel summary')
@@ -120,6 +126,23 @@ with sync_playwright() as pw:
     assert p.evaluate("Object.keys(sent).sort().join()==='nickname,parts,title'")
     click('author')
     assert p.locator('[data-action=backFeed]').count()==1
+    # H03b: exercise bootstrap and save through the actual shelf buttons.
+    p.evaluate('''()=>{
+      const uid='sync-test', id='Nakhla/Classic/Mint';
+      window.cloudRow={revision:'first',payload:{stock:[id],grams:[[id,17]],saved:[]}};
+      hookahCloud.session({async rpc(name,args){
+        if(name!=='mixlab_hookah_snapshot')throw Error(name);
+        if(args.snapshot)cloudRow={revision:'next',payload:args.snapshot};
+        return {data:cloudRow};
+      }},uid);
+      hookahSession(uid);
+    }''')
+    click('accept')
+    p.wait_for_function("JSON.parse(localStorage.getItem('mixlab_hookah_v1_sync-test')||'{}').stock?.length===1")
+    click('mode','stock')
+    assert p.locator('[data-grams]').input_value()=='17'
+    click('stock','Nakhla/Classic/Mint')
+    p.wait_for_function("cloudRow.revision==='next' && cloudRow.payload.stock.length===0")
     assert not errors, errors
     # Guest links must not replace the local shelf or bypass age confirmation.
     ids=['Nakhla/Classic/Grape','Nakhla/Classic/Mint']

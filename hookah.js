@@ -131,14 +131,27 @@
       }));
     stock=new Set(Array.isArray(data.stock)?data.stock:[]);
     favorites=new Set(Array.isArray(data.favorites)?data.favorites:[]);
-    custom=Array.isArray(data.custom)?data.custom.filter(x=>x?.id?.startsWith?.('local:')&&
-      [x.name,x.brand,x.series].every(v=>typeof v==='string')&&[1,2,3].includes(x.strength)&&
-      Array.isArray(x.tags)&&x.tags.length&&x.tags.every(tag=>Object.hasOwn(flavors,tag))).map(({id,name,brand,series,strength,tags})=>({id,name,brand,series,strength,tags})):[];
+    custom=customProducts(data.custom);
     mode='all';reset();accepted=false;
     if(activeScreen==='hookah')renderHookah();
+    cloud.connectShelf(uid,key,()=>warning?null:snapshot(),applyShelf,showShelfStatus);
   };
+  function customProducts(list){
+    return Array.isArray(list)?list.filter(x=>x?.id?.startsWith?.('local:')&&
+      [x.name,x.brand,x.series].every(v=>typeof v==='string')&&[1,2,3].includes(x.strength)&&
+      Array.isArray(x.tags)&&x.tags.length&&x.tags.every(tag=>Object.hasOwn(flavors,tag))).map(({id,name,brand,series,strength,tags})=>({id,name,brand,series,strength,tags})):[];
+  }
+  function applyShelf(data){
+    // Keep the open view, filters, and personal recipe data during a background refresh.
+    localStorage.setItem(key,JSON.stringify({...snapshot(),...data}));
+    stock=new Set(data.stock);
+    grams=cleanMap(data.grams);
+    custom=customProducts(data.custom);
+    const input=root.contains(document.activeElement)&&document.activeElement.matches('input,textarea,select');
+    if(activeScreen==='hookah'&&accepted&&!input&&!root.querySelector('.hk-manual[open]'))renderHookah(limit);
+  }
   function save(){
-    try{localStorage.setItem(key,JSON.stringify(snapshot()));warning=false}
+    try{localStorage.setItem(key,JSON.stringify(snapshot()));warning=false;cloud.queueShelf()}
     catch{warning=true}
   }
   // H12: inferred notes are distinct from the user's own sensory scores.
@@ -227,6 +240,15 @@
     return `<fieldset><legend>${t('Сравнение','Compare')}</legend><div class="hk-grid">${comparisons.map(m=>
       `<div><strong>${esc(m.title)}</strong>${m.products.map((x,i)=>`<div>${m.parts[i][1]}% · ${esc(x?product(x):'—')}</div>`).join('')}${button('uncompare','×',false,m.signature)}</div>`).join('')}</div></fieldset>`;
   }
+  function shelfStatusText(status){
+    if(status==='offline')return t('Полка сохранена на устройстве. Повторим синхронизацию.','Shelf saved on device. Sync will retry.');
+    if(status==='ready')return t('Полка синхронизирована','Shelf synced');
+    return t('Синхронизация полки…','Syncing shelf…');
+  }
+  function showShelfStatus(status){
+    const line=root.querySelector('[data-shelf-status]');
+    if(line)line.textContent=shelfStatusText(status);
+  }
   function toolsPanel(){
     const signed=cloud.signedIn;
     return `<details class="hk-add hk-tools-panel"><summary>${t('Полка друзей, облако и сообщество','Friends, cloud and community')}</summary>
@@ -235,7 +257,8 @@
       ${button('import',t('Открыть ссылку друга','Open friend link'))}
       ${friends.size?button('friends',t('Учитывать полку друга','Include friend shelf')+' · '+friends.size,useFriends):''}
       ${button('feed',t('Миксы сообщества','Community blends'))}</div>
-    ${signed?`<p>${t('Облачная копия обновляется вручную.','Cloud snapshots are manual.')}</p><div class="hk-row">
+    ${signed?`<p data-shelf-status role="status">${shelfStatusText(cloud.shelfStatus)}</p>
+      <p>${t('Полка и остатки синхронизируются автоматически. Для избранного, миксов и заметок доступна ручная копия.','Shelf and quantities sync automatically. A manual backup is available for favorites, blends and notes.')}</p><div class="hk-row">
       ${button('upload',t('В облако','Upload'))}${button('download',t('Из облака','Download'))}${button('restore',t('Восстановить локальную копию','Restore backup'))}</div>`:
       `<p>${t('Войди для облачной копии и публикации.','Sign in for cloud backup and publishing.')}</p>`}
     </details>`;
@@ -438,7 +461,7 @@
         ['',t('Все миксы','All blends')],['recommended',t('Рекомендуемые','Recommended')],
         ['public',t('Миксы пользователей','User blends')],['publishedOnly',t('С первоисточником','With original source')],
         ['shelf',t('Подбор по нотам','Flavor match')],['community',t('Миксы MustHave','MustHave blends')],
-        ['venue',t('От кальянных','From lounges and caterers')],['classic',t('Классика','Classics')]
+        ['venue',t('От мастеров и кальянных','From masters and lounges')],['classic',t('Классика','Classics')]
       ].map(([id,label])=>option(id,label,recipeFilter))):''}
       ${mix?select('parts',t('Число компонентов','Number of ingredients'),[
         option(0,t('Любой состав','Any size'),partCount),
