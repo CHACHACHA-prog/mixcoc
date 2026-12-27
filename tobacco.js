@@ -94,5 +94,61 @@ const hookahData = (() => {
     ['Цитрусовый чай','Citrus tea','tea citrus',70],
     ['Персик и дыня','Peach melon','peach melon',50]
   ].map(([ru,en,tags,percent])=>({ru,en,tags:tags.split(' '),percent}));
-  return {items,flavors,blends,profiles,profileKeys};
+  const fumari='https://www.fumari.com/blog/hookah-master-mix-series-';
+  const mh='https://musthave.ru/showmixes/view/';
+  // Each component keeps the source name, proportions and an exact catalog ID when available.
+  const recommendations=[
+    ['oh-she-nice','Oh She N’ice','Oh She N’ice','venue','Palmz Hookah Lounge · Tracie',fumari+'oh-she-nice/',3,[
+      ['Fumari Blueberry N’ice','berry ice',1],
+      ['Fumari Ambrosia','melon cream',1,'Fumari//Ambrosia'],
+      ['Fumari Tangelo','citrus',1]
+    ]],
+    ['secret-oasis','Secret Oasis','Secret Oasis','venue','Tabac Cafe & Hookah · Fatma',fumari+'secret-oasis/',3,[
+      ['Fumari Watermelon Sugamint','watermelon mint',1],
+      ['Fumari White Peach','peach',1,'Fumari//White Peach'],
+      ['Fumari Sweet Mint','mint',1]
+    ]],
+    ['malibu-bliss','Malibu Bliss','Malibu Bliss','venue','Puffin O’s Hookah Catering · Patrick Andriasian',fumari+'malibu-bliss/',100,[
+      ['Fumari Blueberry Muffin','berry dessert',50,'Fumari//Blueberry Muffin'],
+      ['Fumari Caribbean Colada','pineapple tropical cream',25],
+      ['Fumari Razzberry Bliss','berry',25]
+    ]],
+    ['dont-be-chai','Don’t Be Chai','Don’t Be Chai','published','Fumari · Jabbar',fumari+'dont-be-chai/',100,[
+      ['Fumari Caramel Kiss','dessert',50],
+      ['Fumari Spiced Chai','tea spice cream',40,'Fumari//Spiced Chai'],
+      ['Fumari Mint','mint',10]
+    ]],
+    ['pina-colada','Пина колада','Piña Colada','classic','MustHave',mh+'928/',100,[
+      ['MustHave Pineapple Rings','pineapple tropical',40,'MustHave//Pineapple Rings'],
+      ['MustHave Кокосовый шейк','tropical cream',30],
+      ['MustHave Карибский ром','drink',20],
+      ['MustHave Охлаждающий','ice',10]
+    ]],
+    ['sour-gum','Кисло-сладкая жвачка','Sweet and Sour Gum','published','MustHave',mh+'1142/',100,[
+      ['MustHave Lemon-Lime','citrus',50,'market:1368'],
+      ['MustHave Sweet Melon','melon',40,'market:1272'],
+      ['MustHave Ice Mint','mint',10,'market:1023']
+    ]],
+    ['green-detox','Зелёный детокс','Green Detox','published','MustHave',mh+'503/',100,[
+      ['MustHave Kiwi Smoothie','kiwi drink',40,'MustHave//Kiwi Smoothie'],
+      ['MustHave Эстрагон','herb',30],
+      ['MustHave Фейхоа','tropical',20],
+      ['MustHave Охлаждающий','ice',10]
+    ]],
+    ['double-apple-mint','Двойное яблоко и мята','Double Apple and Mint','classic','MixLab','',100,[
+      ['Nakhla Double Apple','apple spice',80,'Nakhla/Classic/Double Apple'],
+      ['Nakhla Mint','mint',20,'Nakhla/Classic/Mint']
+    ]],
+    ['classic-lemon-mint','Лимон и мята','Lemon and Mint','classic','MixLab','',100,[
+      ['Nakhla Lemon','citrus',80,'Nakhla/Classic/Lemon'],
+      ['Nakhla Mint','mint',20,'Nakhla/Classic/Mint']
+    ]],
+    ['classic-grape-mint','Виноград и мята','Grape and Mint','classic','MixLab','',100,[
+      ['Nakhla Grape','grape',80,'Nakhla/Classic/Grape'],
+      ['Nakhla Mint','mint',20,'Nakhla/Classic/Mint']
+    ]]
+  ].map(([id,ru,en,category,credit,url,total,parts])=>({
+    id,ru,en,category,credit,url,total,parts:parts.map(([name,tags,share,id])=>({name,tags:tags.split(' '),share,id}))
+  }));
+  return {items,flavors,blends,recommendations,profiles,profileKeys};
 })();

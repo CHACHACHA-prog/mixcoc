@@ -69,12 +69,30 @@ with sync_playwright() as pw:
             (el,i)=>Array.from(el.querySelectorAll('.hk-profiles span')).some(x=>x.textContent===hookahData.profiles[key][0])===(i<count))''',[key,count])
     click('reset')
     click('mode','mix')
+    p.select_option('#hk-recipe','recommended')
+    assert total()==10
+    assert p.evaluate('''()=>hookahData.recommendations.every(r=>
+        r.parts.reduce((n,p)=>n+p.share,0)===r.total && r.parts.every(p=>
+        p.tags.every(t=>hookahData.flavors[t])&&(!p.id||hookahData.items.some(x=>x.id===p.id))))''')
+    p.select_option('#hk-recipe','venue')
+    assert total()==3
+    palmz=p.locator('[data-recipe=oh-she-nice]')
+    assert palmz.get_by_role('link').get_attribute('href').endswith('hookah-master-mix-series-oh-she-nice/')
+    assert palmz.locator('b').all_text_contents()==['1/3']*3
+    palmz.locator('[data-action=likeOwn]').click()
+    click('mode','likedMix')
+    assert p.locator('[data-recipe=oh-she-nice]').count()==1
+    click('likeOwn')
+    click('mode','mix')
+    p.select_option('#hk-recipe','classic')
+    assert total()==4
+    p.select_option('#hk-recipe','')
     click('group','')
     all_blends = total()
     print(f"All blends without shelf stock: {all_blends}")
     assert all_blends > 96
     assert p.locator('#hookah article').count()==48
-    assert 'Автоподбор' in p.locator('#hookah article').nth(18).inner_text()
+    assert p.locator('#hookah article').filter(has_text='Автоподбор').count()>0
     click('more')
     assert total()==all_blends and p.locator('#hookah article').count()==96
     click('group','fruit')
