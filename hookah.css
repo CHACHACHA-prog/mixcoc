@@ -58,3 +58,12 @@
 #hookah .hk-groups {margin:0 0 14px}
 #hookah .hk-groups legend {font-weight:650}
 #hookah .hk-exclusions details p {margin:10px 0 0;color:var(--muted);font-size:13px}
+#hookah .hk-tools-panel,#hookah .hk-options {padding:12px 0}
+#hookah .hk-detail {border-top:1px solid var(--line);margin-top:12px;padding-top:12px;font-size:14px}
+#hookah .hk-detail textarea {display:block;width:100%;min-height:64px;margin:8px 0;padding:10px;border:1px solid var(--line);border-radius:12px;font:inherit;color:inherit;background:var(--panel)}
+#hookah .hk-detail .chip {font-size:13px;padding:7px 10px}
+#hookah .hk-grid>div {overflow-wrap:anywhere}
+#hookah article label {max-width:100%;padding-left:0}
+#hookah .hk-options label {display:flex;align-items:center;gap:6px;flex:1 1 195px}
+#hookah [data-target],#hookah [data-trait] {padding:6px;flex-basis:75px}
+#hookah [data-grams] {width:110px}

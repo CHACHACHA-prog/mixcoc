@@ -44,6 +44,8 @@ async function rpc(name, args) {
   assert(res.ok, name + ' HTTP ' + res.status);
   return res.json();
 }
+const feed = await rpc('mixlab_hookah_feed_v2', {});
+assert(Array.isArray(feed) && feed.every(post => !('owner' in post) && !('payload' in post)), 'Invalid hookah feed');
 const first = await rpc('mixlab_catalog_v4', {p_offset:0});
 assert(Number.isInteger(first.total) && first.total > 0, 'Invalid catalog total');
 assert(first.rows.length > 0 && first.rows.length <= first.total, 'Invalid first page');

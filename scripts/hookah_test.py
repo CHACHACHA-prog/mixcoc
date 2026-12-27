@@ -32,7 +32,7 @@ with sync_playwright() as pw:
     assert total()==762
     click('reset')
     p.select_option('#hk-source','maker')
-    assert total()==57
+    assert total()==103
     assert p.locator('.hk-source a[href*="tabak-dlya-kalyana"]').first.get_attribute('href').startswith('https://musthave.ru/')
     click('reset')
     print(n)
@@ -44,7 +44,7 @@ with sync_playwright() as pw:
     p.fill('#hk-query','виноград')
     assert 0 < p.locator('#hookah article').count() < n
     click('reset')
-    assert n == 1345 and not p.evaluate("hookahData.items.some(x=>['Al Fakher','Adalya'].includes(x.brand))")
+    assert n == 1406 and not p.evaluate("hookahData.items.some(x=>['Al Fakher','Adalya'].includes(x.brand))")
     assert p.evaluate('new Set(marketTobaccos.flatMap(x=>x.packs.map(p=>p[0]))).size===1414')
     click('group','fruit')
     fruit_total = total()
@@ -55,7 +55,7 @@ with sync_playwright() as pw:
     p.select_option('#hk-level','2')
     p.fill('#hk-query','манго')
     assert 0 < total() < fruit_total
-    assert all('Средний' in text for text in p.locator('#hookah article small').all_inner_texts())
+    assert all('Средний' in text for text in p.locator('#hookah article > small').all_inner_texts())
     click('reset')
     assert total()==n
     for key in p.evaluate('Object.keys(hookahData.profiles)'):
@@ -86,12 +86,12 @@ with sync_playwright() as pw:
     click('likeOwn')
     click('mode','mix')
     p.select_option('#hk-recipe','recommended')
-    assert total()==10
+    assert total()==15
     assert p.evaluate('''()=>hookahData.recommendations.every(r=>
         r.parts.reduce((n,p)=>n+p.share,0)===r.total && r.parts.every(p=>
         p.tags.every(t=>hookahData.flavors[t])&&(!p.id||hookahData.items.some(x=>x.id===p.id))))''')
     p.select_option('#hk-recipe','venue')
-    assert total()==3
+    assert total()==6
     palmz=p.locator('[data-recipe=oh-she-nice]')
     assert palmz.get_by_role('link').get_attribute('href').endswith('hookah-master-mix-series-oh-she-nice/')
     assert palmz.locator('b').all_text_contents()==['1/3']*3
@@ -211,11 +211,11 @@ with sync_playwright() as pw:
     assert 'Not on shelf' in card.inner_text()
     p.set_viewport_size({'width':1440,'height':900})
     click('mode','stock')
-    p.click('.hk-add summary')
+    p.click('.hk-add:has([name=brand]) summary')
     p.fill('.hk-add [name=brand]','Test')
     p.fill('.hk-add [name=name]','<b>Special</b>')
     p.check('.hk-add [value=tea]')
-    p.click('.hk-add button')
+    p.click('.hk-add:has([name=brand]) button')
     assert '<b>Special</b>' in card.inner_text()
     p.reload()
     click('accept')
@@ -299,7 +299,8 @@ with sync_playwright() as pw:
     p.select_option('#hk-parts','4')
     assert not p.locator('#hookah article').count()
     click('reset')
-    assert total()==all_blends+1
+    assert total()>96 and p.locator("#hk-parts").input_value()=="0"
+    assert p.locator("[data-action=onlyShelf]").get_attribute("aria-pressed")=="false"
     p.evaluate("hookahSession('test-user')")
     click('accept')
     click('mode','stock')

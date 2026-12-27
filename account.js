@@ -1,5 +1,6 @@
 const {createClient}=await import('./supabase-client.js?v=2.6');
 const sb=createClient(SUPABASE_URL,SUPABASE_KEY);
+window.hookahCloud?.session(sb,null);
 let currentUser=null,authMode='signin',syncTimer=null,syncBusy=false;
 const $=id=>document.getElementById(id);
 window.openAccount=(mode='signin')=>{authMode=mode; $('accountModal').classList.add('open'); updateAuthUi(); };
@@ -99,7 +100,7 @@ function sessionChanged(event,session){
  if(currentUser?.id!==next?.id){
   $('creationBody').textContent='';$('moderationBody').textContent='';$('adminBody').textContent='';$('modalContent').textContent='';
  }
- currentUser=next;window.hookahSession?.(next?.id);window.mixlabPersonalSession?.(sb,next);window.mixlabPartySession?.(next,sb);setTimeout(()=>window.mixlabAdminSession?.(sb,next),0);base={bar:{},shop:{},fav:{}};
+ currentUser=next;window.hookahCloud?.session(sb,next?.id);window.hookahSession?.(next?.id);window.mixlabPersonalSession?.(sb,next);window.mixlabPartySession?.(next,sb);setTimeout(()=>window.mixlabAdminSession?.(sb,next),0);base={bar:{},shop:{},fav:{}};
  if((!next&&owner)||owner&&owner!==next.id){
   restoreProfile(base);persistState(false);renderBar();renderBuilder();renderDrinks()
  }
