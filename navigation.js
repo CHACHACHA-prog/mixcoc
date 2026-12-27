@@ -1,6 +1,6 @@
 // Independent screen navigation; recipe modal preserves the underlying screen.
 let activeScreen='catalog';
-const screenIds=['catalog','bar','builder','party','creations','admin'];
+const screenIds=['catalog','bar','builder','party','creations','hookah','admin'];
 // Old #bar bookmarks still open the combined screen.
 let builderFlavors=new Set();
 let builderSort='match';
@@ -14,6 +14,7 @@ function switchView(name,updateHash=true){
  for(const id of screenIds){const el=document.getElementById(id);if(el)el.hidden=id!==name&&!(name==='builder'&&id==='bar')}
  for(const link of document.querySelectorAll('nav a[href^="#"]')){const on=link.getAttribute('href')==='#'+name;link.classList.toggle('nav-active',on);if(on)link.setAttribute('aria-current','page');else link.removeAttribute('aria-current')}
  if(updateHash&&location.hash!=='#'+name)history.pushState(null,'','#'+name);
+ if(name==='hookah')renderHookah();
  if(name==='party')renderParty();
  if(name==='builder'&&catalogOnline)renderBuilder();
  if(name==='admin'){window.renderAdmin?.();window.renderModeration?.()}

@@ -1,0 +1,62 @@
+// H01. Stable keys are independent of display order. Strength is an editorial estimate.
+const hookahData = (() => {
+  const flavors = {
+    apple:['Яблоко','Apple'], grape:['Виноград','Grape'], peach:['Персик','Peach'],
+    melon:['Дыня','Melon'], watermelon:['Арбуз','Watermelon'], mango:['Манго','Mango'],
+    pineapple:['Ананас','Pineapple'], cherry:['Вишня','Cherry'], berry:['Ягоды','Berries'],
+    citrus:['Цитрус','Citrus'], mint:['Мята','Mint'], ice:['Холод','Cooling'],
+    tropical:['Тропики','Tropical'], cream:['Сливочный','Creamy'], dessert:['Десерт','Dessert'],
+    spice:['Пряный','Spiced'], tea:['Чай','Tea'], drink:['Напитки','Drinks'],
+    floral:['Цветочный','Floral'], nut:['Орехи','Nuts'], pear:['Груша','Pear'],
+    banana:['Банан','Banana'], kiwi:['Киви','Kiwi'], plum:['Слива','Plum']
+  };
+  const items=[];
+  function line(brand, series, strength, list){
+    for(const spec of list.split('|')){
+      const [name, tags]=spec.split(':');
+      items.push({id:[brand,series,name].join('/'),brand,series,name,strength,tags:tags.split(' ')});
+    }
+  }
+  line('Al Fakher','Original',2,
+    'Two Apples:apple spice|Grape:grape|Mint:mint ice|Grape with Mint:grape mint ice|Lemon:citrus|Lemon with Mint:citrus mint|Orange:citrus|Orange with Mint:citrus mint|Watermelon:watermelon|Melon:melon|Peach:peach|Mango:mango tropical|Blueberry:berry|Strawberry:berry|Cherry:cherry|Vanilla:dessert cream|Coconut:tropical cream|Pineapple:pineapple tropical|Rose:floral|Gum with Mint:mint ice|Kiwi:kiwi|Banana:banana|Plum:plum|Cinnamon:spice|Cappuccino:drink cream|Chocolate:dessert|Grenadine:drink|Bahraini Apple:apple spice');
+  line('Adalya','Classic',1,
+    'Love 66:melon watermelon tropical ice|Lady Killer:mango melon berry ice|Hawaii:pineapple mango tropical ice|Blue Melon:berry melon|Blue Ice:berry ice|Baku Nights:berry mint|Watermelon Mint:watermelon mint|Double Apple:apple spice|Mint:mint ice|Mango Tango:mango tropical|Ice Bonbon:ice dessert|Peach Mint:peach mint|Grape Mint:grape mint|Lemon Mint:citrus mint|Orange Mint:citrus mint|Strawberry:berry');
+  line('DARKSIDE','Core',2,
+    'Supernova:ice|Bananapapa:banana|Bounty Hunter:tropical dessert|Cosmo Flower:floral|Dark Ice Cream:cream dessert|Falling Star:mango tropical|Grape Core:grape|Kalee Grap:citrus|Lemonblast:citrus|Mango Lassi:mango cream drink|Needls:spice|Pear:pear|Red Tea:tea|Space Lychee:tropical|Wild Forest:berry|Blackberry:berry|Cola:drink|Double Apple:apple spice');
+  line('MustHave','',2,
+    'Pinkman:citrus berry|Frosty:ice|Pineapple Rings:pineapple tropical|Melonaide:melon drink|Rocketman:berry cream|Strawberry-Lychee:berry tropical|Kiwi Smoothie:kiwi drink|Mango Slingback:mango tropical|Orange Team:citrus|Lemon-Lime:citrus|Watermelon:watermelon|Milky Rice:cream dessert|Cinnabon:dessert spice|Blueberry:berry|Grapefruit:citrus|Cherry Cola:cherry drink|Choco Mint:dessert mint|Pear:pear|Banana Mama:banana|Ice Cream:cream dessert');
+  line('Tangiers','Noir',3,
+    'Cane Mint:mint ice|Kashmir Peach:peach spice|Orange Soda:citrus drink|Horchata:drink spice|Peach Iced Tea:peach tea|Blueberry:berry|Watermelon:watermelon|Maraschino Cherry:cherry|Double Orange:citrus|Lemon-Lime:citrus|Brambleberry:berry|Mint:mint|Pineapple:pineapple tropical');
+  line('Starbuzz','Exotic',1,
+    'Blue Mist:berry ice|White Peach:peach|Pirate’s Cave:citrus drink|Code 69:tropical|Pink:berry|Citrus Mist:citrus|Strawberry Margarita:berry drink|Coconut:tropical cream|Irish Cream:drink cream|Sex on the Beach:tropical drink');
+  line('Fumari','',1,
+    'White Gummi Bear:pineapple dessert|Ambrosia:melon cream|Spiced Chai:tea spice cream|Mint Chocolate Chill:mint dessert ice|Blueberry Muffin:berry dessert|Island Papaya:tropical|Lemon Loaf:citrus dessert|Watermelon:watermelon|White Peach:peach|Mandarin Zest:citrus|Prickly Pear:tropical|Red Gummi Bear:berry dessert');
+  line('Nakhla','Classic',3,
+    'Double Apple:apple spice|Mint:mint|Melon:melon|Peach:peach|Cherry:cherry|Grape:grape|Strawberry:berry|Orange:citrus|Lemon:citrus|Mango:mango tropical');
+  line('Serbetli','',1,
+    'Ice Berry:berry ice|Ice Grapefruit:citrus ice|Lemon Cake:citrus dessert|Double Apple:apple spice|Ice Watermelon:watermelon ice|Ice Mint:mint ice|Ice Peach:peach ice|Ice Lemon:citrus ice');
+  line('Element','Water',2,
+    'Basil:spice|Lemon:citrus|Mango:mango tropical|Pineapple:pineapple tropical|Grape:grape|Peach:peach|Lychee:tropical|Wildberry:berry');
+  // Original flavor pairings. Each component refers to a taste, not a specific SKU.
+  const blends=[
+    ['Виноградный сад','Vineyard','grape mint',80],
+    ['Персиковый чай','Peach tea','peach tea',60],
+    ['Яблочный пирог','Apple pie','apple dessert',65],
+    ['Мятный арбуз','Mint melon','watermelon mint',80],
+    ['Лимонный сорбет','Lemon sorbet','citrus cream',65],
+    ['Ягодный берег','Berry coast','berry citrus',60],
+    ['Манго со сливками','Mango cream','mango cream',70],
+    ['Тропический лёд','Tropical ice','pineapple ice',90],
+    ['Вишнёвый крем','Cherry cream','cherry cream',60],
+    ['Дыня и киви','Melon kiwi','melon kiwi',60],
+    ['Цветочный чай','Floral tea','tea floral',85],
+    ['Груша с пряностями','Spiced pear','pear spice',80],
+    ['Банановый десерт','Banana dessert','banana dessert',65],
+    ['Сливовый сад','Plum orchard','plum apple',55],
+    ['Тропическое манго','Tropical mango','mango tropical',60],
+    ['Ягодная прохлада','Cool berries','berry ice',90],
+    ['Цитрусовый чай','Citrus tea','tea citrus',70],
+    ['Персик и дыня','Peach melon','peach melon',50]
+  ].map(([ru,en,tags,percent])=>({ru,en,tags:tags.split(' '),percent}));
+  return {items,flavors,blends};
+})();

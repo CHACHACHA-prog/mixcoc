@@ -56,6 +56,8 @@ function preparation(d){return lang==='en'?d.enMethod||d.method:d.method}
 function clean(s){return String(s).toLowerCase().replaceAll('ё','е').normalize('NFD').replace(/и\u0306/g,'й').replace(/[\u0300-\u036f]/g,'').replace(/[’']/g,'')}
 
 function renderText(){
+ document.getElementById('hookahNav').textContent=lang==='ru'?'Кальян':'Hookah';
+ if(activeScreen==='hookah')renderHookah();
  tr.ru.buySuggestionsDesc='Сколько рецептов откроется, если купить один, два или три ингредиента. Показано до 30 вариантов.';
  tr.en.buySuggestionsDesc='New recipes unlocked by one, two or three purchases. Up to 30 suggestions.';
  document.querySelectorAll('[data-i]').forEach(e=>e.innerHTML=t(e.dataset.i));
