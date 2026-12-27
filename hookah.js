@@ -516,6 +516,56 @@
       ${button('fav',favorites.has(x.id)?'♥':'♡',favorites.has(x.id),x.id)}
       ${x.id.startsWith('local:')?button('delete',t('Удалить','Delete'),false,x.id):''}</div></article>`;
   }
+  // The 4×4 atlases contain shared illustrations for the catalog's flavor notes.
+  const namedFlavors={
+    prosecco:['Просекко','Prosecco',/prosecco|просекко/],
+    peony:['Пион','Peony',/peon|пион/],
+    strawberry:['Клубника','Strawberry',/strawberr|клубник|земляник/],
+    blueberry:['Черника или голубика','Blueberry',/blueberr|черник|голубик/],
+    raspberry:['Малина','Raspberry',/raspberr|razzberr|малин/],
+    blackberry:['Ежевика','Blackberry',/blackberr|ежевик/],
+    currant:['Чёрная смородина','Blackcurrant',/black\s*currant|черная смородина/],
+    cranberry:['Клюква','Cranberry',/cranberr|клюкв/],
+    grapefruit:['Грейпфрут','Grapefruit',/grapefruit|грейпфрут/],
+    orange:['Апельсин или мандарин','Orange or mandarin',/\borange\b|tangelo|mandarin|апельсин|мандарин/],
+    vanillaIceCream:['Ванильное мороженое','Vanilla ice cream',/vanilla ice cream|ванильн\S* морожен/],
+    cheesecake:['Чизкейк','Cheesecake',/cheesecake|чизкейк/],
+    guava:['Гуава','Guava',/\bguava\b|гуав/],
+    feijoa:['Фейхоа','Feijoa',/feijoa|фейхоа/],
+    pomegranate:['Гранат','Pomegranate',/pomegranate|\bgranat\b|(?:^|\s)гранат(?:$|[а-я\s,·])/],
+    caramel:['Карамель','Caramel',/caramel|карамел/]
+  };
+  const flavorAtlases=[
+    ['apple','grape','peach','melon','watermelon','mango','pineapple','cherry','berry','citrus','mint','ice','pear','banana','kiwi','plum'],
+    ['coconut','coffee','pine','candy','pastry','chocolate','cocktail','soda','leaf','herb','floral','tropical','cream','spice','tea','nut'],
+    Object.keys(namedFlavors)
+  ];
+  const flavorTiles=new Map(flavorAtlases.flatMap((atlas,group)=>
+    atlas.map((note,index)=>[note,{group:group+1,x:(index%4)*100/3,y:Math.floor(index/4)*100/3}])
+  ));
+  const flavorAliases={
+    menthol:'ice',tart:'citrus',bitter:'coffee',fruit:'pear',perfume:'floral',dessert:'pastry',drink:'soda'
+  };
+  function blendArt(components){
+    const used=new Set();
+    const notes=components.map(({name='',tags})=>{
+      const exact=Object.keys(namedFlavors).filter(key=>namedFlavors[key][2].test(norm(name)));
+      const specific=tags.filter(tag=>flavorTiles.has(tag));
+      const choices=[...exact,...specific,...tags.filter(tag=>Object.hasOwn(flavorAliases,tag))];
+      const note=choices.find(tag=>!used.has(flavorAliases[tag]||tag))||choices[0]||'other';
+      used.add(flavorAliases[note]||note);
+      return note;
+    });
+    const label=t('Иллюстрация вкусов','Flavor illustration')+' · '+notes.map(note=>namedFlavors[note]?t(...namedFlavors[note].slice(0,2)):taste(note)).join(' + ');
+    return `<div class="hk-blend-art" role="img" aria-label="${esc(label)}" data-flavors="${notes.join(' ')}">
+      ${notes.map(note=>{
+        const tile=flavorTiles.get(flavorAliases[note]||note);
+        return tile?`<span aria-hidden="true" class="hk-flavor-tile hk-atlas-${tile.group}"
+          style="--hk-x:${tile.x}%;--hk-y:${tile.y}%"></span>`:
+          '<span aria-hidden="true" class="hk-flavor-tile hk-flavor-unknown"></span>';
+      }).join('')}
+    </div>`;
+  }
   function recommendedCards(pool,collection){
     const inventory=new Map(all().map(item=>[item.id,item]));
     const shelf=pool.filter(x=>owned(x.id));
@@ -563,6 +613,7 @@
       }
       if(scope==='replace'&&!meta.alternative)return [];
       return [{meta,post:recipe.post,size:pair.length,count:count===pair.length?2:count?1:0,render:()=>`<article data-recipe="${esc(recipe.id)}">
+        ${blendArt(recipe.parts.map((part,i)=>({name:part.name+' '+pair[i].name,tags:[...part.tags,...pair[i].tags]})))}
         <div class="hk-meta">${availability} · ${category}</div>
         <h3>${esc(title)}</h3><div class="hk-source">${esc(recipe.credit)} ${sourceLink}</div>
         ${recipe.parts.map((part,i)=>`<p><b>${recipe.total===100?part.share+'%':part.share+'/'+recipe.total}</b> · ${esc(part.name)}
@@ -734,7 +785,7 @@
           return `<div class="hk-component"><p><b>${i?100-b.percent:b.percent}% · ${taste(tag)}</b><br>${name}</p>${replacement}</div>`;
         }).join('');
         visiblePresets.set(id,{tags:b.tags,percent:b.percent,components:displayed.map(x=>x?.id||null)});
-        return `<article><div class="hk-meta">${status} · ${preset?t('Готовый микс','Preset'):t('Автоподбор','Suggested')}</div>
+        return `<article>${blendArt(displayed.map((item,i)=>({name:item?.name,tags:[b.tags[i],...(item?.tags||[])]})))}<div class="hk-meta">${status} · ${preset?t('Готовый микс','Preset'):t('Автоподбор','Suggested')}</div>
         <h3>${title}</h3><div class="hk-ratio"><span style="width:${b.percent}%"></span></div>${parts}${mixButton('likePreset',id,likedPresets.has(id))}${details(meta)}</article>`;
       }};
     }).filter(Boolean);
@@ -809,7 +860,7 @@
       const meta=plan(pair,parts.map(p=>p[1]),name||pair.map(x=>x.name).join(' + '),id);
       meta.personal=true;
       if(mode!=='own'&&!inScope(meta))return [];
-      return [`<article><div class="hk-meta">${t('Мой микс','My blend')}</div>${name?`<h3>${esc(name)}</h3>`:''}
+      return [`<article>${blendArt(pair)}<div class="hk-meta">${t('Мой микс','My blend')}</div>${name?`<h3>${esc(name)}</h3>`:''}
         ${pair.map((x,j)=>`<p><b>${parts[j][1]}%</b> · ${esc(product(x))} ${x.archived?t('(архив)','(archived)'):owned(x.id)?'✓':t('(нет на полке)','(missing)')}</p>`).join('')}
         ${mixButton('likeOwn',id,liked.has(id))} ${button('removeMix',t('Удалить микс','Remove blend'),false,String(i))}${details(meta)}</article>`];
     });

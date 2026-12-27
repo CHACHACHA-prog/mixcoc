@@ -94,3 +94,18 @@
   #hookah .hk-filter-body .hk-filter-selects {grid-template-columns:repeat(2,minmax(0,1fr))}
   #hookah .hk-filter-body select {width:100%;padding:8px}
 }
+
+#hookah .hk-blend-art {
+  display:flex;align-items:center;justify-content:center;overflow:hidden;
+  min-height:90px;margin-bottom:12px;border-radius:13px;
+  background:radial-gradient(ellipse at center,#242625,#111313);
+}
+#hookah .hk-flavor-tile {
+  flex:1 1 0;max-width:115px;min-width:0;aspect-ratio:1;
+  background-size:400% 400%;background-position:var(--hk-x) var(--hk-y);
+  mask-image:radial-gradient(circle closest-side,#000 78%,transparent 100%);
+}
+#hookah .hk-atlas-1 {background-image:url("assets/hookah-flavors-1.webp")}
+#hookah .hk-atlas-2 {background-image:url("assets/hookah-flavors-2.webp")}
+#hookah .hk-atlas-3 {background-image:url("assets/hookah-flavors-3.webp")}
+#hookah .hk-flavor-unknown {background:radial-gradient(circle,#a5a69755,transparent 67%)}

@@ -93,6 +93,7 @@ with sync_playwright() as pw:
     click('mode','mix')
     select('#hk-recipe','community')
     assert total()==500
+    assert p.locator('#hk-results article > .hk-blend-art').count()==48
     assert p.evaluate('''()=>{
         const signature=r=>JSON.stringify(r.parts.map(p=>p.name).sort());
         return new Set(musthaveMixes.map(signature)).size===500 &&
@@ -116,6 +117,8 @@ with sync_playwright() as pw:
     assert total()==12
     contest=p.locator('[data-recipe=seoul-night-breeze]')
     assert 'Shisha Nuevo' in contest.inner_text()
+    assert contest.get_by_role('img').get_attribute('data-flavors')=='citrus prosecco peony ice'
+    assert contest.locator('.hk-flavor-tile').count()==4
     assert contest.locator('b').all_text_contents()==['35%','35%','20%','10%']
     assert 'hub.hookahbattle.com' in contest.get_by_role('link').get_attribute('href')
     nimbus=p.locator('[data-recipe=nimbus-nights]')
@@ -136,6 +139,9 @@ with sync_playwright() as pw:
     all_blends = total()
     print(f"All blends without shelf stock: {all_blends}")
     assert all_blends > 96
+    assert p.locator('#hk-results article > .hk-blend-art').count()==48
+    for asset in ['hookah-flavors-1.webp','hookah-flavors-2.webp','hookah-flavors-3.webp']:
+        assert p.request.get(url+'/assets/'+asset).ok
     assert p.locator('#hookah article').count()==48
     assert p.locator('#hookah article').filter(has_text='Автоподбор').count()>0
     # H11: alternate sizes without changing the number of published blends.
@@ -231,6 +237,7 @@ with sync_playwright() as pw:
     p.locator('#hk-manual input[type=range]').fill('60')
     p.click('#hk-manual button.primary')
     assert 'Личный микс' in card.inner_text()
+    assert card.locator('.hk-blend-art .hk-flavor-tile').count()==2
     click('likeOwn')
     click('mode','likedMix')
     assert p.locator('#hookah article').count()==2
