@@ -4,6 +4,24 @@
   const {items,flavors,blends,profiles,profileKeys}=hookahData;
   const t=(ru,en)=>lang==='ru'?ru:en;
   const taste=k=>t(...flavors[k]);
+  const flavorGroups={
+    fruit:['Фрукты','Fruit',['fruit','apple','grape','peach','melon','watermelon','mango','pineapple','cherry','citrus','tropical','pear','banana','kiwi','plum']],
+    berries:['Ягоды','Berries',['berry','cherry']],
+    citrus:['Цитрусы','Citrus',['citrus']],
+    tropical:['Тропики','Tropical',['tropical','mango','pineapple','banana','kiwi']],
+    dessert:['Десерты','Desserts',['dessert','cream','nut']],
+    cream:['Сливочные','Creamy',['cream']],
+    drinks:['Напитки','Drinks',['drink','tea']],
+    tea:['Чай','Tea',['tea']],
+    fresh:['Мята и холодок','Mint and cooling',['mint','ice']],
+    herbs:['Травы и специи','Herbs and spices',['herb','spice']],
+    floral:['Цветочные и парфюм','Floral and perfume',['floral','perfume']],
+    tobacco:['Табачные','Tobacco notes',['leaf']]
+  };
+  const groupName=id=>t(flavorGroups[id][0],flavorGroups[id][1]);
+  const inGroup=(id,tags)=>tags.some(tag=>flavorGroups[id][2].includes(tag));
+  const selectedGroups=new Set();
+  const matchesGroups=tags=>!selectedGroups.size||[...selectedGroups].some(id=>inGroup(id,tags));
   const strength=n=>[t('Любая крепость','Any strength'),t('Лёгкий','Light'),t('Средний','Medium'),t('Крепкий','Strong')][n];
   const strengthLabel=n=>n?strength(n):t('Крепость не указана','Strength unknown');
   const norm=s=>s.trim().toLowerCase().replaceAll('ё','е');
@@ -37,7 +55,8 @@
   }
   function excludesTaste(tags,notes=[]){
     const keys=profileKeys({tags,notes});
-    if(tags.some(k=>excluded.has(k))||keys.some(k=>excluded.has(k)))return true;
+    if(tags.some(k=>excluded.has(k))||keys.some(k=>excluded.has(k))||
+      [...excluded].some(k=>k.startsWith('group:')&&inGroup(k.slice(6),tags)))return true;
     const negative=searchTerms().negative;
     if(!negative.length)return false;
     const label=norm([...notes,...tags.flatMap(k=>flavors[k]),...keys.flatMap(k=>profiles[k].slice(0,2))].join(' '));
@@ -51,7 +70,7 @@
     const profilesForMix=profileKeys({tags:mixTags,notes});
     const label=norm([title,...tags.flatMap(k=>flavors[k]),...profilesForMix.flatMap(k=>profiles[k].slice(0,2)),
       ...pair.filter(Boolean).map(productTerms)].join(' '));
-    return !excludesTaste(mixTags,notes)&&(!profile||profilesForMix.includes(profile))&&tokens().every(token=>label.includes(token));
+    return matchesGroups(mixTags)&&!excludesTaste(mixTags,notes)&&(!profile||profilesForMix.includes(profile))&&tokens().every(token=>label.includes(token));
   }
   let visiblePresets=new Map();
   const mixKey=b=>b.tags.join('/')+':'+b.percent;
@@ -71,7 +90,7 @@
   let key,saved,liked,likedPresets,stock,custom,favorites,warning=false,mode='all',wanted=[],query='',brand='',profile='',level=0,order='name',accepted=false;
   const all=()=>items.concat(custom);
   function reset(){
-    onlyShelf=false;excluded.clear();replacements.clear();
+    onlyShelf=false;excluded.clear();selectedGroups.clear();replacements.clear();
     source='';wanted=[];query='';brand='';profile='';level=0;order='name';
   }
   window.hookahSession=uid=>{
@@ -121,15 +140,21 @@
       <fieldset><legend>${t('Вкусовые ноты','Flavor notes')}</legend>${Object.keys(flavors).map(k=>`<label><input type="checkbox" name="tag" value="${k}"> ${taste(k)}</label>`).join('')}</fieldset>
       <button class="primary">${t('На полку','Add to shelf')}</button><span role="alert"></span></form></details>`;
   }
+  function exclusionLabel(id){
+    if(id.startsWith('group:'))return groupName(id.slice(6));
+    return Object.hasOwn(profiles,id)?profileName(id):taste(id);
+  }
   function exclusionControls(){
     const quick=['mint','ice','sweet','sour','spicy','creamy'];
-    const labels=k=>Object.hasOwn(profiles,k)?profileName(k):taste(k);
-    const chip=k=>button('exclude',(excluded.has(k)?'× ':'')+labels(k),excluded.has(k),k);
+    const chip=k=>button('exclude',(excluded.has(k)?'× ':'')+exclusionLabel(k),excluded.has(k),k);
     const extra=[...new Set([...Object.keys(flavors),...Object.keys(profiles)])]
       .filter(k=>k!=='other'&&!quick.includes(k));
     return `<fieldset class="hk-exclusions"><legend>${t('Исключить вкусы','Exclude flavors')}</legend>
       <div class="hk-row">${quick.map(chip).join('')}</div>
       <details class="hk-add"><summary>${t('Все исключения','More exclusions')}</summary>
+        <p>${t('Группы вкусов','Flavor groups')}</p>
+        <div class="hk-row">${Object.keys(flavorGroups).map(id=>chip('group:'+id)).join('')}</div>
+        <p>${t('Отдельные ноты и профили','Individual notes and profiles')}</p>
         <div class="hk-row">${extra.map(chip).join('')}</div></details></fieldset>`;
   }
   window.renderHookah=(pageSize=48)=>{
@@ -155,6 +180,12 @@
       ${mix?'':select('order',t('Сортировка','Sort'),[['name',t('По названию','By name')],['taste',t('По вкусу','By flavor')],['strength',t('По крепости','By strength')],...Object.keys(profiles).map(k=>[k,t('Сначала · ','First · ')+profileName(k)])].map(([v,l])=>option(v,l,order)))}
       ${mix?button('onlyShelf',t('Только с моей полки','On my shelf only'),onlyShelf):''}
       ${button('reset',t('Сбросить','Reset'))}</div>
+      <fieldset class="hk-groups"><legend>${t('Группы вкусов','Flavor groups')}</legend>
+        <div class="hk-row">
+        ${button('group',t('Все','All'),!selectedGroups.size)}
+        ${Object.keys(flavorGroups).map(id=>button('group',groupName(id),selectedGroups.has(id),id)).join('')}
+        </div>
+      </fieldset>
       ${mix?exclusionControls():''}
       <h3>${mix?t('Какие вкусы хочется сочетать?','Which flavors would you like to combine?'):t('Вкусы','Flavors')}</h3>
       <div class="hk-row">${Object.keys(flavors).filter(k=>!mix||k!=='other').map(k=>button('taste',taste(k),wanted.includes(k),k)).join('')}</div>
@@ -187,7 +218,7 @@
       if(!byTag.has(tag))byTag.set(tag,[]);
       byTag.get(tag).push(item);
     }
-    if(mode==='mix'&&(query.trim()||profile)){
+    if(mode==='mix'&&(query.trim()||profile||selectedGroups.size)){
       const search=tokens();
       const textMatches=new Set(pool.filter(x=>search.some(token=>productTerms(x).includes(token))).map(x=>x.id));
       const available=[...new Set(pool.flatMap(x=>x.tags))].filter(k=>k!=='other');
@@ -208,7 +239,10 @@
       const tags=[first,second];
       const id=[...tags].sort().join('/');
       if(first===second||seen.has(id)||!wanted.every(k=>tags.includes(k)))continue;
-      if(left.length===1&&right.length===1&&left[0]===right[0])continue;
+      const a=left.find(x=>right.some(y=>x!==y));
+      if(!a)continue;
+      const b=right.find(x=>x!==a);
+      if(!mixMatches(tags,[a,b],tags.map(taste).join(' + ')))continue;
       seen.add(id);list.push({tags,percent:50});
     }
     visiblePresets=new Map();
@@ -343,7 +377,7 @@
     const matches=mixView?[]:pool.filter(x=>(mode!=='stock'||stock.has(x.id))&&(mode!=='fav'||favorites.has(x.id))&&
       (!source||(source==='market'?x.packs:source==='maker'?x.maker:!x.packs))&&
       (!brand||brand===x.brand)&&(!wanted.length||wanted.some(k=>x.tags.includes(k)))&&
-      (!profile||profileKeys(x).includes(profile))&&includesQuery(x));
+      (!profile||profileKeys(x).includes(profile))&&matchesGroups(x.tags)&&includesQuery(x));
     matches.sort((a,b)=>{
       let priority=0;
       if(order==='strength')priority=(a.strength||4)-(b.strength||4);
@@ -397,10 +431,21 @@
     if(!btn)return;
     const {action,id}=btn.dataset;
     if(action==='addPart'||action==='removePart'){resizeMix(btn.form,action,id);return}
+    if(action==='group'){
+      if(!id)selectedGroups.clear();
+      else if(selectedGroups.has(id))selectedGroups.delete(id);
+      else selectedGroups.add(id);
+      for(const control of root.querySelectorAll('[data-action=group]')){
+        const key=control.dataset.id;
+        control.setAttribute('aria-pressed',String(key?selectedGroups.has(key):!selectedGroups.size));
+      }
+      results();
+      return;
+    }
     if(action==='exclude'){
       if(excluded.has(id))excluded.delete(id);else excluded.add(id);
       btn.setAttribute('aria-pressed',String(excluded.has(id)));
-      btn.textContent=(excluded.has(id)?'× ':'')+(Object.hasOwn(profiles,id)?profileName(id):taste(id));
+      btn.textContent=(excluded.has(id)?'× ':'')+exclusionLabel(id);
       results();
       return;
     }

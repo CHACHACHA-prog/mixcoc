@@ -46,6 +46,18 @@ with sync_playwright() as pw:
     click('reset')
     assert n == 1345 and not p.evaluate("hookahData.items.some(x=>['Al Fakher','Adalya'].includes(x.brand))")
     assert p.evaluate('new Set(marketTobaccos.flatMap(x=>x.packs.map(p=>p[0]))).size===1414')
+    click('group','fruit')
+    fruit_total = total()
+    assert fruit_total == p.evaluate('''()=>hookahData.items.filter(x=>x.tags.some(t=>
+        ['fruit','apple','grape','peach','melon','watermelon','mango','pineapple','cherry','citrus','tropical','pear','banana','kiwi','plum'].includes(t))).length''')
+    click('group','berries')
+    assert fruit_total < total() < n
+    p.select_option('#hk-level','2')
+    p.fill('#hk-query','манго')
+    assert 0 < total() < fruit_total
+    assert all('Средний' in text for text in p.locator('#hookah article small').all_inner_texts())
+    click('reset')
+    assert total()==n
     for key in p.evaluate('Object.keys(hookahData.profiles)'):
         p.select_option('#hk-profile',key)
         count = total()
@@ -61,6 +73,16 @@ with sync_playwright() as pw:
     click('stock','DARKSIDE/Core/Grape Core')
     click('fav')
     click('mode','mix')
+    click('group','fruit')
+    assert p.locator('#hookah article').count()>0
+    click('group','')
+    click('group','drinks')
+    p.click('.hk-exclusions summary')
+    click('exclude','group:drinks')
+    assert not p.locator('#hookah article').count()
+    click('exclude','group:drinks')
+    assert p.locator('#hookah article').count()>0
+    click('group','')
     click('taste','grape')
     click('taste','mint')
     card = p.locator('#hookah article').first
