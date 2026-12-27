@@ -5,25 +5,28 @@
   const t=(ru,en)=>lang==='ru'?ru:en;
   const taste=k=>t(...flavors[k]);
   const strength=n=>[t('Любая крепость','Any strength'),t('Лёгкий','Light'),t('Средний','Medium'),t('Крепкий','Strong')][n];
+  const strengthLabel=n=>n?strength(n):t('Крепость не указана','Strength unknown');
   const norm=s=>s.trim().toLowerCase().replaceAll('ё','е');
   const aliases=new Map([
-    ['DARKSIDE','дарксайд дарк сайд'],['MustHave','мастхэв мастхев маст хэв'],
+    ['NАШ','наш nаш nash'],['Black Burn','блэкберн блэк берн blackburn'],['Sebero','себеро'],
+    ['Starline','старлайн'],['Spectrum','спектрум'],['DARKSIDE','дарксайд дарк сайд'],['MustHave','мастхэв мастхев маст хэв'],
     ['Tangiers','танж танжирс'],['Starbuzz','старбаз старбазз'],['Fumari','фумари'],
     ['Nakhla','нахла'],['Serbetli','щербетли шербетли'],['Element','элемент']
   ]);
   const profileName=k=>t(profiles[k][0],profiles[k][1]);
   const visibleCount=set=>all().filter(x=>set.has(x.id)).length;
   function includesQuery(x){
-    const terms=norm([product(x),aliases.get(x.brand),...x.tags.flatMap(k=>flavors[k]),...profileKeys(x).flatMap(k=>profiles[k].slice(0,2))].join(' '));
+    const terms=norm([product(x),...(x.notes||[]),aliases.get(x.brand),...x.tags.flatMap(k=>flavors[k]),...profileKeys(x).flatMap(k=>profiles[k].slice(0,2))].join(' '));
     return norm(query).split(/\s+/).every(token=>terms.includes(token));
   }
   const option=(value,label,selected)=>`<option value="${esc(value)}" ${selected===value?'selected':''}>${esc(label)}</option>`;
   const button=(action,label,pressed=false,id='')=>`<button type="button" class="chip" data-action="${action}" ${action==='fav'?'aria-label="'+t('В избранное','Favorite')+'"':''} data-id="${esc(id)}" aria-pressed="${pressed}">${esc(label)}</button>`;
   const product=x=>[x.brand,x.series,x.name].filter(Boolean).join(' · ');
+  let source='',limit=48;
   let key,saved,stock,custom,favorites,warning=false,mode='all',wanted=[],query='',brand='',profile='',level=0,order='name',accepted=false;
   const all=()=>items.concat(custom);
   function reset(){
-    wanted=[];query='';brand='';profile='';level=0;order='name';
+    source='';wanted=[];query='';brand='';profile='';level=0;order='name';
   }
   window.hookahSession=uid=>{
     const next='mixlab_hookah_v1_'+(uid||'guest');
@@ -37,7 +40,7 @@
     favorites=new Set(Array.isArray(data.favorites)?data.favorites:[]);
     custom=Array.isArray(data.custom)?data.custom.filter(x=>x?.id?.startsWith?.('local:')&&
       [x.name,x.brand,x.series].every(v=>typeof v==='string')&&[1,2,3].includes(x.strength)&&
-      Array.isArray(x.tags)&&x.tags.length&&x.tags.every(tag=>Object.hasOwn(flavors,tag))):[];
+      Array.isArray(x.tags)&&x.tags.length&&x.tags.every(tag=>Object.hasOwn(flavors,tag))).map(({id,name,brand,series,strength,tags})=>({id,name,brand,series,strength,tags})):[];
     mode='all';reset();accepted=false;
     if(activeScreen==='hookah')renderHookah();
   };
@@ -57,7 +60,7 @@
       <fieldset><legend>${t('Вкусовые ноты','Flavor notes')}</legend>${Object.keys(flavors).map(k=>`<label><input type="checkbox" name="tag" value="${k}"> ${taste(k)}</label>`).join('')}</fieldset>
       <button class="primary">${t('На полку','Add to shelf')}</button><span role="alert"></span></form></details>`;
   }
-  window.renderHookah=()=>{
+  window.renderHookah=(pageSize=48)=>{
     root.innerHTML=`<div class="hk-head"><div class="eyebrow">MIXLAB / 18+</div><h2>${t('Кальян','Hookah')}</h2>
       <p>${t('Табак вызывает зависимость. Курение кальяна вредит здоровью.','Tobacco is addictive. Smoking hookah harms your health.')}</p>
       ${accepted?'':button('accept',t('Мне исполнилось 18 лет','I am 18 or older'))}</div>`;
@@ -72,45 +75,57 @@
       <div class="hk-tools">
       ${mix?'':`<input type="search" id="hk-query" aria-label="${t('Поиск','Search')}" value="${esc(query)}" placeholder="${t('Марка, линейка, вкус…','Brand, line, flavor…')}">
       ${select('brand',t('Марка','Brand'),[option('',t('Все марки','All brands'),brand),...brands.map(b=>option(b,b,brand))])}`}
+      ${mix?'':select('source',t('Источник','Source'),[['',t('Все источники','All sources')],['market','Alibaba Market'],['maker',t('Название у производителя','Manufacturer name match')],['base','MixLab']].map(([k,v])=>option(k,v,source)))}
       ${mix?'':select('profile',t('Профиль вкуса','Taste profile'),[option('',t('Все профили','All profiles'),profile),...Object.keys(profiles).map(k=>option(k,profileName(k),profile))])}
-      ${select('level',t('Крепость табака','Tobacco strength'),[0,1,2,3].map(n=>option(n,strength(n),level)))}
+      ${select('level',t('Крепость табака','Tobacco strength'),[0,1,2,3,-1].map(n=>option(n,n===-1?strengthLabel(0):strength(n),level)))}
       ${mix?'':select('order',t('Сортировка','Sort'),[['name',t('По названию','By name')],['taste',t('По вкусу','By flavor')],['strength',t('По крепости','By strength')],...Object.keys(profiles).map(k=>[k,t('Сначала · ','First · ')+profileName(k)])].map(([v,l])=>option(v,l,order)))}
       ${button('reset',t('Сбросить','Reset'))}</div>
       <h3>${mix?t('Какие вкусы хочется сочетать?','Which flavors would you like to combine?'):t('Вкусы','Flavors')}</h3>
-      <div class="hk-row">${Object.keys(flavors).map(k=>button('taste',taste(k),wanted.includes(k),k)).join('')}</div>
-      <p class="muted">${mix?t('Выбери до двух нот. Сначала показываем сочетания с полки. Фильтр крепости относится к каждому компоненту.','Pick up to two notes. Shelf matches come first. Strength filters individual components.'):t('Неполный каталог. Профили рассчитаны по нотам. Названия и крепость не сверены с производителями.','Partial catalog. Profiles are inferred from notes. Names and strengths have not been checked with manufacturers.')}</p>
+      <div class="hk-row">${Object.keys(flavors).filter(k=>!mix||k!=='other').map(k=>button('taste',taste(k),wanted.includes(k),k)).join('')}</div>
+      <p class="muted">${mix?t('Выбери до двух нот. Сначала показываем сочетания с полки. Фильтр крепости относится к каждому компоненту.','Pick up to two notes. Shelf matches come first. Strength filters individual components.'):t('Фото и фасовки — Alibaba Market. Профиль и крепость ориентировочные. Отдельно отмечены совпадения названий у производителя.','Photos and sizes from Alibaba Market. Profiles and strengths are estimates. Manufacturer name matches are marked.')}</p>
       <div id="hk-results"></div>`);
-    results();
+    results(pageSize);
   };
   function card(x){
     const owned=stock.has(x.id);
-    return `<article><div class="hk-meta">${esc([x.brand,x.series].filter(Boolean).join(' · '))}</div>
-      <h3>${esc(x.name)}</h3><div class="hk-profiles">${profileKeys(x).map(k=>`<span>${profileName(k)}</span>`).join('')}</div><p>${x.tags.map(taste).join(' · ')}</p><small>${strength(x.strength)} · ${'●'.repeat(x.strength)}${'○'.repeat(3-x.strength)}</small>
+    const photo=x.photo&&x.packs?`<img loading="lazy" decoding="async" referrerpolicy="no-referrer" width="96" height="96" alt="${esc(x.name)}" src="https://alibaba-market.ru${esc(x.photo)}">`:'';
+    const notes=lang==='ru'&&x.notes?.length?x.notes:x.tags.map(taste);
+    const sizes=[...new Set((x.packs||[]).map(p=>p[1]).filter(Boolean))].join(' / ');
+    const maker=x.maker&&x.packs?`<a href="https://musthave.ru${esc(x.maker)}" target="_blank" rel="noopener noreferrer">${t('Название в каталоге MustHave','Name listed by MustHave')}</a>`:'';
+    return `<article>${photo}<div class="hk-meta">${esc([x.brand,x.series].filter(Boolean).join(' · '))}</div>
+      <h3>${esc(x.name)}</h3><div class="hk-profiles">${profileKeys(x).map(k=>`<span>${profileName(k)}</span>`).join('')}</div><p>${esc(notes.join(' · '))}</p><small>${strengthLabel(x.strength)}${x.strength?' · '+'●'.repeat(x.strength)+'○'.repeat(3-x.strength):''}</small>
+      ${x.packs?`<div class="hk-source">Alibaba Market${sizes?' · '+esc(sizes):''} ${maker}</div>`:''}
       <div class="hk-row">${button('stock',owned?t('✓ На полке','✓ On shelf'):t('+ На полку','+ Add to shelf'),owned,x.id)}
       ${button('fav',favorites.has(x.id)?'♥':'♡',favorites.has(x.id),x.id)}
       ${x.id.startsWith('local:')?button('delete',t('Удалить','Delete'),false,x.id):''}</div></article>`;
   }
   function mixes(pool){
-    const shelf=pool.filter(x=>stock.has(x.id));
+    const shelf=pool.filter(x=>stock.has(x.id)&&!x.tags.includes('other'));
     const list=blends.filter(b=>wanted.every(k=>b.tags.includes(k)));
     if(wanted.length===2&&!list.length)list.push({tags:wanted,percent:50});
     // Add combinations from stock when the requested pairing has no preset.
     const seen=new Set(list.map(b=>[...b.tags].sort().join('/')));
-    for(const a of shelf)for(const b of shelf){
-      if(a===b||list.length>=24)continue;
-      const tags=[wanted[0]&&a.tags.includes(wanted[0])?wanted[0]:a.tags[0],b.tags[0]];
+    const byTag=new Map();
+    for(const item of shelf)for(const tag of item.tags){
+      if(!byTag.has(tag))byTag.set(tag,[]);
+      byTag.get(tag).push(item);
+    }
+    pairs: for(const [first,left] of byTag)for(const [second,right] of byTag){
+      if(list.length>=24)break pairs;
+      const tags=[first,second];
       const id=[...tags].sort().join('/');
-      if(tags[0]===tags[1]||seen.has(id)||!wanted.every(k=>tags.includes(k)))continue;
+      if(first===second||seen.has(id)||!wanted.every(k=>tags.includes(k)))continue;
+      if(left.length===1&&right.length===1&&left[0]===right[0])continue;
       seen.add(id);list.push({tags,percent:50});
     }
     return list.map(b=>{
-      const [left,right]=b.tags.map(k=>shelf.filter(x=>x.tags.includes(k)));
+      const [left,right]=b.tags.map(k=>byTag.get(k)||[]);
       const a=left.find(x=>right.some(y=>x!==y))||left[0];
       const pair=[a,right.find(x=>x!==a)];
       const count=pair.filter(Boolean).length;
       const title=b.ru?t(b.ru,b.en):b.tags.map(taste).join(' + ');
       const status=[t('Нет на полке','Not on shelf'),t('Не хватает одного','Missing one'),t('Всё есть','Ready')][count];
-      const parts=pair.map((x,i)=>`<p><b>${i?100-b.percent:b.percent}% · ${taste(b.tags[i])}</b><br>${x?esc(product(x))+' · '+strength(x.strength):t('Нужен этот вкус','Missing this note')}</p>`).join('');
+      const parts=pair.map((x,i)=>`<p><b>${i?100-b.percent:b.percent}% · ${taste(b.tags[i])}</b><br>${x?esc(product(x))+' · '+strengthLabel(x.strength):t('Нужен этот вкус','Missing this note')}</p>`).join('');
       return {count,html:`<article><div class="hk-meta">${status} · ${b.ru?t('Готовый микс','Preset'):t('Конструктор','Custom')}</div>
         <h3>${title}</h3><div class="hk-ratio"><span style="width:${b.percent}%"></span></div>${parts}</article>`};
     }).sort((a,b)=>b.count-a.count).map(m=>m.html);
@@ -141,21 +156,25 @@
         ${button('removeMix',t('Удалить микс','Remove blend'),false,String(i))}</article>`];
     });
   }
-  function results(){
-    const pool=all().filter(x=>!level||x.strength===level);
+  root.addEventListener('error',e=>{if(e.target.tagName==='IMG')e.target.remove()},true);
+  function results(pageSize=48){
+    limit=pageSize;
+    const pool=all().filter(x=>!level||x.strength===(level===-1?0:level));
     const matches=pool.filter(x=>(mode!=='stock'||stock.has(x.id))&&(mode!=='fav'||favorites.has(x.id))&&
+      (!source||(source==='market'?x.packs:source==='maker'?x.maker:!x.packs))&&
       (!brand||brand===x.brand)&&(!wanted.length||wanted.some(k=>x.tags.includes(k)))&&
       (!profile||profileKeys(x).includes(profile))&&includesQuery(x));
     matches.sort((a,b)=>{
       let priority=0;
-      if(order==='strength')priority=a.strength-b.strength;
+      if(order==='strength')priority=(a.strength||4)-(b.strength||4);
       else if(order==='taste')priority=taste(a.tags[0]).localeCompare(taste(b.tags[0]),lang);
       else if(Object.hasOwn(profiles,order))priority=Number(profileKeys(b).includes(order))-Number(profileKeys(a).includes(order));
       return priority||a.name.localeCompare(b.name,lang);
     });
-    const cards=mode==='mix'?[...savedCards(pool),...mixes(pool)]:matches.map(card);
+    const cards=mode==='mix'?[...savedCards(pool),...mixes(pool)]:matches.slice(0,limit).map(card);
+    const total=mode==='mix'?cards.length:matches.length;
     const hint=mode==='mix'&&!visibleCount(stock)?t('Добавь табаки на полку, чтобы увидеть доступные сочетания.','Add tobaccos to your shelf to find available combinations.'):'';
-    root.querySelector('#hk-results').innerHTML=`${mode==='mix'?manual(pool):''}<p role="status">${hint} ${cards.length?t('Найдено','Results')+' · '+cards.length:t('Пока пусто. Измени фильтры или добавь табак.','Nothing here yet. Change filters or add tobacco.')}</p><div class="hk-grid">${cards.join('')}</div>`;
+    root.querySelector('#hk-results').innerHTML=`${mode==='mix'?manual(pool):''}<p role="status">${hint} ${cards.length?t('Найдено','Results')+' · '+total:t('Пока пусто. Измени фильтры или добавь табак.','Nothing here yet. Change filters or add tobacco.')}</p><div class="hk-grid">${cards.join('')}</div>${total>cards.length?button('more',t('Показать ещё','Show more')):''}`;
   }
   root.addEventListener('input',e=>{if(e.target.name==='percent'){
       e.target.form.querySelector('output').textContent=e.target.value+'% / '+(100-e.target.value)+'%';
@@ -163,7 +182,8 @@
     if(e.target.id==='hk-query'){query=e.target.value;results()}});
   root.addEventListener('change',e=>{
     const el=e.target;
-    if(el.id==='hk-level')level=Number(el.value);
+    if(el.id==='hk-source')source=el.value;
+    else if(el.id==='hk-level')level=Number(el.value);
     else if(el.id==='hk-brand')brand=el.value;
     else if(el.id==='hk-profile')profile=el.value;
     else if(el.id==='hk-order')order=el.value;
@@ -174,6 +194,7 @@
     const btn=e.target.closest('[data-action]');
     if(!btn)return;
     const {action,id}=btn.dataset;
+    if(action==='more'){results(limit+48);return}
     if(action==='accept')accepted=true;
     if(action==='mode'){mode=id;reset()}
     if(action==='reset')reset();
@@ -191,7 +212,7 @@
       saved=saved.filter(m=>m.a!==id&&m.b!==id);
       custom=custom.filter(x=>x.id!==id);stock.delete(id);favorites.delete(id);save();reset();
     }
-    renderHookah();
+    renderHookah(action==='stock'||action==='fav'?limit:48);
     const next=Array.from(root.querySelectorAll('[data-action]')).find(b=>b.dataset.action===action&&b.dataset.id===id);
     next?.focus({preventScroll:true});
   });

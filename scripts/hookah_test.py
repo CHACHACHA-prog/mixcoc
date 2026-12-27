@@ -16,7 +16,25 @@ with sync_playwright() as pw:
         p.locator(f'#hookah [data-action="{action}"]'+suffix).first.click()
 
     click('accept')
-    n = p.locator('#hookah article').count()
+    def total():
+        return int(p.locator('#hk-results [role=status]').inner_text().split('·')[-1])
+    n = total()
+    assert p.locator('#hookah article').count()==48
+    click('more')
+    assert p.locator('#hookah article').count()==96
+    last = p.locator('#hookah article [data-action=stock]').last
+    last.click()
+    assert p.locator('#hookah article').count()==96
+    last.click()
+    p.select_option('#hk-source','market')
+    assert total()==1276
+    p.select_option('#hk-level','-1')
+    assert total()==821
+    click('reset')
+    p.select_option('#hk-source','maker')
+    assert total()==57
+    assert p.locator('.hk-source a').first.get_attribute('href').startswith('https://musthave.ru/')
+    click('reset')
     print(n)
     assert n == p.evaluate('new Set(hookahData.items.map(x=>x.id)).size')
     assert p.evaluate('hookahData.items.every(x=>x.tags.every(t=>hookahData.flavors[t]))')
@@ -26,18 +44,19 @@ with sync_playwright() as pw:
     p.fill('#hk-query','виноград')
     assert 0 < p.locator('#hookah article').count() < n
     click('reset')
-    assert n == 99 and not p.evaluate("hookahData.items.some(x=>['Al Fakher','Adalya'].includes(x.brand))")
-    assert p.evaluate('hookahData.items.every(x=>hookahData.profileKeys(x).length)')
+    assert n == 1345 and not p.evaluate("hookahData.items.some(x=>['Al Fakher','Adalya'].includes(x.brand))")
+    assert p.evaluate('new Set(marketTobaccos.flatMap(x=>x.packs.map(p=>p[0]))).size===1414')
     for key in p.evaluate('Object.keys(hookahData.profiles)'):
         p.select_option('#hk-profile',key)
-        count = p.locator('#hookah article').count()
+        count = total()
         assert 0 < count < n
         p.select_option('#hk-profile','')
         p.select_option('#hk-order',key)
-        assert p.locator('#hookah article').count()==n
+        assert total()==n
         assert p.evaluate('''([key,count])=>Array.from(document.querySelectorAll('#hookah article')).every(
             (el,i)=>Array.from(el.querySelectorAll('.hk-profiles span')).some(x=>x.textContent===hookahData.profiles[key][0])===(i<count))''',[key,count])
     click('reset')
+    p.fill('#hk-query','Grape Core')
     p.select_option('#hk-brand','DARKSIDE')
     click('stock','DARKSIDE/Core/Grape Core')
     click('fav')
@@ -47,6 +66,7 @@ with sync_playwright() as pw:
     card = p.locator('#hookah article').first
     assert 'Не хватает одного' in card.inner_text()
     click('mode','all')
+    p.fill('#hk-query','Fumari Mint Chocolate')
     click('stock','Fumari//Mint Chocolate Chill')
     click('mode','mix')
     assert 'Всё есть' in card.inner_text()

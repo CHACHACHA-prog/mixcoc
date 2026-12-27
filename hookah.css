@@ -40,3 +40,7 @@
 }
 .hk-profiles {display:flex;flex-wrap:wrap;gap:5px;margin:2px 0 5px}
 .hk-profiles span {background:#e5efdf;color:#234936;font-size:12px;font-weight:600;padding:4px 9px;border-radius:16px}
+#hookah article img {object-fit:contain;background:white;border-radius:14px;margin-bottom:14px;align-self:center}
+#hookah .hk-source {font-size:12px;color:var(--muted);margin-top:8px}
+#hookah .hk-source a {display:block;color:var(--green);margin-top:6px}
+#hookah [data-action=more] {display:block;margin:20px auto}

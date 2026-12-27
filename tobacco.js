@@ -1,6 +1,8 @@
 // H01. Stable keys are independent of display order. Strength is an editorial estimate.
 const hookahData = (() => {
   const flavors = {
+    fruit:['Фрукты','Fruit'],leaf:['Табачный','Tobacco'],herb:['Травы','Herbs'],
+    perfume:['Парфюм','Perfume'],other:['Другие','Other'],
     apple:['Яблоко','Apple'], grape:['Виноград','Grape'], peach:['Персик','Peach'],
     melon:['Дыня','Melon'], watermelon:['Арбуз','Watermelon'], mango:['Манго','Mango'],
     pineapple:['Ананас','Pineapple'], cherry:['Вишня','Cherry'], berry:['Ягоды','Berries'],
@@ -25,6 +27,7 @@ const hookahData = (() => {
     const keys=Object.keys(profiles).filter(k=>item.tags.some(tag=>profiles[k][2].includes(tag)));
     if(item.name==='Cola'&&!keys.includes('sweet'))keys.push('sweet');
     if(keys.includes('sour')&&keys.includes('sweet')&&!keys.includes('tangy'))keys.push('tangy');
+    if(item.notes?.includes('Кислый')&&!keys.includes('sour'))keys.push('sour');
     return keys;
   }
   const items=[];
@@ -50,6 +53,16 @@ const hookahData = (() => {
     'Ice Berry:berry ice|Ice Grapefruit:citrus ice|Lemon Cake:citrus dessert|Double Apple:apple spice|Ice Watermelon:watermelon ice|Ice Mint:mint ice|Ice Peach:peach ice|Ice Lemon:citrus ice');
   line('Element','Water',2,
     'Basil:spice|Lemon:citrus|Mango:mango tropical|Pineapple:pineapple tropical|Grape:grape|Peach:peach|Lychee:tropical|Wildberry:berry');
+  // Keep existing shelf keys when the brand, series and Latin flavor name agree.
+  const english=name=>name.toLowerCase().replace(/[^a-z0-9]/g,'');
+  const legacy=new Map(items.map((x,i)=>[[x.brand,x.series,english(x.name)].join('/'),i]));
+  for(const x of marketTobaccos){
+    const index=legacy.get([x.brand,x.series,english(x.name)].join('/'));
+    if(index!==undefined&&!items[index].packs){
+      const old=items[index];
+      items[index]={...x,id:old.id,tags:[...new Set([...x.tags.filter(k=>k!=='other'),...old.tags])]};
+    }else items.push({...x,id:'market:'+x.packs[0][0]});
+  }
   // Original flavor pairings. Each component refers to a taste, not a specific SKU.
   const blends=[
     ['Виноградный сад','Vineyard','grape mint',80],
