@@ -392,8 +392,22 @@
         <p>${t('Отдельные ноты и профили','Individual notes and profiles')}</p>
         <div class="hk-row">${extra.map(chip).join('')}</div></details></fieldset>`;
   }
+  function updateFilterSummary(){
+    const count=[brand,source,profile,level,order!=='name',recipeFilter,partCount,scope,sortMix,
+      required,blocked,blockedBrand,author].filter(Boolean).length
+      + wanted.length + selectedGroups.size + excluded.size + Object.keys(target).length;
+    const summary=root.querySelector('#hk-filter-label');
+    if(!summary)return;
+    summary.textContent=t('Фильтры','Filters')+(count?' · '+count:'');
+    root.querySelector('.hk-filter-bar [data-action=reset]').hidden=!(count||query||onlyShelf);
+  }
   window.renderHookah=(pageSize=48)=>{
-    root.innerHTML=`<div class="hk-head"><div class="eyebrow">MIXLAB / 18+</div><h2>${t('Кальян','Hookah')}</h2>
+    const previous=root.querySelector('#hk-filters');
+    const filtersOpen=previous?.dataset.mode===mode&&previous.open;
+    const openGroups=filtersOpen
+      ? new Set([...previous.querySelectorAll('details[open]')].map(section=>section.className))
+      : new Set();
+    root.innerHTML=`<div class="hk-head ${accepted?'hk-head-compact':''}"><div class="eyebrow">MIXLAB / 18+</div><h2>${t('Кальян','Hookah')}</h2>
       <p>${t('Табак вызывает зависимость. Курение кальяна вредит здоровью.','Tobacco is addictive. Smoking hookah harms your health.')}</p>
       ${accepted?'':button('accept',t('Мне исполнилось 18 лет','I am 18 or older'))}</div>`;
     if(!accepted)return;
@@ -403,14 +417,18 @@
       mix:t('Подобрать микс','Find a blend'),own:t('Добавить свой микс','Add a blend'),
       likedMix:t('♥ Избранные миксы','♥ Favorite blends'),fav:'♥ '+t('Избранное','Favorites')+' · '+visibleCount(favorites)};
     root.insertAdjacentHTML('beforeend',`<div class="hk-row hk-tabs">${Object.entries(tabs).map(([k,v])=>button('mode',v,k===mode,k)).join('')}</div>
-      <p class="muted">${warning?t('Не удалось сохранить на устройстве.','Device storage unavailable.'):t('Полка, лайки и свои миксы хранятся в этом браузере.','Shelf, likes and personal blends are stored in this browser.')}</p>
+      ${warning?`<p role="status">${t('Не удалось сохранить на устройстве.','Device storage unavailable.')}</p>`:''}
       ${toolsPanel()}
       ${useFriends?`<p>${t('Учитываем полку друга','Including friend shelf')} · ${friends.size} ${button('friends',t('Отключить','Disconnect'))}</p>`:''}
       ${mode==='stock'?button('findShelf',t('Подобрать миксы с моей полки','Find blends from my shelf')):''}
       ${mix||mode==='own'?'':form()}
       ${mode==='own'?'<div id="hk-results"></div>':`
-      <div class="hk-tools">
-      ${mix?`<input type="search" id="hk-query" aria-label="${t('Поиск миксов','Search blends')}" value="${esc(query)}" placeholder="${t('Кисло-сладкий, без мяты…','Sweet and sour, without mint…')}">`:`<input type="search" id="hk-query" aria-label="${t('Поиск','Search')}" value="${esc(query)}" placeholder="${t('Марка, линейка, вкус…','Brand, line, flavor…')}">
+      <div class="hk-filter-bar">${queryBar(mix)}
+      <details id="hk-filters" data-mode="${mode}" ${filtersOpen?'open':''}>
+        <summary><span id="hk-filter-label">${t('Фильтры','Filters')}</span></summary>
+        <div class="hk-filter-body">
+        <div class="hk-tools hk-filter-selects">
+      ${mix?'':`
       ${select('brand',t('Марка','Brand'),[option('',t('Все марки','All brands'),brand),...brands.map(b=>option(b,b,brand))])}`}
       ${mix?'':select('source',t('Источник','Source'),[['',t('Все источники','All sources')],['market','Alibaba Market'],['maker',t('Название у производителя','Manufacturer name match')],['base','MixLab']].map(([k,v])=>option(k,v,source)))}
       ${select('profile',t('Профиль вкуса','Taste profile'),[option('',t('Все профили','All profiles'),profile),...Object.keys(profiles).map(k=>option(k,profileName(k),profile))])}
@@ -433,21 +451,33 @@
         ['',t('По наличию','Availability')],['personal',t('Для меня','For me')],['stars',t('Мои любимые','My top rated')],
         ['popular',t('По голосам сообщества','Community votes')],['random',t('Вперемешку','Random')]
       ].map(([k,v])=>option(k,v,sortMix)))+button('shuffle',t('Удиви меня','Surprise me')):''}
-      ${mix?button('onlyShelf',t('Всё есть на полке','All ingredients on my shelf'),onlyShelf):''}
-      ${button('reset',t('Сбросить','Reset'))}</div>
+      </div>
+      <details class="hk-filter-notes hk-add"><summary>${t('Группы и ноты','Groups and notes')}</summary>
       <fieldset class="hk-groups"><legend>${t('Группы вкусов','Flavor groups')}</legend>
         <div class="hk-row">
         ${button('group',t('Все','All'),!selectedGroups.size)}
         ${Object.keys(flavorGroups).map(id=>button('group',groupName(id),selectedGroups.has(id),id)).join('')}
         </div>
       </fieldset>
-      ${mix?preferences()+exclusionControls():''}
-      <h3>${mix?t('Какие вкусы хочется сочетать?','Which flavors would you like to combine?'):t('Вкусы','Flavors')}</h3>
+      <p>${mix?t('До четырёх нот','Up to four notes'):t('Ноты','Notes')}</p>
       <div class="hk-row">${Object.keys(flavors).filter(k=>!mix||k!=='other').map(k=>button('taste',taste(k),wanted.includes(k),k)).join('')}</div>
-      <p class="muted">${mix?t('Выбери до четырёх нот. Сначала показываем сочетания с полки. Фильтр крепости относится к каждому компоненту.','Pick up to four notes. Shelf matches come first. Strength filters individual components.'):t('Фото и фасовки — Alibaba Market. Профиль и крепость ориентировочные. Отдельно отмечены совпадения названий у производителя.','Photos and sizes from Alibaba Market. Profiles and strengths are estimates. Manufacturer name matches are marked.')}</p>
+      </details>
+      ${mix?`<details class="hk-filter-exclude hk-add"><summary>${t('Исключения','Exclusions')}</summary>${exclusionControls()}</details>`+preferences():''}
+      ${button('closeFilters',t('Показать результаты','Show results'))}
+      </div></details></div>
       <div id="hk-results"></div>`}`);
+    for(const section of root.querySelectorAll('#hk-filters details')){
+      if(openGroups.has(section.className))section.open=true;
+    }
     results(pageSize);
   };
+  function queryBar(mix){
+    return `<input type="search" id="hk-query"
+      aria-label="${mix?t('Поиск миксов','Search blends'):t('Поиск табаков','Search tobaccos')}"
+      value="${esc(query)}" placeholder="${mix?t('Поиск миксов','Search blends'):t('Марка, линейка, вкус…','Brand, line, flavor…')}">
+      ${mix?button('onlyShelf',t('Всё есть на полке','All ingredients on my shelf'),onlyShelf):''}
+      ${button('reset',t('Сбросить','Reset'))}`;
+  }
   function card(x){
     const onShelf=stock.has(x.id);
     const photo=x.photo&&x.packs?`<img loading="lazy" decoding="async" referrerpolicy="no-referrer" width="96" height="96" alt="${esc(x.name)}" src="https://alibaba-market.ru${esc(x.photo)}">`:'';
@@ -791,6 +821,7 @@
     }
   }
   function results(pageSize=48){
+    updateFilterSummary();
     visibleCards.clear();preferred.clear();limit=pageSize;
     for(const value of feedback.values())if(value.stars>=4&&validParts(value.parts)){
       for(const [id] of value.parts)for(const k of catalog.get(id)?.tags||[])preferred.set(k,value.stars-3);
@@ -913,6 +944,13 @@
       results();
       return;
     }
+    if(action==='closeFilters'){
+      const filters=root.querySelector('#hk-filters');
+      filters.open=false;
+      filters.querySelector('summary').focus();
+      filters.scrollIntoView({block:'nearest'});
+      return;
+    }
     if(action==='more'){results(limit+48);return}
     if(action==='onlyShelf'){
       onlyShelf=!onlyShelf;
@@ -963,7 +1001,7 @@
     }
     renderHookah(['stock','fav','likePreset','likeOwn'].includes(action)?limit:48);
     const next=Array.from(root.querySelectorAll('[data-action]')).find(b=>b.dataset.action===action&&b.dataset.id===id);
-    next?.focus({preventScroll:true});
+    (action==='reset'?root.querySelector('#hk-query'):next)?.focus({preventScroll:true});
   });
   root.addEventListener('submit',e=>{
     e.preventDefault();

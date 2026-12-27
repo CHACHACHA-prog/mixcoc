@@ -15,8 +15,21 @@ with sync_playwright() as pw:
     p.set_default_timeout(4000)
     p.goto(url+'/#hookah')
 
+    def reveal(control):
+        # Open filter groups through the same summaries the user can click.
+        for selector in ('#hk-filters','.hk-filter-notes','.hk-filter-exclude'):
+            group=p.locator(selector).filter(has=control)
+            if group.count() and group.get_attribute('open') is None:
+                group.locator(':scope > summary').click()
+
+    def select(selector, value):
+        reveal(p.locator(selector))
+        p.select_option(selector,value)
+
     def click(action,key=''):
-        p.locator(f'[data-action="{action}"]'+(f'[data-id="{key}"]' if key else '')).first.click()
+        control=p.locator(f'[data-action="{action}"]'+(f'[data-id="{key}"]' if key else '')).first
+        reveal(control)
+        control.click()
 
     def shelf(uid,ids):
         p.evaluate("""([k,stock])=>{
@@ -30,9 +43,9 @@ with sync_playwright() as pw:
     cards=p.locator('#hk-results article')
     click('accept')
     click('mode','mix')
-    p.select_option('#hk-recipe','community')
+    select('#hk-recipe','community')
     p.fill('#hk-query','Кислая вишня')
-    p.select_option('#hk-profile','sour')
+    select('#hk-profile','sour')
     assert cards.count()==16
     assert p.evaluate("musthaveMixes.filter(r=>r.parts.every(p=>p.id)).length")==461
     shelf('fum',['Fumari//'+x for x in ['Blueberry Muffin','Spiced Chai','Mint Chocolate Chill','Lemon Loaf']])
@@ -48,33 +61,34 @@ with sync_playwright() as pw:
         click('taste',key)
     assert p.locator('[data-action=taste][aria-pressed=true]').count()==4
     shelf('trial',['Nakhla/Classic/'+s for s in ['Grape','Lemon','Peach','Mint']])
+    reveal(p.locator('.hk-options summary'))
     p.locator('.hk-options summary').click()
-    p.select_option('#hk-require','Nakhla/Classic/Mint')
+    select('#hk-require','Nakhla/Classic/Mint')
     assert cards.count() and all('Mint' in text for text in cards.all_inner_texts())
-    p.select_option('#hk-blockedBrand','Nakhla')
+    select('#hk-blockedBrand','Nakhla')
     assert not cards.count()
-    p.select_option('#hk-blockedBrand','')
-    p.select_option('[data-target=sour]','7')
-    p.select_option('#hk-parts','4')
+    select('#hk-blockedBrand','')
+    select('[data-target=sour]','7')
+    select('#hk-parts','4')
     first=cards.first
     first.locator('.hk-detail summary').click()
     first.locator('[data-stars]').select_option('5')
     first.locator('[data-note]').fill('private text')
     first.locator('[data-note]').blur()
     click('tried')
-    p.select_option('#hk-scope','history')
+    select('#hk-scope','history')
     assert cards.count()==1 and first.locator('[data-note]').input_value()=='private text'
     first.locator('.hk-detail summary').click()
     click('compare')
     assert p.locator('[data-action=uncompare]').count()==1
     first.locator('.hk-detail summary').click()
     click('hide')
-    p.select_option('#hk-scope','hidden')
+    select('#hk-scope','hidden')
     assert cards.count()==1
     first.locator('.hk-detail summary').click()
     click('hide')
     assert not cards.count()
-    p.select_option('#hk-scope','')
+    select('#hk-scope','')
     first.locator('.hk-detail summary').click()
     click('copyBlend')
     assert p.locator('.hk-mix-part').count()==4

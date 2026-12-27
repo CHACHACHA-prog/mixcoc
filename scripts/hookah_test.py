@@ -11,13 +11,31 @@ with sync_playwright() as pw:
     p.set_default_timeout(3500)
     p.route('**/*', lambda r: r.continue_() if r.request.url.startswith(url+'/') else r.abort())
     p.goto(url+'/#hookah')
+    def reveal(control):
+        # Open filter groups through the same summaries the user can click.
+        for selector in ('#hk-filters','.hk-filter-notes','.hk-filter-exclude'):
+            group=p.locator(selector).filter(has=control)
+            if group.count() and group.get_attribute('open') is None:
+                group.locator(':scope > summary').click()
+
+    def select(selector, value):
+        reveal(p.locator(selector))
+        p.select_option(selector,value)
+
     def click(action, key=None):
         suffix = f'[data-id="{key}"]' if key else ''
-        p.locator(f'#hookah [data-action="{action}"]'+suffix).first.click()
+        control=p.locator(f'[data-action="{action}"]'+suffix).first
+        reveal(control)
+        control.click()
 
     click('accept')
     def total():
         return int(p.locator('#hk-results [role=status]').inner_text().split('·')[-1])
+    # H14. Search and results stay visible with the filter panel collapsed.
+    assert not p.locator('#hk-profile').is_visible()
+    assert p.locator('#hk-query').is_visible()
+    assert not p.locator('[data-action=reset]').is_visible()
+    assert p.locator('#hk-results article').first.evaluate('el=>el.getBoundingClientRect().top<innerHeight')
     n = total()
     assert p.locator('#hookah article').count()==48
     click('more')
@@ -26,12 +44,16 @@ with sync_playwright() as pw:
     last.click()
     assert p.locator('#hookah article').count()==96
     last.click()
-    p.select_option('#hk-source','market')
+    select('#hk-source','market')
     assert total()==1276
-    p.select_option('#hk-level','-1')
+    assert p.locator('#hk-filter-label').inner_text()=='Фильтры · 1'
+    click('closeFilters')
+    assert not p.locator('#hk-source').is_visible() and total()==1276
+    assert p.locator('#hk-filters > summary').evaluate('el=>el===document.activeElement')
+    select('#hk-level','-1')
     assert total()==762
     click('reset')
-    p.select_option('#hk-source','maker')
+    select('#hk-source','maker')
     assert total()==103
     assert p.locator('.hk-source a[href*="tabak-dlya-kalyana"]').first.get_attribute('href').startswith('https://musthave.ru/')
     click('reset')
@@ -52,24 +74,24 @@ with sync_playwright() as pw:
         ['fruit','apple','grape','peach','melon','watermelon','mango','pineapple','cherry','citrus','tropical','pear','banana','kiwi','plum'].includes(t))).length''')
     click('group','berries')
     assert fruit_total < total() < n
-    p.select_option('#hk-level','2')
+    select('#hk-level','2')
     p.fill('#hk-query','манго')
     assert 0 < total() < fruit_total
     assert all('Средний' in text for text in p.locator('#hookah article > small').all_inner_texts())
     click('reset')
     assert total()==n
     for key in p.evaluate('Object.keys(hookahData.profiles)'):
-        p.select_option('#hk-profile',key)
+        select('#hk-profile',key)
         count = total()
         assert 0 < count < n
-        p.select_option('#hk-profile','')
-        p.select_option('#hk-order',key)
+        select('#hk-profile','')
+        select('#hk-order',key)
         assert total()==n
         assert p.evaluate('''([key,count])=>Array.from(document.querySelectorAll('#hookah article')).every(
             (el,i)=>Array.from(el.querySelectorAll('.hk-profiles span')).some(x=>x.textContent===hookahData.profiles[key][0])===(i<count))''',[key,count])
     click('reset')
     click('mode','mix')
-    p.select_option('#hk-recipe','community')
+    select('#hk-recipe','community')
     assert total()==500
     assert p.evaluate('''()=>{
         const signature=r=>JSON.stringify(r.parts.map(p=>p.name).sort());
@@ -85,12 +107,12 @@ with sync_playwright() as pw:
     assert p.locator('#hookah article').first.get_attribute('data-recipe')==first_id
     click('likeOwn')
     click('mode','mix')
-    p.select_option('#hk-recipe','recommended')
+    select('#hk-recipe','recommended')
     assert total()==15
     assert p.evaluate('''()=>hookahData.recommendations.every(r=>
         r.parts.reduce((n,p)=>n+p.share,0)===r.total && r.parts.every(p=>
         p.tags.every(t=>hookahData.flavors[t])&&(!p.id||hookahData.items.some(x=>x.id===p.id))))''')
-    p.select_option('#hk-recipe','venue')
+    select('#hk-recipe','venue')
     assert total()==6
     palmz=p.locator('[data-recipe=oh-she-nice]')
     assert palmz.get_by_role('link').get_attribute('href').endswith('hookah-master-mix-series-oh-she-nice/')
@@ -100,9 +122,9 @@ with sync_playwright() as pw:
     assert p.locator('[data-recipe=oh-she-nice]').count()==1
     click('likeOwn')
     click('mode','mix')
-    p.select_option('#hk-recipe','classic')
+    select('#hk-recipe','classic')
     assert total()==4
-    p.select_option('#hk-recipe','')
+    select('#hk-recipe','')
     click('group','')
     all_blends = total()
     print(f"All blends without shelf stock: {all_blends}")
@@ -122,7 +144,7 @@ with sync_playwright() as pw:
     assert not p.locator('#hookah article').count()
     click('mode','all')
     p.fill('#hk-query','Grape Core')
-    p.select_option('#hk-brand','DARKSIDE')
+    select('#hk-brand','DARKSIDE')
     click('stock','DARKSIDE/Core/Grape Core')
     click('fav')
     click('mode','mix')
@@ -130,6 +152,7 @@ with sync_playwright() as pw:
     assert p.locator('#hookah article').count()>0
     click('group','')
     click('group','drinks')
+    reveal(p.locator('.hk-exclusions summary'))
     p.click('.hk-exclusions summary')
     click('exclude','group:drinks')
     assert not p.locator('#hookah article').count()
@@ -196,8 +219,8 @@ with sync_playwright() as pw:
     click('mode','own')
     p.click('.hk-manual summary')
     p.fill('[name=mixName]','Личный микс')
-    p.select_option('#hk-part0','DARKSIDE/Core/Grape Core')
-    p.select_option('#hk-part1','Fumari//Mint Chocolate Chill')
+    select('#hk-part0','DARKSIDE/Core/Grape Core')
+    select('#hk-part1','Fumari//Mint Chocolate Chill')
     p.locator('#hk-manual input[type=range]').fill('60')
     p.click('#hk-manual button.primary')
     assert 'Личный микс' in card.inner_text()
@@ -205,11 +228,14 @@ with sync_playwright() as pw:
     click('mode','likedMix')
     assert p.locator('#hookah article').count()==2
     click('mode','mix')
-    p.select_option('#hk-level','3')
+    select('#hk-level','3')
     assert 'Нет на полке' in card.inner_text()
     p.click('#lang')
     assert 'Not on shelf' in card.inner_text()
     p.set_viewport_size({'width':1440,'height':900})
+    assert p.locator('#hk-filter-label').inner_text()=='Filters · 1'
+    click('closeFilters')
+    assert p.evaluate('document.body.scrollWidth<=innerWidth')
     click('mode','stock')
     p.click('.hk-add:has([name=brand]) summary')
     p.fill('.hk-add [name=brand]','Test')
@@ -270,11 +296,11 @@ with sync_playwright() as pw:
     click('findShelf')
     assert p.locator('[data-action=onlyShelf]').get_attribute('aria-pressed')=='true'
     for size in [2,3,4]:
-        p.select_option('#hk-parts',str(size))
+        select('#hk-parts',str(size))
         assert total()>0
         assert p.locator('#hookah article').evaluate_all('''(cards,n)=>cards.every(c=>
             c.querySelectorAll('b').length===n && c.textContent.includes('Ready'))''',size)
-    p.select_option('#hk-recipe','recommended')
+    select('#hk-recipe','recommended')
     assert total()==1
     shelf_id=card.get_attribute('data-recipe')
     p.fill('#hk-query','Peach Mint')
@@ -294,9 +320,9 @@ with sync_playwright() as pw:
     assert not p.locator('#hookah article').count()
     click('mode','stock')
     click('findShelf')
-    p.select_option('#hk-parts','3')
+    select('#hk-parts','3')
     assert total()>0
-    p.select_option('#hk-parts','4')
+    select('#hk-parts','4')
     assert not p.locator('#hookah article').count()
     click('reset')
     assert total()>96 and p.locator("#hk-parts").input_value()=="0"
