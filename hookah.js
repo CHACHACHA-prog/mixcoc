@@ -180,6 +180,7 @@
       ${mix?'':select('order',t('Сортировка','Sort'),[['name',t('По названию','By name')],['taste',t('По вкусу','By flavor')],['strength',t('По крепости','By strength')],...Object.keys(profiles).map(k=>[k,t('Сначала · ','First · ')+profileName(k)])].map(([v,l])=>option(v,l,order)))}
       ${mode==='mix'?select('recipe',t('Подборка миксов','Blend collection'),[
         ['',t('Все миксы','All blends')],['recommended',t('Рекомендуемые','Recommended')],
+        ['community',t('Миксы MustHave','MustHave blends')],
         ['venue',t('От кальянных','From lounges and caterers')],['classic',t('Классика','Classics')]
       ].map(([id,label])=>option(id,label,recipeFilter))):''}
       ${mix?button('onlyShelf',t('Только с моей полки','On my shelf only'),onlyShelf):''}
@@ -211,16 +212,17 @@
       ${button('fav',favorites.has(x.id)?'♥':'♡',favorites.has(x.id),x.id)}
       ${x.id.startsWith('local:')?button('delete',t('Удалить','Delete'),false,x.id):''}</div></article>`;
   }
-  function recommendedCards(pool){
+  function recommendedCards(pool,collection){
     const inventory=new Map(all().map(item=>[item.id,item]));
     const eligible=new Set(pool.map(item=>item.id));
-    return recommendations.flatMap(recipe=>{
+    return collection.flatMap(recipe=>{
       const id='recipe:'+recipe.id;
       if(mode==='likedMix'&&!liked.has(id))return [];
-      if(recipeFilter&&recipeFilter!=='recommended'&&recipeFilter!==recipe.category)return [];
+      const community=recipe.category==='community';
+      if(recipeFilter==='recommended'?community:recipeFilter&&recipeFilter!==recipe.category)return [];
       const pair=recipe.parts.map(part=>{
         const item=inventory.get(part.id);
-        return item?{...item,tags:[...new Set([...item.tags,...part.tags])]}:part;
+        return item?{...item,notes:[...(item.notes||[]),part.name],tags:[...new Set([...item.tags,...part.tags])]}:part;
       });
       if(pair.some(item=>item.id?!eligible.has(item.id):level!==0&&level!==-1))return [];
       const tags=pair.flatMap(item=>item.tags);
@@ -229,10 +231,12 @@
       const count=pair.filter(item=>stock.has(item.id)).length;
       const availability=count===pair.length?t('Всё есть','Ready'):count===0?t('Нет на полке','Not on shelf'):
         t('На полке ','On shelf ')+count+'/'+pair.length;
+      const category=community?t('Микс сообщества','Community blend'):
+        recipe.category==='classic'?t('Классика','Classic'):t('Рекомендуемый','Recommended');
       const sourceLink=recipe.url?`<a href="${esc(recipe.url)}" target="_blank" rel="noopener noreferrer">${t('Рецепт в источнике','Source recipe')}</a>`:
         `<span>${t('Пропорции MixLab','MixLab proportions')}</span>`;
-      return [{count,render:()=>`<article data-recipe="${esc(recipe.id)}">
-        <div class="hk-meta">${availability} · ${recipe.category==='classic'?t('Классика','Classic'):t('Рекомендуемый','Recommended')}</div>
+      return [{count:count===pair.length?2:count?1:0,render:()=>`<article data-recipe="${esc(recipe.id)}">
+        <div class="hk-meta">${availability} · ${category}</div>
         <h3>${esc(title)}</h3><div class="hk-source">${esc(recipe.credit)} ${sourceLink}</div>
         ${recipe.parts.map((part,i)=>`<p><b>${recipe.total===100?part.share+'%':part.share+'/'+recipe.total}</b> · ${esc(part.name)}
           ${stock.has(pair[i].id)?' ✓':''}</p>`).join('')}
@@ -425,8 +429,14 @@
     });
     let matchesToShow=matches;
     if(mixView){
-      const recipes=recommendedCards(pool);
-      if(!recipeFilter)recipes.push(...mixes(pool));
+      const recipes=recommendedCards(pool,recommendations);
+      const community=recommendedCards(pool,musthaveMixes);
+      const generated=recipeFilter?[]:mixes(pool);
+      // Keep all collections visible on the first page when the shelf is empty.
+      for(let i=0;i<Math.max(community.length,generated.length);i++){
+        if(community[i])recipes.push(community[i]);
+        if(generated[i])recipes.push(generated[i]);
+      }
       const ranked=recipes.sort((a,b)=>b.count-a.count).map(card=>card.render);
       matchesToShow=recipeFilter?ranked:[...savedCards(pool).map(html=>()=>html),...ranked];
     }

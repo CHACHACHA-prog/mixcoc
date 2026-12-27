@@ -69,6 +69,22 @@ with sync_playwright() as pw:
             (el,i)=>Array.from(el.querySelectorAll('.hk-profiles span')).some(x=>x.textContent===hookahData.profiles[key][0])===(i<count))''',[key,count])
     click('reset')
     click('mode','mix')
+    p.select_option('#hk-recipe','community')
+    assert total()==500
+    assert p.evaluate('''()=>{
+        const signature=r=>JSON.stringify(r.parts.map(p=>p.name).sort());
+        return new Set(musthaveMixes.map(signature)).size===500 &&
+          new Set(musthaveMixes.map(r=>r.id)).size===500 &&
+          musthaveMixes.every(r=>r.parts.reduce((sum,p)=>sum+p.share,0)===100 &&
+          r.parts.every(p=>p.share>0 && p.tags.every(t=>hookahData.flavors[t]) &&
+          (!p.id||hookahData.items.some(item=>item.id===p.id))));
+    }''')
+    first_id=p.locator('#hookah article').first.get_attribute('data-recipe')
+    click('likeOwn')
+    click('mode','likedMix')
+    assert p.locator('#hookah article').first.get_attribute('data-recipe')==first_id
+    click('likeOwn')
+    click('mode','mix')
     p.select_option('#hk-recipe','recommended')
     assert total()==10
     assert p.evaluate('''()=>hookahData.recommendations.every(r=>
