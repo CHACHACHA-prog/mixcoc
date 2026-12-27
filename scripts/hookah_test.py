@@ -79,10 +79,10 @@ with sync_playwright() as pw:
     p.fill('#hk-query','без мяты')
     assert not p.locator('#hookah article').count()
     p.fill('#hk-query','')
-    p.click('.hk-exclusions summary')
-    p.check('[name=hk-exclude][value=mint]')
+    click('exclude','mint')
+    assert p.locator('[data-action=exclude][data-id=mint]').get_attribute('aria-pressed')=='true'
     assert not p.locator('#hookah article').count()
-    p.uncheck('[name=hk-exclude][value=mint]')
+    click('exclude','mint')
     click('onlyShelf')
     # Add a second mint, keep a recipe that uses it, and reopen that recipe from favorites.
     click('mode','all')
@@ -109,7 +109,7 @@ with sync_playwright() as pw:
     click('mode','mix')
     p.click('.hk-manual summary')
     p.locator('#hk-manual input[type=range]').fill('65')
-    p.click('#hk-manual button')
+    p.click('#hk-manual button.primary')
     assert '65%' in card.inner_text() and '35%' in card.inner_text()
     p.fill('#hk-query','кислый')
     assert p.locator('#hookah article').count()>0
@@ -124,7 +124,7 @@ with sync_playwright() as pw:
     p.select_option('#hk-part0','DARKSIDE/Core/Grape Core')
     p.select_option('#hk-part1','Fumari//Mint Chocolate Chill')
     p.locator('#hk-manual input[type=range]').fill('60')
-    p.click('#hk-manual button')
+    p.click('#hk-manual button.primary')
     assert 'Личный микс' in card.inner_text()
     click('likeOwn')
     click('mode','likedMix')
@@ -157,6 +157,33 @@ with sync_playwright() as pw:
     assert p.locator('[data-action=removeMix]').count()==1
     click('mode','fav')
     assert p.locator('#hookah article').count()==1
+    click('mode','own')
+    p.click('.hk-manual summary')
+    p.set_viewport_size({'width':320,'height':800})
+    p.fill('[name=mixName]','Four flavors')
+    click('addPart')
+    assert p.locator('.hk-mix-part').count()==3
+    click('addPart')
+    assert p.locator('.hk-mix-part').count()==4
+    assert not p.locator('[data-action=addPart]').count()
+    assert p.evaluate('document.body.scrollWidth<=innerWidth')
+    click('removePart','3')
+    assert p.locator('.hk-mix-part').count()==3
+    click('addPart')
+    shares=p.locator('[name=share]')
+    shares.first.fill('40')
+    assert '115%' in p.locator('.hk-mix-total').inner_text()
+    p.click('#hk-manual button.primary')
+    assert '100%' in p.locator('#hk-manual [role=alert]').inner_text()
+    shares.nth(1).fill('10')
+    p.click('#hk-manual button.primary')
+    created=p.locator('#hookah article').filter(has_text='Four flavors')
+    assert created.count()==1 and '40%' in created.inner_text() and '10%' in created.inner_text()
+    created.locator('[data-action=likeOwn]').click()
+    p.reload()
+    click('accept')
+    click('mode','likedMix')
+    assert p.locator('#hookah article').filter(has_text='Four flavors').count()==1
     p.evaluate("hookahSession('test-user')")
     click('accept')
     click('mode','stock')
@@ -164,13 +191,15 @@ with sync_playwright() as pw:
     p.evaluate('''()=>{
         const id='Al Fakher/Original/Mint';
         localStorage.setItem('mixlab_hookah_v1_legacy',JSON.stringify({stock:[id],favorites:[id],
-          saved:[{a:id,b:'DARKSIDE/Core/Grape Core',percent:40}]}));
+          saved:[{a:id,b:'DARKSIDE/Core/Grape Core',percent:40}],liked:[id+'|DARKSIDE/Core/Grape Core|40']}));
         hookahSession('legacy');
     }''')
     click('accept')
     assert p.locator('[data-id=stock]').inner_text().endswith('· 0')
     click('mode','mix')
     assert 'archived' in card.inner_text() or 'архив' in card.inner_text()
+    click('mode','likedMix')
+    assert '40%' in card.inner_text()
     p.click('a[href="#catalog"]')
     p.wait_for_selector('#hookah',state='hidden')
     assert not errors, errors
