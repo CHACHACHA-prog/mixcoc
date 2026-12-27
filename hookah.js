@@ -64,7 +64,8 @@
     return negative.some(term=>label.includes(endings.test(term)?term.replace(/^(мят|лимон|виноград)[ауы]$/,'$1'):term));
   }
   function mixMatches(tags,pair,title){
-    if(onlyShelf&&(pair.length<2||pair.some(x=>!x||!stock.has(x.id))))return false;
+    if(partCount&&pair.length!==partCount)return false;
+    if(onlyShelf&&(pair.length<2||pair.some(x=>!x?.id||x.archived||!stock.has(x.id))))return false;
     const notes=pair.flatMap(x=>x?.notes||[]);
     const mixTags=[...new Set([...tags,...pair.flatMap(x=>x?.tags||[])])];
     const profilesForMix=profileKeys({tags:mixTags,notes});
@@ -85,13 +86,13 @@
   const option=(value,label,selected)=>`<option value="${esc(value)}" ${selected===value?'selected':''}>${esc(label)}</option>`;
   const button=(action,label,pressed=false,id='')=>`<button type="button" class="chip" data-action="${action}" ${action==='fav'?'aria-label="'+t('В избранное','Favorite')+'"':''} data-id="${esc(id)}" aria-pressed="${pressed}">${esc(label)}</button>`;
   const product=x=>[x.brand,x.series,x.name].filter(Boolean).join(' · ');
-  let source='',recipeFilter='',limit=48,onlyShelf=false;
+  let source='',recipeFilter='',partCount=0,limit=48,onlyShelf=false;
   const excluded=new Set(),replacements=new Map();
   let key,saved,liked,likedPresets,stock,custom,favorites,warning=false,mode='all',wanted=[],query='',brand='',profile='',level=0,order='name',accepted=false;
   const all=()=>items.concat(custom);
   function reset(){
     onlyShelf=false;excluded.clear();selectedGroups.clear();replacements.clear();
-    source='';recipeFilter='';wanted=[];query='';brand='';profile='';level=0;order='name';
+    source='';recipeFilter='';partCount=0;wanted=[];query='';brand='';profile='';level=0;order='name';
   }
   window.hookahSession=uid=>{
     const next='mixlab_hookah_v1_'+(uid||'guest');
@@ -169,6 +170,7 @@
       likedMix:t('♥ Избранные миксы','♥ Favorite blends'),fav:'♥ '+t('Избранное','Favorites')+' · '+visibleCount(favorites)};
     root.insertAdjacentHTML('beforeend',`<div class="hk-row hk-tabs">${Object.entries(tabs).map(([k,v])=>button('mode',v,k===mode,k)).join('')}</div>
       <p class="muted">${warning?t('Не удалось сохранить на устройстве.','Device storage unavailable.'):t('Полка, лайки и свои миксы хранятся в этом браузере.','Shelf, likes and personal blends are stored in this browser.')}</p>
+      ${mode==='stock'?button('findShelf',t('Подобрать миксы с моей полки','Find blends from my shelf')):''}
       ${mix||mode==='own'?'':form()}
       ${mode==='own'?'<div id="hk-results"></div>':`
       <div class="hk-tools">
@@ -183,7 +185,11 @@
         ['community',t('Миксы MustHave','MustHave blends')],
         ['venue',t('От кальянных','From lounges and caterers')],['classic',t('Классика','Classics')]
       ].map(([id,label])=>option(id,label,recipeFilter))):''}
-      ${mix?button('onlyShelf',t('Только с моей полки','On my shelf only'),onlyShelf):''}
+      ${mix?select('parts',t('Число компонентов','Number of ingredients'),[
+        option(0,t('Любой состав','Any size'),partCount),
+        ...[2,3,4].map(n=>option(n,n+t(' компонента',' ingredients'),partCount))
+      ]):''}
+      ${mix?button('onlyShelf',t('Всё есть на полке','All ingredients on my shelf'),onlyShelf):''}
       ${button('reset',t('Сбросить','Reset'))}</div>
       <fieldset class="hk-groups"><legend>${t('Группы вкусов','Flavor groups')}</legend>
         <div class="hk-row">
@@ -219,7 +225,8 @@
       const id='recipe:'+recipe.id;
       if(mode==='likedMix'&&!liked.has(id))return [];
       const community=recipe.category==='community';
-      if(recipeFilter==='recommended'?community:recipeFilter&&recipeFilter!==recipe.category)return [];
+      if(recipeFilter==='recommended'&&community)return [];
+      if(recipeFilter&&recipeFilter!=='recommended'&&recipeFilter!==recipe.category)return [];
       const pair=recipe.parts.map(part=>{
         const item=inventory.get(part.id);
         return item?{...item,notes:[...(item.notes||[]),part.name],tags:[...new Set([...item.tags,...part.tags])]}:part;
@@ -231,11 +238,11 @@
       const count=pair.filter(item=>stock.has(item.id)).length;
       const availability=count===pair.length?t('Всё есть','Ready'):count===0?t('Нет на полке','Not on shelf'):
         t('На полке ','On shelf ')+count+'/'+pair.length;
-      const category=community?t('Микс сообщества','Community blend'):
+      const category=recipe.category==='shelf'?t('Подбор по нотам','Flavor match'):community?t('Микс сообщества','Community blend'):
         recipe.category==='classic'?t('Классика','Classic'):t('Рекомендуемый','Recommended');
       const sourceLink=recipe.url?`<a href="${esc(recipe.url)}" target="_blank" rel="noopener noreferrer">${t('Рецепт в источнике','Source recipe')}</a>`:
         `<span>${t('Пропорции MixLab','MixLab proportions')}</span>`;
-      return [{count:count===pair.length?2:count?1:0,render:()=>`<article data-recipe="${esc(recipe.id)}">
+      return [{size:pair.length,count:count===pair.length?2:count?1:0,render:()=>`<article data-recipe="${esc(recipe.id)}">
         <div class="hk-meta">${availability} · ${category}</div>
         <h3>${esc(title)}</h3><div class="hk-source">${esc(recipe.credit)} ${sourceLink}</div>
         ${recipe.parts.map((part,i)=>`<p><b>${recipe.total===100?part.share+'%':part.share+'/'+recipe.total}</b> · ${esc(part.name)}
@@ -243,7 +250,78 @@
         ${mixButton('likeOwn',id,liked.has(id))}</article>`}];
     });
   }
+  // Reuse the exact products and proportions when reopening a saved suggestion.
+  function shelfBlends(pool){
+    if(partCount===2||(recipeFilter&&recipeFilter!=='recommended'))return [];
+    const shelf=pool.filter(x=>stock.has(x.id));
+    const inventory=new Map(pool.map(x=>[x.id,x]));
+    const result=[],seen=new Set();
+    if(mode==='mix'&&!recipeFilter){
+      for(const recipe of [...recommendations,...musthaveMixes]){
+        if(recipe.parts.every(p=>p.id&&stock.has(p.id)))seen.add(JSON.stringify(recipe.parts.map(p=>p.id).sort()));
+      }
+    }
+    function add(parts){
+      if(!validParts(parts)||parts.some(([id])=>!inventory.has(id)))return;
+      const products=parts.map(([id])=>inventory.get(id));
+      const key=mode==='likedMix'?JSON.stringify(parts):JSON.stringify(products.map(x=>x.id).sort());
+      if(seen.has(key))return;
+      seen.add(key);
+      const title=products.map(x=>taste(x.tags[0])).join(' + ');
+      result.push({id:'shelf:'+JSON.stringify(parts),category:'shelf',ru:title,en:title,
+        credit:'MixLab',total:100,parts:products.map((x,i)=>({
+          id:x.id,name:product(x),share:parts[i][1],tags:x.tags
+        }))});
+    }
+    if(mode==='likedMix'){
+      for(const id of liked)if(typeof id==='string'&&id.startsWith('recipe:shelf:')){
+        try{add(JSON.parse(id.slice('recipe:shelf:'.length)))}catch{continue}
+      }
+      return result;
+    }
+    if(shelf.length<3)return [];
+    // Prefer products named in the search. Each slot needs a distinct shelf item.
+    const terms=tokens();
+    const scores=new Map();
+    if(terms.length)for(const x of shelf){
+      const label=productTerms(x);
+      scores.set(x,terms.filter(token=>label.includes(token)).length);
+    }
+    const byNote=new Map();
+    for(const x of shelf)for(const tag of x.tags){
+      if(!byNote.has(tag))byNote.set(tag,[]);
+      byNote.get(tag).push(x);
+    }
+    if(terms.length)for(const group of byNote.values())group.sort((a,b)=>scores.get(b)-scores.get(a));
+    function suggest(notes,shares){
+      if(partCount&&notes.length!==partCount)return;
+      const chosen=[];
+      for(const tag of notes){
+        const x=byNote.get(tag)?.find(item=>!chosen.includes(item));
+        if(!x)return;
+        chosen.push(x);
+      }
+      add(chosen.map((x,i)=>[x.id,shares[i]]));
+    }
+    // Fruit bases with a small fresh accent, plus combinations from published blends.
+    const fruit=[...byNote.keys()].filter(k=>inGroup('fruit',[k])||k==='berry');
+    const accents=['mint','ice','cream'].filter(tag=>byNote.has(tag));
+    for(const [i,a] of fruit.entries())for(const b of fruit.slice(i+1)){
+      for(const accent of accents)suggest([a,b,accent],[50,40,10]);
+      for(const c of fruit.slice(fruit.indexOf(b)+1)){
+        suggest([a,b,c],[50,30,20]);
+        for(const accent of accents)suggest([a,b,c,accent],[40,30,20,10]);
+      }
+    }
+    for(const recipe of musthaveMixes){
+      const notes=recipe.parts.map(p=>p.tags[0]);
+      if(notes.length<3||new Set(notes).size!==notes.length)continue;
+      suggest(notes,recipe.parts.map(p=>p.share));
+    }
+    return result;
+  }
   function mixes(pool){
+    if(partCount>2)return [];
     const shelf=pool.filter(x=>stock.has(x.id)&&!x.tags.includes('other'));
     const list=(mode==='likedMix'?[...likedPresets.values()]:blends).filter(b=>wanted.every(k=>b.tags.includes(k)));
     if(mode==='mix'&&wanted.length===2&&!list.length)list.push({tags:wanted,percent:50});
@@ -308,7 +386,7 @@
       if(!mixMatches(b.tags,displayed,title))return null;
       const shownCount=displayed.filter(x=>x&&stock.has(x.id)).length;
       const status=[t('Нет на полке','Not on shelf'),t('Не хватает одного','Missing one'),t('Всё есть','Ready')][shownCount];
-      return {count:shownCount,render:()=>{
+      return {size:2,preset:!!preset,count:shownCount,render:()=>{
         const parts=displayed.map((x,i)=>{
           const tag=b.tags[i];
           const candidates=byTag.get(tag)||[];
@@ -408,6 +486,13 @@
     return all().filter(x=>(!level||x.strength===(level===-1?0:level))&&
       (!mixView||((!onlyShelf||stock.has(x.id))&&!excludesTaste(x.tags,x.notes))));
   }
+  function alternate(groups){
+    const cards=[];
+    for(let i=0;i<Math.max(...groups.map(group=>group.length));i++){
+      for(const group of groups)if(group[i])cards.push(group[i]);
+    }
+    return cards;
+  }
   function results(pageSize=48){
     limit=pageSize;
     const mixView=mode==='mix'||mode==='likedMix';
@@ -430,19 +515,21 @@
     let matchesToShow=matches;
     if(mixView){
       const recipes=recommendedCards(pool,recommendations);
+      recipes.push(...recommendedCards(pool,shelfBlends(pool)));
       const community=recommendedCards(pool,musthaveMixes);
       const generated=recipeFilter?[]:mixes(pool);
-      // Keep all collections visible on the first page when the shelf is empty.
-      for(let i=0;i<Math.max(community.length,generated.length);i++){
-        if(community[i])recipes.push(community[i]);
-        if(generated[i])recipes.push(generated[i]);
-      }
-      const ranked=recipes.sort((a,b)=>b.count-a.count).map(card=>card.render);
+      const pairs=alternate([generated.filter(x=>x.preset),generated.filter(x=>!x.preset)]);
+      recipes.push(...alternate([community,pairs]));
+      // Keep availability first, then alternate sizes within each group.
+      const sizes=wanted.length===2?[2,3,4]:[3,4,2];
+      const ranked=[2,1,0].flatMap(count=>alternate(
+        sizes.map(size=>recipes.filter(x=>x.count===count&&x.size===size))
+      )).map(card=>card.render);
       matchesToShow=recipeFilter?ranked:[...savedCards(pool).map(html=>()=>html),...ranked];
     }
     const cards=matchesToShow.slice(0,limit).map(x=>mixView?x():card(x));
     const total=matchesToShow.length;
-    const empty=onlyShelf?t('С полки не нашлось пары. Измени фильтры или добавь табак.','No matching pair on your shelf. Change filters or add tobacco.'):t('Пока пусто. Измени фильтры или добавь табак.','Nothing here yet. Change filters or add tobacco.');
+    const empty=onlyShelf?t('Нет подходящих миксов с полки. Измени фильтры или добавь табак.','No matching blends on your shelf. Change filters or add tobacco.'):t('Пока пусто. Измени фильтры или добавь табак.','Nothing here yet. Change filters or add tobacco.');
     const hint=mode==='mix'&&!visibleCount(stock)?t('Добавь табаки на полку, чтобы увидеть доступные сочетания.','Add tobaccos to your shelf to find available combinations.'):'';
     root.querySelector('#hk-results').innerHTML=`${mode==='mix'?manual(pool):''}<p role="status">${hint} ${cards.length?t('Найдено','Results')+' · '+total:empty}</p><div class="hk-grid">${cards.join('')}</div>${total>cards.length?button('more',t('Показать ещё','Show more')):''}`;
   }
@@ -473,6 +560,7 @@
       return;
     }
     else if(el.id==='hk-source')source=el.value;
+    else if(el.id==='hk-parts')partCount=Number(el.value);
     else if(el.id==='hk-recipe')recipeFilter=el.value;
     else if(el.id==='hk-level')level=Number(el.value);
     else if(el.id==='hk-brand')brand=el.value;
@@ -512,6 +600,7 @@
       return;
     }
     if(action==='accept')accepted=true;
+    if(action==='findShelf'){reset();mode='mix';onlyShelf=true}
     if(action==='mode'){mode=id;reset()}
     if(action==='reset')reset();
     if(action==='taste'){

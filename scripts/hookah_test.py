@@ -109,6 +109,9 @@ with sync_playwright() as pw:
     assert all_blends > 96
     assert p.locator('#hookah article').count()==48
     assert p.locator('#hookah article').filter(has_text='Автоподбор').count()>0
+    # H11: alternate sizes without changing the number of published blends.
+    assert p.locator('#hookah article').evaluate_all(
+        "cards=>cards.slice(0,6).map(c=>c.querySelectorAll('b').length)")==[3,4,2]*2
     click('more')
     assert total()==all_blends and p.locator('#hookah article').count()==96
     click('group','fruit')
@@ -256,6 +259,47 @@ with sync_playwright() as pw:
     click('accept')
     click('mode','likedMix')
     assert p.locator('#hookah article').filter(has_text='Four flavors').count()==1
+    # H11: three fruits and a fresh accent. Start with the shelf shortcut.
+    p.evaluate('''()=>{
+        const stock=['Grape','Peach','Lemon','Mint'].map(n=>'Nakhla/Classic/'+n);
+        localStorage.setItem('mixlab_hookah_v1_h11',JSON.stringify({stock}));
+        hookahSession('h11');
+    }''')
+    click('accept')
+    click('mode','stock')
+    click('findShelf')
+    assert p.locator('[data-action=onlyShelf]').get_attribute('aria-pressed')=='true'
+    for size in [2,3,4]:
+        p.select_option('#hk-parts',str(size))
+        assert total()>0
+        assert p.locator('#hookah article').evaluate_all('''(cards,n)=>cards.every(c=>
+            c.querySelectorAll('b').length===n && c.textContent.includes('Ready'))''',size)
+    p.select_option('#hk-recipe','recommended')
+    assert total()==1
+    shelf_id=card.get_attribute('data-recipe')
+    p.fill('#hk-query','Peach Mint')
+    assert card.get_attribute('data-recipe')==shelf_id
+    assert total()==1
+    assert card.locator('b').all_text_contents()==['40%','30%','20%','10%']
+    assert all(x in card.inner_text() for x in ['Grape','Peach','Lemon','Mint'])
+    click('exclude','mint')
+    assert not p.locator('#hookah article').count()
+    click('exclude','mint')
+    click('likeOwn')
+    click('mode','stock')
+    click('stock','Nakhla/Classic/Mint')
+    click('mode','likedMix')
+    assert total()==1 and '3/4' in card.inner_text()
+    click('onlyShelf')
+    assert not p.locator('#hookah article').count()
+    click('mode','stock')
+    click('findShelf')
+    p.select_option('#hk-parts','3')
+    assert total()>0
+    p.select_option('#hk-parts','4')
+    assert not p.locator('#hookah article').count()
+    click('reset')
+    assert total()==all_blends+1
     p.evaluate("hookahSession('test-user')")
     click('accept')
     click('mode','stock')
