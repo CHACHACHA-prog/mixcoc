@@ -211,39 +211,43 @@
     const shelf=pool.filter(x=>stock.has(x.id)&&!x.tags.includes('other'));
     const list=(mode==='likedMix'?[...likedPresets.values()]:blends).filter(b=>wanted.every(k=>b.tags.includes(k)));
     if(mode==='mix'&&wanted.length===2&&!list.length)list.push({tags:wanted,percent:50});
-    // Add combinations from stock when the requested pairing has no preset.
     const seen=new Set(list.map(b=>[...b.tags].sort().join('/')));
-    const byTag=new Map();
-    for(const item of shelf)for(const tag of item.tags){
-      if(!byTag.has(tag))byTag.set(tag,[]);
-      byTag.get(tag).push(item);
-    }
-    if(mode==='mix'&&(query.trim()||profile||selectedGroups.size)){
-      const search=tokens();
-      const textMatches=new Set(pool.filter(x=>search.some(token=>productTerms(x).includes(token))).map(x=>x.id));
-      const available=[...new Set(pool.flatMap(x=>x.tags))].filter(k=>k!=='other');
-      const searchPool=[...shelf,...pool.filter(x=>!stock.has(x.id))];
-      const known=new Map(available.map(k=>[k,searchPool.filter(x=>x.tags.includes(k))]));
-      for(const [first,left] of known)for(const [second,right] of known){
-        const id=[first,second].sort().join('/');
-        if(first===second||seen.has(id)||!wanted.every(k=>k===first||k===second))continue;
-        const tags=[first,second];
-        const matchedLeft=left.find(x=>textMatches.has(x.id));
-        const matchedRight=right.find(x=>x!==matchedLeft&&textMatches.has(x.id));
-        if(!mixMatches(tags,[matchedLeft,matchedRight],''))continue;
-        seen.add(id);list.push({tags,percent:50,matched:[matchedLeft,matchedRight]});
+    function indexByNote(products){
+      const index=new Map();
+      for(const item of products)for(const tag of item.tags){
+        if(tag==='other')continue;
+        if(!index.has(tag))index.set(tag,[]);
+        index.get(tag).push(item);
       }
+      return index;
     }
-    if(mode==='mix')pairs: for(const [first,left] of byTag)for(const [second,right] of byTag){
-      if(list.length>=24)break pairs;
-      const tags=[first,second];
-      const id=[...tags].sort().join('/');
-      if(first===second||seen.has(id)||!wanted.every(k=>tags.includes(k)))continue;
-      const a=left.find(x=>right.some(y=>x!==y));
-      if(!a)continue;
-      const b=right.find(x=>x!==a);
-      if(!mixMatches(tags,[a,b],tags.map(taste).join(' + ')))continue;
-      seen.add(id);list.push({tags,percent:50});
+    const byTag=indexByNote(shelf);
+    if(mode==='mix'){
+      const search=tokens();
+      const ranked=pool.map(item=>{
+        const label=search.length?productTerms(item):'';
+        return {item,score:search.filter(token=>label.includes(token)).length};
+      }).sort((a,b)=>b.score-a.score||Number(stock.has(b.item.id))-Number(stock.has(a.item.id)));
+      const known=indexByNote(ranked.map(x=>x.item));
+      const notes=Object.keys(flavors).filter(tag=>known.has(tag));
+      for(const first of notes)for(const second of notes){
+        const tags=[first,second];
+        const key=[...tags].sort().join('/');
+        if(first===second||seen.has(key)||!wanted.every(k=>tags.includes(k)))continue;
+        const left=known.get(first),right=known.get(second);
+        const a=left.find(x=>right.some(y=>x!==y));
+        if(!a)continue;
+        const b=right.find(x=>x!==a);
+        const matched=[a,b];
+        const title=tags.map(taste).join(' + ');
+        if(!mixMatches(tags,matched,title))continue;
+        seen.add(key);
+        if(likedPresets.has(mixKey({tags:[second,first],percent:50}))){
+          tags.reverse();
+          matched.reverse();
+        }
+        list.push({tags,percent:50,matched});
+      }
     }
     visiblePresets=new Map();
     const byId=new Map(pool.map(x=>[x.id,x]));
@@ -268,26 +272,28 @@
       if(!mixMatches(b.tags,displayed,title))return null;
       const shownCount=displayed.filter(x=>x&&stock.has(x.id)).length;
       const status=[t('Нет на полке','Not on shelf'),t('Не хватает одного','Missing one'),t('Всё есть','Ready')][shownCount];
-      const parts=displayed.map((x,i)=>{
-        const tag=b.tags[i];
-        const candidates=byTag.get(tag)||[];
-        const alternatives=candidates.filter(candidate=>{
-          if(candidate===x||candidate===displayed[1-i])return false;
-          const revised=[...displayed];
-          revised[i]=candidate;
-          return mixMatches(b.tags,revised,title);
-        });
-        const name=x?esc(product(x))+' · '+strengthLabel(x.strength)+(stock.has(x.id)?'':' · '+t('Нет на полке','Not on shelf')):t('Нужен этот вкус','Missing this note');
-        const replacement=alternatives.length?`<select class="filter" data-replace="${esc(id)}" data-slot="${i}" aria-label="${t('Заменить компонент','Replace component')} · ${taste(tag)}">
-          ${option('',t('Заменить с полки','Replace from shelf'),'')}
-          ${alternatives.map(item=>option(item.id,product(item),'')).join('')}
-        </select>`:'';
-        return `<div class="hk-component"><p><b>${i?100-b.percent:b.percent}% · ${taste(tag)}</b><br>${name}</p>${replacement}</div>`;
-      }).join('');
-      visiblePresets.set(id,{tags:b.tags,percent:b.percent,components:displayed.map(x=>x?.id||null)});
-      return {count:shownCount,html:`<article><div class="hk-meta">${status} · ${preset?t('Готовый микс','Preset'):t('Конструктор','Custom')}</div>
-        <h3>${title}</h3><div class="hk-ratio"><span style="width:${b.percent}%"></span></div>${parts}${mixButton('likePreset',id,likedPresets.has(id))}</article>`};
-    }).filter(Boolean).sort((a,b)=>b.count-a.count).map(m=>m.html);
+      return {count:shownCount,render:()=>{
+        const parts=displayed.map((x,i)=>{
+          const tag=b.tags[i];
+          const candidates=byTag.get(tag)||[];
+          const alternatives=candidates.filter(candidate=>{
+            if(candidate===x||candidate===displayed[1-i])return false;
+            const revised=[...displayed];
+            revised[i]=candidate;
+            return mixMatches(b.tags,revised,title);
+          });
+          const name=x?esc(product(x))+' · '+strengthLabel(x.strength)+(stock.has(x.id)?'':' · '+t('Нет на полке','Not on shelf')):t('Нужен этот вкус','Missing this note');
+          const replacement=alternatives.length?`<select class="filter" data-replace="${esc(id)}" data-slot="${i}" aria-label="${t('Заменить компонент','Replace component')} · ${taste(tag)}">
+            ${option('',t('Заменить с полки','Replace from shelf'),'')}
+            ${alternatives.map(item=>option(item.id,product(item),'')).join('')}
+          </select>`:'';
+          return `<div class="hk-component"><p><b>${i?100-b.percent:b.percent}% · ${taste(tag)}</b><br>${name}</p>${replacement}</div>`;
+        }).join('');
+        visiblePresets.set(id,{tags:b.tags,percent:b.percent,components:displayed.map(x=>x?.id||null)});
+        return `<article><div class="hk-meta">${status} · ${preset?t('Готовый микс','Preset'):t('Автоподбор','Suggested')}</div>
+        <h3>${title}</h3><div class="hk-ratio"><span style="width:${b.percent}%"></span></div>${parts}${mixButton('likePreset',id,likedPresets.has(id))}</article>`;
+      }};
+    }).filter(Boolean).sort((a,b)=>b.count-a.count).map(m=>m.render);
   }
   function mixProducts(pool){
     return mode==='own'?[...pool].sort((a,b)=>Number(stock.has(b.id))-Number(stock.has(a.id))||
@@ -385,8 +391,8 @@
       else if(Object.hasOwn(profiles,order))priority=Number(profileKeys(b).includes(order))-Number(profileKeys(a).includes(order));
       return priority||a.name.localeCompare(b.name,lang);
     });
-    const matchesToShow=mixView?[...savedCards(pool),...mixes(pool)]:matches;
-    const cards=matchesToShow.slice(0,limit).map(x=>mixView?x:card(x));
+    const matchesToShow=mixView?[...savedCards(pool).map(html=>()=>html),...mixes(pool)]:matches;
+    const cards=matchesToShow.slice(0,limit).map(x=>mixView?x():card(x));
     const total=matchesToShow.length;
     const empty=onlyShelf?t('С полки не нашлось пары. Измени фильтры или добавь табак.','No matching pair on your shelf. Change filters or add tobacco.'):t('Пока пусто. Измени фильтры или добавь табак.','Nothing here yet. Change filters or add tobacco.');
     const hint=mode==='mix'&&!visibleCount(stock)?t('Добавь табаки на полку, чтобы увидеть доступные сочетания.','Add tobaccos to your shelf to find available combinations.'):'';

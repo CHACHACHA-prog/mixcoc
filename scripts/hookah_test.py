@@ -68,6 +68,22 @@ with sync_playwright() as pw:
         assert p.evaluate('''([key,count])=>Array.from(document.querySelectorAll('#hookah article')).every(
             (el,i)=>Array.from(el.querySelectorAll('.hk-profiles span')).some(x=>x.textContent===hookahData.profiles[key][0])===(i<count))''',[key,count])
     click('reset')
+    click('mode','mix')
+    click('group','')
+    all_blends = total()
+    print(f"All blends without shelf stock: {all_blends}")
+    assert all_blends > 96
+    assert p.locator('#hookah article').count()==48
+    assert 'Автоподбор' in p.locator('#hookah article').nth(18).inner_text()
+    click('more')
+    assert total()==all_blends and p.locator('#hookah article').count()==96
+    click('group','fruit')
+    assert 18 < total() < all_blends
+    click('group','')
+    assert total()==all_blends
+    click('onlyShelf')
+    assert not p.locator('#hookah article').count()
+    click('mode','all')
     p.fill('#hk-query','Grape Core')
     p.select_option('#hk-brand','DARKSIDE')
     click('stock','DARKSIDE/Core/Grape Core')
