@@ -24,6 +24,15 @@ class EdimTest(unittest.TestCase):
         self.assertEqual(next(candidates(rows, urls))["urls"], urls)
         self.assertEqual(next(candidates(rows, [urls[0]+"extra/"]))["urls"], [])
 
+    def test_separate_microdata_variants(self):
+        page = Ingredients()
+        page.feed('<div itemprop="name">Пример</div>'
+                  '<ul itemprop="recipeIngredient"><li itemprop="recipeIngredient">'
+                  '<b>Сок</b> &mdash; 30&nbsp;мл</li></ul>'
+                  '<ul itemprop="recipeIngredient"><li itemprop="recipeIngredient">Вода</li></ul>')
+        self.assertEqual([r["ingredients"] for r in page.results], [["Сок — 30 мл"], ["Вода"]])
+        self.assertEqual(page.results[0]["name"], "Пример")
+
     def test_portions(self):
         page = Ingredients()
         page.feed('<script type="application/ld+json">invalid</script>'

@@ -94,21 +94,46 @@ def recipes(obj):
 class Ingredients(HTMLParser):
     def __init__(self):
         super().__init__()
-        self.results = []
+        self.structured = []
         self.ld = False
+        self.groups = []
+        self.field = None
+        self.name = None
+
+    @property
+    def results(self):
+        return self.structured or [{"name": self.name, "ingredients": group, "yield": None}
+                                   for group in self.groups if group]
 
     def handle_starttag(self, tag, attrs):
+        prop = dict(attrs).get("itemprop")
+        if tag == "ul" and prop == "recipeIngredient":
+            self.groups.append([])
+        if (tag, prop) in (("li", "recipeIngredient"), ("div", "name")):
+            self.field = tag
+            self.buffer = []
         if tag == "script":
             self.ld = dict(attrs).get("type") == "application/ld+json"
 
     def handle_endtag(self, tag):
+        if tag == self.field:
+            value = " ".join("".join(self.buffer).split())
+            if tag == "div":
+                self.name = value
+            elif value:
+                if not self.groups:
+                    self.groups.append([])
+                self.groups[-1].append(value)
+            self.field = None
         if tag == "script":
             self.ld = False
 
     def handle_data(self, data):
+        if self.field:
+            self.buffer.append(data)
         if self.ld:
             try:
-                self.results.extend(recipes(json.loads(data)))
+                self.structured.extend(recipes(json.loads(data)))
             except json.JSONDecodeError:
                 pass
 
