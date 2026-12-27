@@ -29,11 +29,11 @@ with sync_playwright() as pw:
     p.select_option('#hk-source','market')
     assert total()==1276
     p.select_option('#hk-level','-1')
-    assert total()==821
+    assert total()==762
     click('reset')
     p.select_option('#hk-source','maker')
     assert total()==57
-    assert p.locator('.hk-source a').first.get_attribute('href').startswith('https://musthave.ru/')
+    assert p.locator('.hk-source a[href*="tabak-dlya-kalyana"]').first.get_attribute('href').startswith('https://musthave.ru/')
     click('reset')
     print(n)
     assert n == p.evaluate('new Set(hookahData.items.map(x=>x.id)).size')
@@ -71,9 +71,28 @@ with sync_playwright() as pw:
     click('mode','mix')
     assert 'Всё есть' in card.inner_text()
     p.click('.hk-manual summary')
-    p.locator('#hk-manual input').fill('65')
+    p.locator('#hk-manual input[type=range]').fill('65')
     p.click('#hk-manual button')
     assert '65%' in card.inner_text() and '35%' in card.inner_text()
+    p.fill('#hk-query','кислый')
+    assert p.locator('#hookah article').count()>0
+    p.fill('#hk-query','мята лимон')
+    assert p.locator('#hookah article').count()>0
+    click('likePreset')
+    click('mode','likedMix')
+    assert p.locator('#hookah article').count()==1
+    click('mode','own')
+    p.click('.hk-manual summary')
+    p.fill('[name=mixName]','Личный микс')
+    p.select_option('#hk-part0','DARKSIDE/Core/Grape Core')
+    p.select_option('#hk-part1','Fumari//Mint Chocolate Chill')
+    p.locator('#hk-manual input[type=range]').fill('60')
+    p.click('#hk-manual button')
+    assert 'Личный микс' in card.inner_text()
+    click('likeOwn')
+    click('mode','likedMix')
+    assert p.locator('#hookah article').count()==2
+    click('mode','mix')
     p.select_option('#hk-level','3')
     assert 'Нет на полке' in card.inner_text()
     p.click('#lang')
@@ -91,9 +110,14 @@ with sync_playwright() as pw:
     click('mode','stock')
     assert p.locator('#hookah article').count()==3
     click('mode','mix')
-    assert '65%' in card.inner_text()
+    assert '65%' in p.locator('#hookah article').nth(1).inner_text()
+    click('mode','likedMix')
+    assert p.locator('#hookah article').count()==2
+    click('likeOwn')
+    assert p.locator('#hookah article').count()==1
+    click('mode','own')
     click('removeMix')
-    assert not p.locator('[data-action=removeMix]').count()
+    assert p.locator('[data-action=removeMix]').count()==1
     click('mode','fav')
     assert p.locator('#hookah article').count()==1
     p.evaluate("hookahSession('test-user')")

@@ -15,15 +15,34 @@
   ]);
   const profileName=k=>t(profiles[k][0],profiles[k][1]);
   const visibleCount=set=>all().filter(x=>set.has(x.id)).length;
-  function includesQuery(x){
-    const terms=norm([product(x),...(x.notes||[]),aliases.get(x.brand),...x.tags.flatMap(k=>flavors[k]),...profileKeys(x).flatMap(k=>profiles[k].slice(0,2))].join(' '));
-    return norm(query).split(/\s+/).every(token=>terms.includes(token));
+  function productTerms(x){
+    return norm([product(x),...(x.notes||[]),aliases.get(x.brand),...x.tags.flatMap(k=>flavors[k]),...profileKeys(x).flatMap(k=>profiles[k].slice(0,2))].join(' '));
   }
+  function includesQuery(x){
+    return tokens().every(token=>productTerms(x).includes(token));
+  }
+  function tokens(){
+    const variants={'кислые':'кислый','сладкие':'сладкий','кисло сладкий':'кисло-сладкий',
+      'мяту':'мята','мяты':'мята','лимона':'лимон','винограда':'виноград','клубнику':'клубника'};
+    const text=norm(query).replace(/кисло[ -]сладк(?:ие|ий)/g,'кисло-сладкий');
+    return text.split(/[\s,+/;]+/).filter(k=>k&&!['и','с','and','with'].includes(k)).map(k=>variants[k]||k);
+  }
+  function mixMatches(tags,pair,title){
+    const notes=pair.flatMap(x=>x?.notes||[]);
+    const profilesForMix=profileKeys({tags:[...new Set([...tags,...pair.flatMap(x=>x?.tags||[])])],notes});
+    const label=norm([title,...tags.flatMap(k=>flavors[k]),...profilesForMix.flatMap(k=>profiles[k].slice(0,2)),
+      ...pair.filter(Boolean).map(productTerms)].join(' '));
+    return (!profile||profilesForMix.includes(profile))&&tokens().every(token=>label.includes(token));
+  }
+  let visiblePresets=new Map();
+  const mixKey=b=>b.tags.join('/')+':'+b.percent;
+  const personalKey=m=>[m.a,m.b,m.percent].join('|');
+  const mixButton=(action,id,active)=>button(action,active?t('♥ В избранном','♥ Saved'):t('♡ В избранное','♡ Favorite'),active,id);
   const option=(value,label,selected)=>`<option value="${esc(value)}" ${selected===value?'selected':''}>${esc(label)}</option>`;
   const button=(action,label,pressed=false,id='')=>`<button type="button" class="chip" data-action="${action}" ${action==='fav'?'aria-label="'+t('В избранное','Favorite')+'"':''} data-id="${esc(id)}" aria-pressed="${pressed}">${esc(label)}</button>`;
   const product=x=>[x.brand,x.series,x.name].filter(Boolean).join(' · ');
   let source='',limit=48;
-  let key,saved,stock,custom,favorites,warning=false,mode='all',wanted=[],query='',brand='',profile='',level=0,order='name',accepted=false;
+  let key,saved,liked,likedPresets,stock,custom,favorites,warning=false,mode='all',wanted=[],query='',brand='',profile='',level=0,order='name',accepted=false;
   const all=()=>items.concat(custom);
   function reset(){
     source='';wanted=[];query='';brand='';profile='';level=0;order='name';
@@ -36,6 +55,13 @@
     let data={};
     try{data=JSON.parse(localStorage.getItem(key))||{}}catch{warning=true}
     saved=Array.isArray(data.saved)?data.saved.filter(m=>m&&Number.isInteger(m.percent)&&m.percent>0&&m.percent<100&&m.a!==m.b):[];
+    liked=new Set(Array.isArray(data.liked)?data.liked:[]);
+    likedPresets=new Map((Array.isArray(data.likedPresets)?data.likedPresets:[]).filter(b=>
+      Array.isArray(b?.tags)&&b.tags.length===2&&b.tags.every(k=>Object.hasOwn(flavors,k))&&
+      Number.isInteger(b.percent)&&b.percent>0&&b.percent<100).map(({tags,percent,components})=>{
+        const b={tags,percent,components:Array.isArray(components)?components.slice(0,2):[]};
+        return [mixKey(b),b];
+      }));
     stock=new Set(Array.isArray(data.stock)?data.stock:[]);
     favorites=new Set(Array.isArray(data.favorites)?data.favorites:[]);
     custom=Array.isArray(data.custom)?data.custom.filter(x=>x?.id?.startsWith?.('local:')&&
@@ -45,7 +71,7 @@
     if(activeScreen==='hookah')renderHookah();
   };
   function save(){
-    try{localStorage.setItem(key,JSON.stringify({saved,stock:[...stock],favorites:[...favorites],custom}));warning=false}
+    try{localStorage.setItem(key,JSON.stringify({saved,liked:[...liked],likedPresets:[...likedPresets.values()],stock:[...stock],favorites:[...favorites],custom}));warning=false}
     catch{warning=true}
   }
   function select(id,title,options){
@@ -66,24 +92,26 @@
       ${accepted?'':button('accept',t('Мне исполнилось 18 лет','I am 18 or older'))}</div>`;
     if(!accepted)return;
     const brands=[...new Set(all().map(x=>x.brand))].sort((a,b)=>a.localeCompare(b));
-    const mix=mode==='mix';
+    const mix=mode==='mix'||mode==='likedMix';
     const tabs={all:t('Табаки','Tobaccos')+' · '+all().length,stock:t('Моя полка','My shelf')+' · '+visibleCount(stock),
-      mix:t('Подобрать микс','Find a blend'),fav:'♥ '+t('Избранное','Favorites')+' · '+visibleCount(favorites)};
+      mix:t('Подобрать микс','Find a blend'),own:t('Добавить свой микс','Add a blend'),
+      likedMix:t('♥ Избранные миксы','♥ Favorite blends'),fav:'♥ '+t('Избранное','Favorites')+' · '+visibleCount(favorites)};
     root.insertAdjacentHTML('beforeend',`<div class="hk-row hk-tabs">${Object.entries(tabs).map(([k,v])=>button('mode',v,k===mode,k)).join('')}</div>
-      <p class="muted">${warning?t('Не удалось сохранить на устройстве.','Device storage unavailable.'):t('Полка и избранное хранятся только в этом браузере.','Shelf and favorites are stored in this browser only.')}</p>
-      ${mix?'':form()}
+      <p class="muted">${warning?t('Не удалось сохранить на устройстве.','Device storage unavailable.'):t('Полка, лайки и свои миксы хранятся в этом браузере.','Shelf, likes and personal blends are stored in this browser.')}</p>
+      ${mix||mode==='own'?'':form()}
+      ${mode==='own'?'<div id="hk-results"></div>':`
       <div class="hk-tools">
-      ${mix?'':`<input type="search" id="hk-query" aria-label="${t('Поиск','Search')}" value="${esc(query)}" placeholder="${t('Марка, линейка, вкус…','Brand, line, flavor…')}">
+      ${mix?`<input type="search" id="hk-query" aria-label="${t('Поиск миксов','Search blends')}" value="${esc(query)}" placeholder="${t('Кислый, сладкий, мята, лимон…','Sour, sweet, mint, lemon…')}">`:`<input type="search" id="hk-query" aria-label="${t('Поиск','Search')}" value="${esc(query)}" placeholder="${t('Марка, линейка, вкус…','Brand, line, flavor…')}">
       ${select('brand',t('Марка','Brand'),[option('',t('Все марки','All brands'),brand),...brands.map(b=>option(b,b,brand))])}`}
       ${mix?'':select('source',t('Источник','Source'),[['',t('Все источники','All sources')],['market','Alibaba Market'],['maker',t('Название у производителя','Manufacturer name match')],['base','MixLab']].map(([k,v])=>option(k,v,source)))}
-      ${mix?'':select('profile',t('Профиль вкуса','Taste profile'),[option('',t('Все профили','All profiles'),profile),...Object.keys(profiles).map(k=>option(k,profileName(k),profile))])}
+      ${select('profile',t('Профиль вкуса','Taste profile'),[option('',t('Все профили','All profiles'),profile),...Object.keys(profiles).map(k=>option(k,profileName(k),profile))])}
       ${select('level',t('Крепость табака','Tobacco strength'),[0,1,2,3,-1].map(n=>option(n,n===-1?strengthLabel(0):strength(n),level)))}
       ${mix?'':select('order',t('Сортировка','Sort'),[['name',t('По названию','By name')],['taste',t('По вкусу','By flavor')],['strength',t('По крепости','By strength')],...Object.keys(profiles).map(k=>[k,t('Сначала · ','First · ')+profileName(k)])].map(([v,l])=>option(v,l,order)))}
       ${button('reset',t('Сбросить','Reset'))}</div>
       <h3>${mix?t('Какие вкусы хочется сочетать?','Which flavors would you like to combine?'):t('Вкусы','Flavors')}</h3>
       <div class="hk-row">${Object.keys(flavors).filter(k=>!mix||k!=='other').map(k=>button('taste',taste(k),wanted.includes(k),k)).join('')}</div>
       <p class="muted">${mix?t('Выбери до двух нот. Сначала показываем сочетания с полки. Фильтр крепости относится к каждому компоненту.','Pick up to two notes. Shelf matches come first. Strength filters individual components.'):t('Фото и фасовки — Alibaba Market. Профиль и крепость ориентировочные. Отдельно отмечены совпадения названий у производителя.','Photos and sizes from Alibaba Market. Profiles and strengths are estimates. Manufacturer name matches are marked.')}</p>
-      <div id="hk-results"></div>`);
+      <div id="hk-results"></div>`}`);
     results(pageSize);
   };
   function card(x){
@@ -91,18 +119,19 @@
     const photo=x.photo&&x.packs?`<img loading="lazy" decoding="async" referrerpolicy="no-referrer" width="96" height="96" alt="${esc(x.name)}" src="https://alibaba-market.ru${esc(x.photo)}">`:'';
     const notes=lang==='ru'&&x.notes?.length?x.notes:x.tags.map(taste);
     const sizes=[...new Set((x.packs||[]).map(p=>p[1]).filter(Boolean))].join(' / ');
+    const rating=x.strengthSource?`<div class="hk-source"><a href="${esc(x.strengthSource.url)}" target="_blank" rel="noopener noreferrer">${t(...x.strengthSource.label)}</a></div>`:'';
     const maker=x.maker&&x.packs?`<a href="https://musthave.ru${esc(x.maker)}" target="_blank" rel="noopener noreferrer">${t('Название в каталоге MustHave','Name listed by MustHave')}</a>`:'';
     return `<article>${photo}<div class="hk-meta">${esc([x.brand,x.series].filter(Boolean).join(' · '))}</div>
       <h3>${esc(x.name)}</h3><div class="hk-profiles">${profileKeys(x).map(k=>`<span>${profileName(k)}</span>`).join('')}</div><p>${esc(notes.join(' · '))}</p><small>${strengthLabel(x.strength)}${x.strength?' · '+'●'.repeat(x.strength)+'○'.repeat(3-x.strength):''}</small>
-      ${x.packs?`<div class="hk-source">Alibaba Market${sizes?' · '+esc(sizes):''} ${maker}</div>`:''}
+      ${rating}${x.packs?`<div class="hk-source">Alibaba Market${sizes?' · '+esc(sizes):''} ${maker}</div>`:''}
       <div class="hk-row">${button('stock',owned?t('✓ На полке','✓ On shelf'):t('+ На полку','+ Add to shelf'),owned,x.id)}
       ${button('fav',favorites.has(x.id)?'♥':'♡',favorites.has(x.id),x.id)}
       ${x.id.startsWith('local:')?button('delete',t('Удалить','Delete'),false,x.id):''}</div></article>`;
   }
   function mixes(pool){
     const shelf=pool.filter(x=>stock.has(x.id)&&!x.tags.includes('other'));
-    const list=blends.filter(b=>wanted.every(k=>b.tags.includes(k)));
-    if(wanted.length===2&&!list.length)list.push({tags:wanted,percent:50});
+    const list=(mode==='likedMix'?[...likedPresets.values()]:blends).filter(b=>wanted.every(k=>b.tags.includes(k)));
+    if(mode==='mix'&&wanted.length===2&&!list.length)list.push({tags:wanted,percent:50});
     // Add combinations from stock when the requested pairing has no preset.
     const seen=new Set(list.map(b=>[...b.tags].sort().join('/')));
     const byTag=new Map();
@@ -110,7 +139,23 @@
       if(!byTag.has(tag))byTag.set(tag,[]);
       byTag.get(tag).push(item);
     }
-    pairs: for(const [first,left] of byTag)for(const [second,right] of byTag){
+    if(mode==='mix'&&(query.trim()||profile)){
+      const search=tokens();
+      const textMatches=new Set(pool.filter(x=>search.some(token=>productTerms(x).includes(token))).map(x=>x.id));
+      const available=[...new Set(pool.flatMap(x=>x.tags))].filter(k=>k!=='other');
+      const searchPool=[...shelf,...pool.filter(x=>!stock.has(x.id))];
+      const known=new Map(available.map(k=>[k,searchPool.filter(x=>x.tags.includes(k))]));
+      for(const [first,left] of known)for(const [second,right] of known){
+        const id=[first,second].sort().join('/');
+        if(first===second||seen.has(id)||!wanted.every(k=>k===first||k===second))continue;
+        const tags=[first,second];
+        const matchedLeft=left.find(x=>textMatches.has(x.id));
+        const matchedRight=right.find(x=>x!==matchedLeft&&textMatches.has(x.id));
+        if(!mixMatches(tags,[matchedLeft,matchedRight],''))continue;
+        seen.add(id);list.push({tags,percent:50,matched:[matchedLeft,matchedRight]});
+      }
+    }
+    if(mode==='mix')pairs: for(const [first,left] of byTag)for(const [second,right] of byTag){
       if(list.length>=24)break pairs;
       const tags=[first,second];
       const id=[...tags].sort().join('/');
@@ -118,24 +163,32 @@
       if(left.length===1&&right.length===1&&left[0]===right[0])continue;
       seen.add(id);list.push({tags,percent:50});
     }
+    visiblePresets=new Map();
+    const byId=new Map(pool.map(x=>[x.id,x]));
     return list.map(b=>{
       const [left,right]=b.tags.map(k=>byTag.get(k)||[]);
       const a=left.find(x=>right.some(y=>x!==y))||left[0];
       const pair=[a,right.find(x=>x!==a)];
-      const count=pair.filter(Boolean).length;
-      const title=b.ru?t(b.ru,b.en):b.tags.map(taste).join(' + ');
-      const status=[t('Нет на полке','Not on shelf'),t('Не хватает одного','Missing one'),t('Всё есть','Ready')][count];
-      const parts=pair.map((x,i)=>`<p><b>${i?100-b.percent:b.percent}% · ${taste(b.tags[i])}</b><br>${x?esc(product(x))+' · '+strengthLabel(x.strength):t('Нужен этот вкус','Missing this note')}</p>`).join('');
-      return {count,html:`<article><div class="hk-meta">${status} · ${b.ru?t('Готовый микс','Preset'):t('Конструктор','Custom')}</div>
-        <h3>${title}</h3><div class="hk-ratio"><span style="width:${b.percent}%"></span></div>${parts}</article>`};
-    }).sort((a,b)=>b.count-a.count).map(m=>m.html);
+      const selection=b.components?.some(Boolean)?b.components.map(id=>byId.get(id)):b.matched;
+      const displayed=selection?.some(Boolean)?selection.map((x,i)=>x||(pair[i]!==selection[1-i]?pair[i]:undefined)):pair;
+      const preset=blends.find(x=>mixKey(x)===mixKey(b));
+      const title=preset?t(preset.ru,preset.en):b.tags.map(taste).join(' + ');
+      if(!mixMatches(b.tags,displayed,title))return null;
+      const shownCount=displayed.filter(x=>x&&stock.has(x.id)).length;
+      const status=[t('Нет на полке','Not on shelf'),t('Не хватает одного','Missing one'),t('Всё есть','Ready')][shownCount];
+      const parts=displayed.map((x,i)=>`<p><b>${i?100-b.percent:b.percent}% · ${taste(b.tags[i])}</b><br>${x?esc(product(x))+' · '+strengthLabel(x.strength)+(stock.has(x.id)?'':' · '+t('Нет на полке','Not on shelf')):t('Нужен этот вкус','Missing this note')}</p>`).join('');
+      const id=mixKey(b);
+      visiblePresets.set(id,{tags:b.tags,percent:b.percent,components:displayed.map(x=>x?.id||null)});
+      return {count:shownCount,html:`<article><div class="hk-meta">${status} · ${b.ru?t('Готовый микс','Preset'):t('Конструктор','Custom')}</div>
+        <h3>${title}</h3><div class="hk-ratio"><span style="width:${b.percent}%"></span></div>${parts}${mixButton('likePreset',id,likedPresets.has(id))}</article>`};
+    }).filter(Boolean).sort((a,b)=>b.count-a.count).map(m=>m.html);
   }
   function manual(pool){
-    const shelf=pool.filter(x=>stock.has(x.id));
+    const shelf=(mode==='own'?[...pool].sort((a,b)=>Number(stock.has(b.id))-Number(stock.has(a.id))||product(a).localeCompare(product(b),lang)):pool.filter(x=>stock.has(x.id)));
     if(shelf.length<2)return '';
     const choices=i=>select('part'+i,t('Компонент ','Component ')+(i+1),shelf.map(x=>option(x.id,product(x),shelf[i].id)));
     return `<details class="hk-add hk-manual"><summary>${t('Собрать свой микс','Build a blend')}</summary>
-      <form id="hk-manual">${choices(0)}${choices(1)}
+      <form id="hk-manual"><input name="mixName" maxlength="70" aria-label="${t('Название микса','Blend name')}" placeholder="${t('Название микса','Blend name')}">${choices(0)}${choices(1)}
       <label><output>50% / 50%</output><input type="range" name="percent" min="5" max="95" step="5" value="50" aria-label="${t('Доля первого табака','First share')}"></label>
       <button class="primary">${t('Сохранить микс','Save blend')}</button><span role="alert"></span></form></details>`;
   }
@@ -148,19 +201,27 @@
       }
       return index.get(id);
     }
-    return saved.flatMap(({a,b,percent},i)=>{
+    return saved.flatMap((m,i)=>{
+      const {a,b,percent,name}=m;
+      const id=personalKey(m);
+      if(mode==='likedMix'&&!liked.has(id))return [];
       const pair=[lookup(a),lookup(b)];
-      if(pair.some(x=>!x)||!wanted.every(k=>pair.some(x=>x.tags.includes(k))))return [];
-      return [`<article><div class="hk-meta">${t('Мой микс','My blend')}</div>
+      if(pair.some(x=>!x)||!mixMatches([],pair,name||'')||!wanted.every(k=>pair.some(x=>x.tags.includes(k))))return [];
+      return [`<article><div class="hk-meta">${t('Мой микс','My blend')}</div>${name?`<h3>${esc(name)}</h3>`:''}
         ${pair.map((x,j)=>`<p><b>${j?100-percent:percent}%</b> · ${esc(product(x))} ${x.archived?t('(архив)','(archived)'):stock.has(x.id)?'✓':t('(нет на полке)','(missing)')}</p>`).join('')}
-        ${button('removeMix',t('Удалить микс','Remove blend'),false,String(i))}</article>`];
+        ${mixButton('likeOwn',id,liked.has(id))} ${button('removeMix',t('Удалить микс','Remove blend'),false,String(i))}</article>`];
     });
   }
   root.addEventListener('error',e=>{if(e.target.tagName==='IMG')e.target.remove()},true);
   function results(pageSize=48){
     limit=pageSize;
     const pool=all().filter(x=>!level||x.strength===(level===-1?0:level));
-    const matches=pool.filter(x=>(mode!=='stock'||stock.has(x.id))&&(mode!=='fav'||favorites.has(x.id))&&
+    if(mode==='own'){
+      root.querySelector('#hk-results').innerHTML=manual(pool)+`<div class="hk-grid">${savedCards(pool).join('')}</div>`;
+      return;
+    }
+    const mixView=mode==='mix'||mode==='likedMix';
+    const matches=mixView?[]:pool.filter(x=>(mode!=='stock'||stock.has(x.id))&&(mode!=='fav'||favorites.has(x.id))&&
       (!source||(source==='market'?x.packs:source==='maker'?x.maker:!x.packs))&&
       (!brand||brand===x.brand)&&(!wanted.length||wanted.some(k=>x.tags.includes(k)))&&
       (!profile||profileKeys(x).includes(profile))&&includesQuery(x));
@@ -171,8 +232,9 @@
       else if(Object.hasOwn(profiles,order))priority=Number(profileKeys(b).includes(order))-Number(profileKeys(a).includes(order));
       return priority||a.name.localeCompare(b.name,lang);
     });
-    const cards=mode==='mix'?[...savedCards(pool),...mixes(pool)]:matches.slice(0,limit).map(card);
-    const total=mode==='mix'?cards.length:matches.length;
+    const matchesToShow=mixView?[...savedCards(pool),...mixes(pool)]:matches;
+    const cards=matchesToShow.slice(0,limit).map(x=>mixView?x:card(x));
+    const total=matchesToShow.length;
     const hint=mode==='mix'&&!visibleCount(stock)?t('Добавь табаки на полку, чтобы увидеть доступные сочетания.','Add tobaccos to your shelf to find available combinations.'):'';
     root.querySelector('#hk-results').innerHTML=`${mode==='mix'?manual(pool):''}<p role="status">${hint} ${cards.length?t('Найдено','Results')+' · '+total:t('Пока пусто. Измени фильтры или добавь табак.','Nothing here yet. Change filters or add tobacco.')}</p><div class="hk-grid">${cards.join('')}</div>${total>cards.length?button('more',t('Показать ещё','Show more')):''}`;
   }
@@ -200,19 +262,32 @@
     if(action==='reset')reset();
     if(action==='taste'){
       wanted=wanted.includes(id)?wanted.filter(k=>k!==id):wanted.concat(id);
-      if(mode==='mix')wanted=wanted.slice(-2);
+      if(mode==='mix'||mode==='likedMix')wanted=wanted.slice(-2);
     }
     if(action==='stock'||action==='fav'){
       const set=action==='stock'?stock:favorites;
       if(set.has(id))set.delete(id);else set.add(id);
       save();
     }
-    if(action==='removeMix'){saved.splice(Number(id),1);save()}
+    if(action==='likePreset'){
+      if(likedPresets.has(id))likedPresets.delete(id);
+      else if(visiblePresets.has(id))likedPresets.set(id,visiblePresets.get(id));
+      save();
+    }
+    if(action==='likeOwn'){
+      if(liked.has(id))liked.delete(id);else liked.add(id);
+      save();
+    }
+    if(action==='removeMix'){
+      const [removed]=saved.splice(Number(id),1);
+      liked.delete(personalKey(removed));save();
+    }
     if(action==='delete'&&confirm(t('Удалить табак и миксы с ним?','Remove this tobacco and its blends?'))){
+      for(const m of saved)if(m.a===id||m.b===id)liked.delete(personalKey(m));
       saved=saved.filter(m=>m.a!==id&&m.b!==id);
       custom=custom.filter(x=>x.id!==id);stock.delete(id);favorites.delete(id);save();reset();
     }
-    renderHookah(action==='stock'||action==='fav'?limit:48);
+    renderHookah(['stock','fav','likePreset','likeOwn'].includes(action)?limit:48);
     const next=Array.from(root.querySelectorAll('[data-action]')).find(b=>b.dataset.action===action&&b.dataset.id===id);
     next?.focus({preventScroll:true});
   });
@@ -226,8 +301,10 @@
         e.target.querySelector('[role=alert]').textContent=t('Выбери два разных табака.','Choose two different tobaccos.');
         return;
       }
-      saved=saved.filter(m=>!(m.a===a&&m.b===b&&m.percent===percent||m.a===b&&m.b===a&&m.percent===100-percent));
-      saved.unshift({a,b,percent});save();reset();renderHookah();return;
+      const previous=saved.find(m=>m.a===a&&m.b===b&&m.percent===percent||m.a===b&&m.b===a&&m.percent===100-percent);
+      if(previous){saved=saved.filter(m=>m!==previous);if(liked.delete(personalKey(previous)))liked.add(personalKey({a,b,percent}));}
+      const name=f.get('mixName').trim();
+      saved.unshift({a,b,percent,name});save();reset();renderHookah();return;
     }
     const [brand,series,name]=['brand','series','name'].map(k=>f.get(k).trim());
     const tags=f.getAll('tag');

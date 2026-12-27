@@ -63,6 +63,16 @@ const hookahData = (() => {
       items[index]={...x,id:old.id,tags:[...new Set([...x.tags.filter(k=>k!=='other'),...old.tags])]};
     }else items.push({...x,id:'market:'+x.packs[0][0]});
   }
+  for(const item of items){
+    if(item.brand==='MustHave'&&!item.series){
+      item.strength=2;
+      item.strengthSource={url:'https://musthave.ru/o-brende/',label:['MustHave · 6/10','MustHave · 6/10']};
+    }
+    if(item.brand==='Tangiers'&&item.series==='Noir'){
+      item.strength=2;
+      item.strengthSource={url:'https://www.tangiers.us/tobacco',label:['Tangiers Noir · среднее содержание никотина в линейке','Tangiers Noir · medium nicotine content']};
+    }
+  }
   // Original flavor pairings. Each component refers to a taste, not a specific SKU.
   const blends=[
     ['Виноградный сад','Vineyard','grape mint',80],
