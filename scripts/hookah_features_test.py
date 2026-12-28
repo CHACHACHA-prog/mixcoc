@@ -122,7 +122,7 @@ with sync_playwright() as pw:
     click('mode','own')
     first.locator('.hk-detail summary').click()
     click('publish')
-    p.wait_for_selector('[data-recipe=post-public]')
+    p.wait_for_selector('[data-recipe=post-public] > .hk-blend-profiles')
     assert p.evaluate("Object.keys(sent).sort().join()==='nickname,parts,title'")
     click('author')
     assert p.locator('[data-action=backFeed]').count()==1

@@ -117,6 +117,7 @@ with sync_playwright() as pw:
     assert total()==12
     contest=p.locator('[data-recipe=seoul-night-breeze]')
     assert 'Shisha Nuevo' in contest.inner_text()
+    assert contest.locator('.hk-blend-profiles [data-profile=sour]').inner_text()=='Кислый'
     assert contest.get_by_role('img').get_attribute('data-flavors')=='citrus prosecco peony ice'
     assert contest.locator('.hk-flavor-tile').count()==4
     assert contest.locator('b').all_text_contents()==['35%','35%','20%','10%']
@@ -139,6 +140,8 @@ with sync_playwright() as pw:
     all_blends = total()
     print(f"All blends without shelf stock: {all_blends}")
     assert all_blends > 96
+    assert p.locator('#hk-results article > .hk-blend-profiles').count()==48
+    assert p.locator('#hk-results article > .hk-blend-profiles [data-profile=tangy]').count()>0
     assert p.locator('#hk-results article > .hk-blend-art').count()==48
     for asset in ['hookah-flavors-1.webp','hookah-flavors-2.webp','hookah-flavors-3.webp']:
         assert p.request.get(url+'/assets/'+asset).ok
@@ -237,6 +240,7 @@ with sync_playwright() as pw:
     p.locator('#hk-manual input[type=range]').fill('60')
     p.click('#hk-manual button.primary')
     assert 'Личный микс' in card.inner_text()
+    assert card.locator('.hk-blend-profiles [data-profile=sweet]').inner_text()=='Сладкий'
     assert card.locator('.hk-blend-art .hk-flavor-tile').count()==2
     click('likeOwn')
     click('mode','likedMix')

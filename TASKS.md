@@ -6,6 +6,8 @@ P0 — сохранность данных и доступ. P1 — коррек�
 
 ## Кальян
 
+- [x] **H17** — видимые вкусовые метки в карточках миксов. Проверки в scripts/hookah_test.py и scripts/hookah_features_test.py.
+
 - [x] **H16** — иллюстрации состава во всех карточках миксов. Проверка в scripts/hookah_test.py.
 
 - [x] **H14** — компактный поиск и раскрывающаяся панель фильтров. Проверки в scripts/hookah_test.py и scripts/hookah_features_test.py.

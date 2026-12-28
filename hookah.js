@@ -68,15 +68,27 @@
     const endings=/^(?:мят[ауы]|лимон[ауы]?|виноград[ауы]?)$/;
     return negative.some(term=>keys.includes(term)||tags.includes(term)||label.includes(endings.test(term)?term.replace(/^(мят|лимон|виноград)[ауы]$/,'$1'):term));
   }
+  function mixFlavor(tags,parts){
+    const mixTags=[...new Set([...tags,...parts.flatMap(part=>part?.tags||[])])];
+    const notes=parts.flatMap(part=>part?.notes||[]);
+    return {mixTags,notes,keys:profileKeys({tags:mixTags,notes})};
+  }
+  function mixFlavorBadges(tags,parts){
+    const {keys}=mixFlavor(tags,parts);
+    // A combined profile already communicates both sides of the taste.
+    const display=keys.includes('tangy')?keys.filter(key=>key!=='sour'&&key!=='sweet'):keys;
+    return `<div class="hk-profiles hk-blend-profiles" aria-label="${t('Ориентировочный вкусовой профиль','Estimated flavor profile')}">
+      ${display.length?display.map(key=>`<span data-profile="${key}">${profileName(key)}</span>`).join(''):
+        `<span>${t('Вкусовой профиль не определён','Flavor profile unknown')}</span>`}
+    </div>`;
+  }
   function mixMatches(tags,pair,title){
     if(required&&!pair.some(x=>x?.id===required))return false;
     if(pair.some(x=>x&&((blocked&&x.id===blocked)||(blockedBrand&&(x.brand===blockedBrand||(!x.brand&&x.name.startsWith(blockedBrand+' ')))))))return false;
     if(scope==='one'&&pair.filter(x=>!owned(x?.id)).length>1)return false;
     if(partCount&&pair.length!==partCount)return false;
     if(onlyShelf&&(pair.length<2||pair.some(x=>!x?.id||x.archived||!owned(x.id))))return false;
-    const notes=pair.flatMap(x=>x?.notes||[]);
-    const mixTags=[...new Set([...tags,...pair.flatMap(x=>x?.tags||[])])];
-    const profilesForMix=profileKeys({tags:mixTags,notes});
+    const {mixTags,notes,keys:profilesForMix}=mixFlavor(tags,pair);
     const label=norm([title,...tags.flatMap(k=>flavors[k]),...profilesForMix.flatMap(k=>profiles[k].slice(0,2)),
       ...pair.filter(Boolean).map(productTerms)].join(' '));
     return matchesGroups(mixTags)&&!excludesTaste(mixTags,notes)&&(!profile||profilesForMix.includes(profile))&&tokens().every(token=>label.includes(token));
@@ -615,7 +627,7 @@
       return [{meta,post:recipe.post,size:pair.length,count:count===pair.length?2:count?1:0,render:()=>`<article data-recipe="${esc(recipe.id)}">
         ${blendArt(recipe.parts.map((part,i)=>({name:part.name+' '+pair[i].name,tags:[...part.tags,...pair[i].tags]})))}
         <div class="hk-meta">${availability} · ${category}</div>
-        <h3>${esc(title)}</h3><div class="hk-source">${esc(recipe.credit)} ${sourceLink}</div>
+        <h3>${esc(title)}</h3>${mixFlavorBadges(tags,pair)}<div class="hk-source">${esc(recipe.credit)} ${sourceLink}</div>
         ${recipe.parts.map((part,i)=>`<p><b>${recipe.total===100?part.share+'%':part.share+'/'+recipe.total}</b> · ${esc(part.name)}
           ${owned(pair[i].id)?' ✓':''}</p>`).join('')}
         ${mixButton('likeOwn',id,liked.has(id))}${details(meta,recipe.post)}</article>`}];
@@ -786,7 +798,7 @@
         }).join('');
         visiblePresets.set(id,{tags:b.tags,percent:b.percent,components:displayed.map(x=>x?.id||null)});
         return `<article>${blendArt(displayed.map((item,i)=>({name:item?.name,tags:[b.tags[i],...(item?.tags||[])]})))}<div class="hk-meta">${status} · ${preset?t('Готовый микс','Preset'):t('Автоподбор','Suggested')}</div>
-        <h3>${title}</h3><div class="hk-ratio"><span style="width:${b.percent}%"></span></div>${parts}${mixButton('likePreset',id,likedPresets.has(id))}${details(meta)}</article>`;
+        <h3>${title}</h3>${mixFlavorBadges(b.tags,displayed)}<div class="hk-ratio"><span style="width:${b.percent}%"></span></div>${parts}${mixButton('likePreset',id,likedPresets.has(id))}${details(meta)}</article>`;
       }};
     }).filter(Boolean);
   }
@@ -860,7 +872,7 @@
       const meta=plan(pair,parts.map(p=>p[1]),name||pair.map(x=>x.name).join(' + '),id);
       meta.personal=true;
       if(mode!=='own'&&!inScope(meta))return [];
-      return [`<article>${blendArt(pair)}<div class="hk-meta">${t('Мой микс','My blend')}</div>${name?`<h3>${esc(name)}</h3>`:''}
+      return [`<article>${blendArt(pair)}<div class="hk-meta">${t('Мой микс','My blend')}</div>${name?`<h3>${esc(name)}</h3>`:''}${mixFlavorBadges([],pair)}
         ${pair.map((x,j)=>`<p><b>${parts[j][1]}%</b> · ${esc(product(x))} ${x.archived?t('(архив)','(archived)'):owned(x.id)?'✓':t('(нет на полке)','(missing)')}</p>`).join('')}
         ${mixButton('likeOwn',id,liked.has(id))} ${button('removeMix',t('Удалить микс','Remove blend'),false,String(i))}${details(meta)}</article>`];
     });
