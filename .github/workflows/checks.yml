@@ -18,7 +18,7 @@ jobs:
           python-version: '3.12'
       - run: python scripts/review_batch.py
       - run: node scripts/smoke.mjs
-      - run: node --test scripts/party.test.mjs
+      - run: node --test scripts/party.test.mjs scripts/hookah_sync.test.mjs
       - run: python -m pip install playwright==1.58.2
       - run: python -m playwright install --with-deps chromium
       - name: Run browser smoke tests
@@ -31,6 +31,8 @@ jobs:
             sleep 1
           done
           python scripts/browser_smoke.py
+          MIXLAB_TEST_URL=http://127.0.0.1:8000 python scripts/hookah_test.py
+          MIXLAB_TEST_URL=http://127.0.0.1:8000 python scripts/hookah_features_test.py
 
   shared-party-database:
     runs-on: ubuntu-latest

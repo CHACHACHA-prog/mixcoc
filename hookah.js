@@ -42,13 +42,22 @@
   function includesQuery(x){
     return tokens().every(token=>productTerms(x).includes(token));
   }
+  const excludedIngredientForms=[
+    /^(?:клубник[аиуе]|клубничн[а-я]+|strawberr(?:y|ies))$/,
+    /^(?:малин[аиуе]|малинов[а-я]+|raspberr(?:y|ies))$/,
+    /^(?:вишн(?:я|и|ю|е|ей)|вишнев[а-я]+|cherr(?:y|ies))$/,
+    /^(?:лимон(?:[ау]|ом|н[а-я]+)?|lemons?)$/,
+    /^(?:виноград(?:[ау]|ом|н[а-я]+)?|grapes?)$/,
+    /^(?:шоколад(?:[ау]|ом|н[а-я]+)?|chocolate)$/,
+    /^(?:кориц(?:[аыуе]|ей)|cinnamon)$/
+  ];
   function searchTerms(){
     const text=norm(query).replace(/кисло[ -]сладк(?:ие|ий)/g,'кисло-сладкий');
     const negative=[];
     const excludeWords={холода:'cool',холодка:'cool',охлаждения:'cool',холод:'cool',cooling:'cool',
       мяты:'mint',мяту:'mint',ментола:'menthol',льда:'ice',сладости:'sweet',кислинки:'sour',приторности:'sweet'};
-    const positive=(mode==='mix'||mode==='likedMix')?text.replace(/не\s+приторн[а-я]*/g,'без десерт').replace(/(без\s+\S+)\s+и\s+/g,'$1 без ').replace(/(?:^|[\s,;])(?:без\s+|without\s+|-)([^\s,;+/]+)/g,(_,word)=>{
-      negative.push(excludeWords[word]||word);
+    const positive=(mode==='mix'||mode==='likedMix')?text.replace(/не\s+приторн[а-я]*/g,'без десерт').replace(/(?:^|[\s,;])(?:без\s+|without\s+|-)([^\s,;+/]+(?:\s+(?:и|and)\s+(?!(?:без|without)\s|[-])[^\s,;+/]+)*)/g,(_,list)=>{
+      for(const word of list.split(/\s+(?:и|and)\s+/))negative.push(excludeWords[word]||word);
       return ' ';
     }):text;
     return {positive,negative};
@@ -58,15 +67,18 @@
       'мяту':'мята','мяты':'мята','лимона':'лимон','винограда':'виноград','клубнику':'клубника'};
     return searchTerms().positive.split(/[\s,+/;]+/).filter(k=>k&&!['хочу','что-нибудь','пожалуйста','и','с','and','with'].includes(k)).map(k=>variants[k]||k);
   }
-  function excludesTaste(tags,notes=[]){
+  function excludesTaste(tags,notes=[],names=[]){
     const keys=profileKeys({tags,notes});
     if(tags.some(k=>excluded.has(k))||keys.some(k=>excluded.has(k))||
       [...excluded].some(k=>k.startsWith('group:')&&inGroup(k.slice(6),tags)))return true;
     const negative=searchTerms().negative;
     if(!negative.length)return false;
-    const label=norm([...notes,...tags.flatMap(k=>flavors[k]),...keys.flatMap(k=>profiles[k].slice(0,2))].join(' '));
-    const endings=/^(?:мят[ауы]|лимон[ауы]?|виноград[ауы]?)$/;
-    return negative.some(term=>keys.includes(term)||tags.includes(term)||label.includes(endings.test(term)?term.replace(/^(мят|лимон|виноград)[ауы]$/,'$1'):term));
+    const label=norm([...names,...notes,...tags.flatMap(k=>flavors[k]),...keys.flatMap(k=>profiles[k].slice(0,2))].join(' '));
+    const words=label.match(/[\p{L}]+/gu)||[];
+    return negative.some(term=>{
+      const forms=excludedIngredientForms.find(pattern=>pattern.test(term));
+      return keys.includes(term)||tags.includes(term)||(forms?words.some(word=>forms.test(word)):label.includes(term));
+    });
   }
   function mixFlavor(tags,parts){
     const mixTags=[...new Set([...tags,...parts.flatMap(part=>part?.tags||[])])];
@@ -91,7 +103,7 @@
     const {mixTags,notes,keys:profilesForMix}=mixFlavor(tags,pair);
     const label=norm([title,...tags.flatMap(k=>flavors[k]),...profilesForMix.flatMap(k=>profiles[k].slice(0,2)),
       ...pair.filter(Boolean).map(productTerms)].join(' '));
-    return matchesGroups(mixTags)&&!excludesTaste(mixTags,notes)&&(!profile||profilesForMix.includes(profile))&&tokens().every(token=>label.includes(token));
+    return matchesGroups(mixTags)&&!excludesTaste(mixTags,notes,pair.filter(Boolean).map(product))&&(!profile||profilesForMix.includes(profile))&&tokens().every(token=>label.includes(token));
   }
   let visiblePresets=new Map();
   const mixKey=b=>b.tags.join('/')+':'+b.percent;
@@ -607,7 +619,7 @@
   function blendArt(components,recipe){
     if(recipe && portraitIds.has(recipe.id)){
       const description=t('Иллюстрация состава','Ingredient illustration')+' · '+recipe.parts.map(part=>part.name).join(' + ');
-      return `<div class="hk-blend-art hk-portrait"><img src="assets/hookah-mixes/${recipe.id}.webp" loading="lazy" decoding="async" alt="${esc(description)}"></div>`;
+      return `<div class="hk-blend-art hk-portrait"><img src="assets/hookah-mixes/${recipe.id}.webp" loading="lazy" decoding="async" alt="${esc(description)}"><template>${blendArt(components)}</template></div>`;
     }
     const used=new Set();
     const notes=components.map(({name='',tags})=>{
@@ -927,11 +939,18 @@
         ${mixButton('likeOwn',id,liked.has(id))} ${button('removeMix',t('Удалить микс','Remove blend'),false,String(i))}${details(meta)}</article>`];
     });
   }
-  root.addEventListener('error',e=>{if(e.target.tagName==='IMG')e.target.remove()},true);
+  root.addEventListener('error',e=>{
+    const image=e.target;
+    if(image.tagName!=='IMG')return;
+    const portrait=image.closest('.hk-portrait');
+    const fallback=portrait?.querySelector('template');
+    if(fallback)portrait.replaceWith(fallback.content);
+    else image.remove();
+  },true);
   function filteredPool(){
     const mixView=mode==='mix'||mode==='likedMix';
     return all().filter(x=>(!level||x.strength===(level===-1?0:level))&&
-      (!mixView||(x.id!==blocked&&x.brand!==blockedBrand&&(!onlyShelf||owned(x.id))&&!excludesTaste(x.tags,x.notes))));
+      (!mixView||(x.id!==blocked&&x.brand!==blockedBrand&&(!onlyShelf||owned(x.id))&&!excludesTaste(x.tags,x.notes,[product(x)]))));
   }
   function alternate(groups){
     const cards=[];

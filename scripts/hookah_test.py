@@ -1,10 +1,11 @@
 """H01. Local browser only, remote requests disabled."""
 import os
+import re
 from playwright.sync_api import sync_playwright
 
 url = os.getenv('MIXLAB_TEST_URL', 'http://127.0.0.1:8018')
 with sync_playwright() as pw:
-    browser = pw.chromium.launch(executable_path=os.getenv('MIXLAB_CHROMIUM','/usr/bin/chromium'))
+    browser = pw.chromium.launch(executable_path=os.getenv('MIXLAB_CHROMIUM'))
     p = browser.new_page(viewport={'width':320,'height':800})
     errors = []
     p.on('pageerror', lambda e: errors.append(str(e)))
@@ -113,6 +114,18 @@ with sync_playwright() as pw:
     improved=p.locator('#hk-results article').filter(has=p.locator('.hk-portrait, .hk-atlas-4, .hk-atlas-5')).count()
     print(f'H18: {improved} of 500 community mixes show new art')
     assert improved>350
+    # H19. Check exclusions across all pages, including a recipe part with no catalog ID.
+    for query, forbidden in [
+        ('без клубники и корицы', r'клубни[кч]|кориц'),
+        ('without strawberries and cinnamon', r'клубни[кч]|кориц'),
+    ]:
+        p.fill('#hk-query',query)
+        while p.locator('#hk-results [data-action=more]').count():
+            click('more')
+        assert 0 < total() < 500
+        matches=p.locator('#hk-results article > p').filter(has_text=re.compile(forbidden,re.I))
+        assert matches.count()==0, (query,matches.all_text_contents())
+    p.fill('#hk-query','')
     first_id=p.locator('#hookah article').first.get_attribute('data-recipe')
     click('likeOwn')
     click('mode','likedMix')
@@ -134,6 +147,9 @@ with sync_playwright() as pw:
     assert 'Shisha Nuevo' in contest.inner_text()
     assert contest.locator('.hk-blend-profiles [data-profile=sour]').inner_text()=='Кислый'
     assert 'BAZA Peony' in contest.get_by_role('img').get_attribute('alt')
+    contest.locator('.hk-portrait img').evaluate("image=>image.dispatchEvent(new Event('error'))")
+    assert contest.get_by_role('img').get_attribute('data-flavors')=='citrus prosecco peony frosty'
+    assert contest.locator('.hk-flavor-tile').count()==4
     assert contest.locator('b').all_text_contents()==['35%','35%','20%','10%']
     assert 'hub.hookahbattle.com' in contest.get_by_role('link').get_attribute('href')
     nimbus=p.locator('[data-recipe=nimbus-nights]')

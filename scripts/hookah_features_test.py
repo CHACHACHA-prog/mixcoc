@@ -6,7 +6,7 @@ from playwright.sync_api import sync_playwright
 
 url = os.getenv('MIXLAB_TEST_URL', 'http://127.0.0.1:8018')
 with sync_playwright() as pw:
-    browser = pw.chromium.launch(executable_path=os.getenv('MIXLAB_CHROMIUM','/usr/bin/chromium'))
+    browser = pw.chromium.launch(executable_path=os.getenv('MIXLAB_CHROMIUM'))
     p = browser.new_page(viewport={'width':320,'height':820})
     errors=[]
     p.on('pageerror',lambda err:errors.append(str(err)))
