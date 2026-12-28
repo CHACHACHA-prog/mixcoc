@@ -547,28 +547,78 @@
     pomegranate:['Гранат','Pomegranate',/pomegranate|\bgranat\b|(?:^|\s)гранат(?:$|[а-я\s,·])/],
     caramel:['Карамель','Caramel',/caramel|карамел/]
   };
+  const moreNamedFlavors={
+    lemon:['Лимон','Lemon',/лимон(?!ад)|\blemon\b/],
+    lime:['Лайм','Lime',/лайм|\blime\b/],
+    rice:['Рисовая каша','Rice pudding',/рисов.{0,4} каш|milky rice|rice pudding/],
+    cucumber:['Огурец','Cucumber',/огур|cucunade|cucumber/],
+    cinnamon:['Корица','Cinnamon',/кориц|cinnamon/],
+    cinnamonRoll:['Булочка с корицей','Cinnamon roll',/булочка с кориц|cinnabon|cinnamon roll/],
+    cookie:['Печенье','Cookie',/печень[ея]|cookie/],
+    cola:['Кола','Cola',/кол[ауы](?:$|[\s,])|\bcola\b/],
+    pistachio:['Фисташка','Pistachio',/фисташ|pistachio/],
+    quince:['Айва','Quince',/айв|quince/],
+    lychee:['Личи','Lychee',/личи|lychee/],
+    passionFruit:['Маракуйя','Passion fruit',/мараку|passion[ -]?(fruit|plum)/],
+    honey:['Мёд','Honey',/медов|(?:^|\s)мед(?:$|[\s,])|honey/],
+    seaBuckthorn:['Облепиха','Sea buckthorn',/облепих|sea buckthorn/],
+    gooseberry:['Крыжовник','Gooseberry',/крыжовник|gooseberr/],
+    champagne:['Шампанское','Champagne',/шампан|champagne/]
+  };
+  const signatureFlavors={
+    frosty:['Холодок','Cooling ice',/охлаждающ|\bfrosty\b/],
+    pineappleRings:['Ананасовые колечки','Pineapple rings',/ананасов.{0,4} колеч|pineapple rings/],
+    coconutShake:['Кокосовый шейк','Coconut shake',/кокосов.{0,4} шейк|coconut shake/],
+    kiwiSmoothie:['Киви-смузи','Kiwi smoothie',/киви[ -]смузи|kiwi smoothie/],
+    pinkman:['Цитрусы и ягоды','Citrus and berries',/пинкман|pinkman/],
+    barberryCandy:['Барбарисовые конфеты','Barberry candy',/барбарисов.{0,4} конфет|barberry candy/],
+    mangoSling:['Манго-слинг','Mango sling',/манго[ -]слинг|mango sling/],
+    tropicalJuice:['Тропический сок','Tropical juice',/тропическ.{0,4} сок|tropical juice/],
+    appleCandy:['Яблочные леденцы','Apple candy',/яблочн.{0,4} леден|apple candy/],
+    berryCandy:['Ягодные леденцы','Berry candy',/ягодн.{0,4} леден|berry candy/],
+    tarragon:['Эстрагон','Tarragon',/эстрагон|estragon|tarragon/],
+    forestHerbs:['Лесные травы и хвоя','Forest herbs and pine',/лесные травы и хвоя/],
+    strawberryLychee:['Земляника и личи','Strawberry and lychee',/земляника и личи|strawberry[ -]lychee/],
+    chocoMint:['Шоколад и мята','Chocolate and mint',/шоколад и мята|choco(?:late)? mint/],
+    moroccanTea:['Марокканский чай','Moroccan tea',/марокканск.{0,4} чай|moroccan tea/],
+    caribbeanRum:['Карибский ром','Caribbean rum',/карибск.{0,4} ром|caribbean rum/]
+  };
   const flavorAtlases=[
     ['apple','grape','peach','melon','watermelon','mango','pineapple','cherry','berry','citrus','mint','ice','pear','banana','kiwi','plum'],
     ['coconut','coffee','pine','candy','pastry','chocolate','cocktail','soda','leaf','herb','floral','tropical','cream','spice','tea','nut'],
-    Object.keys(namedFlavors)
+    Object.keys(namedFlavors),Object.keys(moreNamedFlavors),Object.keys(signatureFlavors)
   ];
+  // Prefer the whole pastry when both the pastry and its spice match.
+  const namedNotes={...signatureFlavors,cinnamonRoll:moreNamedFlavors.cinnamonRoll,...namedFlavors,...moreNamedFlavors};
+  const portraitIds=new Set([
+    'bekethelltbc-2026', 'cali-cruisin', 'chill-potion', 'classic-grape-mint', 'classic-lemon-mint',
+    'dont-be-chai', 'double-apple-mint', 'green-detox', 'holly-berry', 'jam-boozy', 'just-cozy',
+    'malibu-bliss', 'mh-1004', 'mh-1030', 'mh-1151', 'mh-1317', 'mh-1457', 'mh-270', 'mh-30',
+    'mh-321', 'mh-502', 'mh-51', 'mh-519', 'mh-7', 'mh-82', 'mh-85', 'mh-895', 'mh-9', 'mh-931',
+    'mh-972', 'mh-99', 'nimbus-nights', 'oh-she-nice', 'pina-colada', 'secret-oasis',
+    'seoul-night-breeze', 'shishafame-2026', 'sour-gum', 'spiced-punch', 'tropic-hot'
+  ]);
   const flavorTiles=new Map(flavorAtlases.flatMap((atlas,group)=>
     atlas.map((note,index)=>[note,{group:group+1,x:(index%4)*100/3,y:Math.floor(index/4)*100/3}])
   ));
   const flavorAliases={
     menthol:'ice',tart:'citrus',bitter:'coffee',fruit:'pear',perfume:'floral',dessert:'pastry',drink:'soda'
   };
-  function blendArt(components){
+  function blendArt(components,recipe){
+    if(recipe && portraitIds.has(recipe.id)){
+      const description=t('Иллюстрация состава','Ingredient illustration')+' · '+recipe.parts.map(part=>part.name).join(' + ');
+      return `<div class="hk-blend-art hk-portrait"><img src="assets/hookah-mixes/${recipe.id}.webp" loading="lazy" decoding="async" alt="${esc(description)}"></div>`;
+    }
     const used=new Set();
     const notes=components.map(({name='',tags})=>{
-      const exact=Object.keys(namedFlavors).filter(key=>namedFlavors[key][2].test(norm(name)));
+      const exact=Object.keys(namedNotes).filter(key=>namedNotes[key][2].test(norm(name)));
       const specific=tags.filter(tag=>flavorTiles.has(tag));
       const choices=[...exact,...specific,...tags.filter(tag=>Object.hasOwn(flavorAliases,tag))];
       const note=choices.find(tag=>!used.has(flavorAliases[tag]||tag))||choices[0]||'other';
       used.add(flavorAliases[note]||note);
       return note;
     });
-    const label=t('Иллюстрация вкусов','Flavor illustration')+' · '+notes.map(note=>namedFlavors[note]?t(...namedFlavors[note].slice(0,2)):taste(note)).join(' + ');
+    const label=t('Иллюстрация вкусов','Flavor illustration')+' · '+notes.map(note=>namedNotes[note]?t(...namedNotes[note].slice(0,2)):taste(note)).join(' + ');
     return `<div class="hk-blend-art" role="img" aria-label="${esc(label)}" data-flavors="${notes.join(' ')}">
       ${notes.map(note=>{
         const tile=flavorTiles.get(flavorAliases[note]||note);
@@ -625,7 +675,7 @@
       }
       if(scope==='replace'&&!meta.alternative)return [];
       return [{meta,post:recipe.post,size:pair.length,count:count===pair.length?2:count?1:0,render:()=>`<article data-recipe="${esc(recipe.id)}">
-        ${blendArt(recipe.parts.map((part,i)=>({name:part.name+' '+pair[i].name,tags:[...part.tags,...pair[i].tags]})))}
+        ${blendArt(recipe.parts.map((part,i)=>({name:part.name+' '+pair[i].name,tags:[...part.tags,...pair[i].tags]})),recipe)}
         <div class="hk-meta">${availability} · ${category}</div>
         <h3>${esc(title)}</h3>${mixFlavorBadges(tags,pair)}<div class="hk-source">${esc(recipe.credit)} ${sourceLink}</div>
         ${recipe.parts.map((part,i)=>`<p><b>${recipe.total===100?part.share+'%':part.share+'/'+recipe.total}</b> · ${esc(part.name)}

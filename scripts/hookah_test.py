@@ -102,6 +102,17 @@ with sync_playwright() as pw:
           r.parts.every(p=>p.share>0 && p.tags.every(t=>hookahData.flavors[t]) &&
           (!p.id||hookahData.items.some(item=>item.id===p.id))));
     }''')
+    # H18. Check coverage across the entire collection, including later pages.
+    while p.locator('#hk-results [data-action=more]').count():
+        click('more')
+    assert p.locator('#hk-results article').count()==500
+    portraits=p.locator('#hk-results .hk-portrait img')
+    assert portraits.count()==19
+    for src in portraits.evaluate_all('images=>images.map(image=>image.src)'):
+        assert p.request.get(src).ok
+    improved=p.locator('#hk-results article').filter(has=p.locator('.hk-portrait, .hk-atlas-4, .hk-atlas-5')).count()
+    print(f'H18: {improved} of 500 community mixes show new art')
+    assert improved>350
     first_id=p.locator('#hookah article').first.get_attribute('data-recipe')
     click('likeOwn')
     click('mode','likedMix')
@@ -110,6 +121,10 @@ with sync_playwright() as pw:
     click('mode','mix')
     select('#hk-recipe','recommended')
     assert total()==21
+    recommended_images=p.locator('#hk-results .hk-portrait img')
+    assert recommended_images.count()==21
+    for src in recommended_images.evaluate_all('images=>images.map(image=>image.src)'):
+        assert p.request.get(src).ok
     assert p.evaluate('''()=>hookahData.recommendations.every(r=>
         r.parts.reduce((n,p)=>n+p.share,0)===r.total && r.parts.every(p=>
         p.tags.every(t=>hookahData.flavors[t])&&(!p.id||hookahData.items.some(x=>x.id===p.id))))''')
@@ -118,8 +133,7 @@ with sync_playwright() as pw:
     contest=p.locator('[data-recipe=seoul-night-breeze]')
     assert 'Shisha Nuevo' in contest.inner_text()
     assert contest.locator('.hk-blend-profiles [data-profile=sour]').inner_text()=='Кислый'
-    assert contest.get_by_role('img').get_attribute('data-flavors')=='citrus prosecco peony ice'
-    assert contest.locator('.hk-flavor-tile').count()==4
+    assert 'BAZA Peony' in contest.get_by_role('img').get_attribute('alt')
     assert contest.locator('b').all_text_contents()==['35%','35%','20%','10%']
     assert 'hub.hookahbattle.com' in contest.get_by_role('link').get_attribute('href')
     nimbus=p.locator('[data-recipe=nimbus-nights]')
@@ -143,7 +157,7 @@ with sync_playwright() as pw:
     assert p.locator('#hk-results article > .hk-blend-profiles').count()==48
     assert p.locator('#hk-results article > .hk-blend-profiles [data-profile=tangy]').count()>0
     assert p.locator('#hk-results article > .hk-blend-art').count()==48
-    for asset in ['hookah-flavors-1.webp','hookah-flavors-2.webp','hookah-flavors-3.webp']:
+    for asset in ['hookah-flavors-1.webp','hookah-flavors-2.webp','hookah-flavors-3.webp','hookah-flavors-4.webp','hookah-flavors-5.webp']:
         assert p.request.get(url+'/assets/'+asset).ok
     assert p.locator('#hookah article').count()==48
     assert p.locator('#hookah article').filter(has_text='Автоподбор').count()>0

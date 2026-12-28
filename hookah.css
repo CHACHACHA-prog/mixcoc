@@ -115,3 +115,7 @@
 #hookah .hk-blend-profiles [data-profile="sweet"] {background:#f6e2e8;color:#71334e}
 #hookah .hk-blend-profiles [data-profile="tangy"] {background:#f6e2ce;color:#693719}
 #hookah .hk-blend-profiles [data-profile="cool"] {background:#dfeef4;color:#245468}
+
+#hookah .hk-atlas-4 {background-image:url("assets/hookah-flavors-4.webp")}
+#hookah .hk-atlas-5 {background-image:url("assets/hookah-flavors-5.webp")}
+#hookah .hk-portrait img {display:block;width:100%;height:clamp(128px,17vw,190px);object-fit:cover}
