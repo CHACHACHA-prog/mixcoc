@@ -31,6 +31,7 @@ jobs:
             sleep 1
           done
           python scripts/browser_smoke.py
+          python scripts/creations_test.py
           MIXLAB_TEST_URL=http://127.0.0.1:8000 python scripts/hookah_test.py
           MIXLAB_TEST_URL=http://127.0.0.1:8000 python scripts/hookah_features_test.py
 
